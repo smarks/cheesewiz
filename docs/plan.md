@@ -40,6 +40,7 @@ Taken from [Deleks](https://github.com/smarks/deleks), whose `project.yml` is wo
 - **Text**: every displayed string in the String Catalog, used through the symbol Xcode generates from its key (`Text(.placeholderTitle)`), so a missing key does not compile. `CheeseWizCore` cannot see those symbols and names a key directly; `StringCatalogTests` checks that each one exists. US spelling.
 - **Look**: views use theme names only; no raw colors or fonts outside `CheeseWizCore/Sources/CheeseWizCore/Theme/`. `SourceRulesTests` checks this and the text rule. In the app target it flags every string literal except accessibility identifiers, symbol names and preview names; one that is not displayed, such as a settings key, ends its line with `// not displayed`.
 - **The store**: the app target reaches the book only through `Book`, which is made from a container and saves. No file in it names a model context, a query or a fetch, makes a container of its own, or uses Core Data; `SourceRulesTests` checks this, and `SourceRules.swift` lists what it looks for. A screen that held a context could fetch a page out of Deleted or destroy one that stands.
+- **App icon**: drawn by `tools/icon/DrawIcon.swift` in the Notebook theme's colors, so it is changed there and not in the images. The script's first lines say how to run it.
 - **Tracking**: one GitHub issue per phase, more where a phase splits.
 
 ## The gate
@@ -49,7 +50,7 @@ Every pull request, before merge, passes `tools/gate.sh`. Its steps:
 | Step | What it runs |
 |---|---|
 | `project` | `xcodegen generate` |
-| `core` | `swift test` in `CheeseWizCore` |
+| `core` | `swift test` in `CheeseWizCore`, and a build of `tools/icon` |
 | `iphone` | unit and UI tests on an iPhone simulator |
 | `ipad` | the launch UI test on an iPad simulator |
 | `mac` | unit tests on macOS |
@@ -62,6 +63,14 @@ CI runs the same script on GitHub-hosted macOS runners, once per pull request, w
 macOS asks for a password before it lets UI tests drive a Mac, so `mac-ui` runs on a developer's own Mac only after `sudo automationmodetool enable-automationmode-without-authentication`. Without that the step fails and says so, and CI's run of it is the one that counts.
 
 There is no separate lint tool; warnings-as-errors and `SourceRulesTests` stand in for one, and that absence is stated in reports, not counted as a pass.
+
+## Uploading to TestFlight
+
+The first build uploaded is the complete first version, phases 1 to 8. Builds from TestFlight use the production CloudKit environment, so the schema is promoted from development to production before that upload. A promoted schema can only be added to, never changed.
+
+1. Once: sign Xcode in to the Apple developer account, and set `DEVELOPMENT_TEAM` in `Config/Local.xcconfig`. If that file was copied from the example, remove its `BUNDLE_ID_PREFIX` line, because the app in App Store Connect has the prefix from `Defaults.xcconfig`.
+2. Run `tools/upload_testflight.sh --check`. It archives the iPhone and iPad app from `main` as it is on GitHub, whatever the checkout holds, and checks the archive without uploading it. To sign it, Xcode may register the app id, certificates and provisioning profiles with Apple.
+3. Run `tools/upload_testflight.sh`, which does the same and uploads it. App Store Connect must already have an app record for the bundle id.
 
 ## Phases
 
@@ -160,7 +169,7 @@ Finished when: the checklist passes, and the design's iCloud sync section descri
 
 ### 9 · Release (Opus; needs the owner)
 
-App icon, screenshots, privacy policy page, the App Store listing at $0.99, a TestFlight round, the CloudKit schema promoted from development to production, submission. The name check comes before the listing is created.
+Screenshots, privacy policy page, the App Store listing at $0.99, a TestFlight round, submission. The name check comes before the listing is created.
 
 Finished when: the app is on the App Store.
 
@@ -168,5 +177,6 @@ Finished when: the app is on the App Store.
 
 - A decision on the three open items in the design: what "download from GitHub" covers, the name, CC BY-SA photos.
 - Phase 1's probe: the owner's Mac with Xcode signed in to the developer team.
+- The first TestFlight build, after phase 8: Xcode signed in to the Apple developer account, and an app record in App Store Connect.
 - Phase 8: an iPhone and a Mac on one iCloud account.
 - Phase 9: App Store Connect (the Paid Apps agreement, the listing, the price), and the submission itself.

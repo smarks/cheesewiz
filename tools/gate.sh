@@ -7,7 +7,8 @@
 # Steps: project, core, iphone, ipad, mac, mac-ui
 #
 # After `project`, the steps do not depend on each other and may run at the same time,
-# each in its own shell: every one builds in its own folder under build/.
+# each in its own shell: every one builds in its own folder under build/. When another
+# checkout is testing on the same simulator, a step waits for it to finish.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,6 +27,28 @@ simulator_id() {
         | max_by(.version).device.udid // error("no simulator named \($name)")'
 }
 
+# hold_simulator <simulator name> <simulator id>
+#
+# Keeps other runs off the simulator until this step ends. The lock belongs to descriptor 9,
+# which everything the step starts inherits, so it is released when the last of them has
+# ended, however that came about.
+hold_simulator() {
+    local status is_waiting=false held_by_another=75
+    exec 9> "/tmp/cheesewiz-simulator-$2.lock"
+    while true; do
+        status=0
+        lockf -s -t 0 9 || status=$?
+        [ "$status" -ne 0 ] || return 0
+        [ "$status" -eq "$held_by_another" ] || return "$status"
+        if ! "$is_waiting"; then
+            echo "Waiting for another run to finish with the simulator \"$1\""
+            is_waiting=true
+        fi
+        # lockf can wait by itself, but given a descriptor it keeps a processor busy.
+        sleep 2
+    done
+}
+
 # run_simulator_tests <step> <simulator name> [xcodebuild arguments]
 #
 # Waits for the simulator to finish starting, because a launch attempted before that can
@@ -33,6 +56,7 @@ simulator_id() {
 run_simulator_tests() {
     local step="$1" simulator was_booted
     simulator=$(simulator_id "$2")
+    hold_simulator "$2" "$simulator"
     shift 2
     was_booted=$(xcrun simctl list devices booted | grep --count "$simulator" || true)
     if [ "$was_booted" -eq 0 ]; then
@@ -44,19 +68,23 @@ run_simulator_tests() {
 
 # run_tests <step> <destination> [xcodebuild arguments]
 run_tests() {
-    local step="$1" destination="$2"
+    local step="$1" destination="$2" results="build/results/$1.xcresult" old_results
     shift 2
-    rm -rf "build/results/$step.xcresult"
+    # xcodebuild does not write over an old result. macOS empties /tmp by itself.
+    if [ -e "$results" ]; then
+        old_results=$(mktemp -d /tmp/cheesewiz-results.XXXXXX)
+        mv "$results" "$old_results/"
+    fi
     xcodebuild test -quiet \
         -project CheeseWiz.xcodeproj \
         -scheme CheeseWiz \
         -destination "$destination" \
         -derivedDataPath "build/DerivedData/$step" \
-        -resultBundlePath "build/results/$step.xcresult" \
+        -resultBundlePath "$results" \
         "$@"
     # xcodebuild succeeds when no test matched, so the count is checked too. A skipped
     # test is a check that did not run, and fails the step.
-    xcrun xcresulttool get test-results summary --path "build/results/$step.xcresult" \
+    xcrun xcresulttool get test-results summary --path "$results" \
         | jq --raw-output '
             "\(.result): \(.passedTests) passed, \(.failedTests) failed, \(.skippedTests) skipped",
             if .result == "Passed" and .passedTests > 0 and .skippedTests == 0 then empty
@@ -65,7 +93,11 @@ run_tests() {
 
 step_project() { xcodegen generate; }
 
-step_core() { swift test --package-path CheeseWizCore; }
+step_core() {
+    swift test --package-path CheeseWizCore
+    # Nothing else builds the script that draws the app icon.
+    swift build --package-path tools/icon
+}
 
 step_iphone() { run_simulator_tests iphone "$iphone_name"; }
 
