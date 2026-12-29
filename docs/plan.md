@@ -8,7 +8,7 @@ The app will be written by Claude models. "Opus" and "Fable" below are two of th
 
 | Phase | What | Model | State |
 |---|---|---|---|
-| 0 | Scaffold | Opus | not started |
+| 0 | Scaffold | Opus | finished 2026-12-29 |
 | 1 | Data model, folding and removal | Fable; the probe needs the owner | not started |
 | 2 | Cheese page, picker, tags, Contents, search | Opus | not started |
 | 3 | Photos | Opus | not started |
@@ -36,23 +36,31 @@ Taken from [Deleks](https://github.com/smarks/deleks), whose `project.yml` is wo
 - **`CheeseWizCore`**, a Swift package, holds the models and every piece of logic that needs no screen: search, page order, seeding, folding, removal, PDF layout. Its tests run with `swift test` and are the fast layer.
 - **One app, three platforms**: iPhone and iPad from the iOS destination, Mac as a native macOS destination (not Catalyst).
 - **Minimum** iOS 18, iPadOS 18, macOS 15. Bundle id `com.origamisoftware.cheesewiz`.
-- **Configuration**: `Config/Defaults.xcconfig` is tracked; `Config/Local.xcconfig` is not, and overrides team, bundle id prefix, iCloud container and the sync switch. Sync is off by default.
-- **Text**: every displayed string in the String Catalog. US spelling.
-- **Look**: views use theme names only; no raw colors or fonts outside the theme files.
+- **Configuration**: `Config/Defaults.xcconfig` is tracked; `Config/Local.xcconfig` is not, and overrides team, bundle id prefix, Mac signing identity, display name, iCloud container and the sync switch. Sync is off by default.
+- **Text**: every displayed string in the String Catalog, used through the symbol Xcode generates from its key (`Text(.placeholderTitle)`), so a missing key does not compile. `CheeseWizCore` cannot see those symbols and names a key directly; `StringCatalogTests` checks that each one exists. US spelling.
+- **Look**: views use theme names only; no raw colors or fonts outside `CheeseWizCore/Sources/CheeseWizCore/Theme/`. `SourceRulesTests` checks this and the text rule. In the app target it flags every string literal except accessibility identifiers, symbol names and preview names; one that is not displayed, such as a settings key, ends its line with `// not displayed`.
 - **Tracking**: one GitHub issue per phase, more where a phase splits.
 
 ## The gate
 
-Every pull request, before merge:
+Every pull request, before merge, passes `tools/gate.sh`. Its steps:
 
-1. `xcodegen generate`
-2. `swift test` in `CheeseWizCore`
-3. Unit and UI tests on an iPhone simulator
-4. Unit and UI tests on macOS
-5. The launch UI test on an iPad simulator
-6. From phase 8: a compile of the sync-on configuration
+| Step | What it runs |
+|---|---|
+| `project` | `xcodegen generate` |
+| `core` | `swift test` in `CheeseWizCore` |
+| `iphone` | unit and UI tests on an iPhone simulator |
+| `ipad` | the launch UI test on an iPad simulator |
+| `mac` | unit tests on macOS |
+| `mac-ui` | UI tests on macOS |
 
-CI runs the same steps on a GitHub-hosted macOS runner. There is no separate lint tool; warnings-as-errors and the theme test stand in for one, and that absence is stated in reports, not counted as a pass.
+From phase 8 there is one more: a compile of the sync-on configuration.
+
+CI runs the same script on a GitHub-hosted macOS runner, once per pull request. It does not run again on `main`: a pull request is merged only when it is up to date with `main`, so what CI tested is what `main` becomes. Nothing on GitHub enforces that; whoever merges checks it.
+
+macOS asks for a password before it lets UI tests drive a Mac, so `mac-ui` runs on a developer's own Mac only after `sudo automationmodetool enable-automationmode-without-authentication`. Without that the step fails and says so, and CI's run of it is the one that counts.
+
+There is no separate lint tool; warnings-as-errors and `SourceRulesTests` stand in for one, and that absence is stated in reports, not counted as a pass.
 
 ## Phases
 
@@ -135,7 +143,7 @@ Finished when: unit tests check each PDF's page count and text; UI tests reach t
 
 ### 7 · Themes, starter content, settings (Opus; Fable for photo licensing)
 
-Notebook finished to the wireframe's look; Plain; the theme setting; Dynamic Type, Dark Mode and Increase Contrast in both themes. The forty starter cheeses with attributes, regions and descriptions. Starter photos chosen under the design's license rule, with the manifest, the generated credits file and the Photo credits screen. Seeding wired to first launch, the starter offer on an empty book, and the pass run at launch and on return to the foreground. Settings: Appearance, iCloud (for now, the size of the book on this device), Lists (rename, merge and delete; a rename onto a name already in the list offers the merge, and declining it cancels the rename), Starter cheeses, Photo credits, Privacy policy, About.
+Notebook finished to the wireframe's look, including whether it gets the design's optional paper texture; Plain; the theme setting; Dynamic Type, Dark Mode and Increase Contrast in both themes. The forty starter cheeses with attributes, regions and descriptions. Starter photos chosen under the design's license rule, with the manifest, the generated credits file and the Photo credits screen. Seeding wired to first launch, the starter offer on an empty book, and the pass run at launch and on return to the foreground. Settings: Appearance, iCloud (for now, the size of the book on this device), Lists (rename, merge and delete; a rename onto a name already in the list offers the merge, and declining it cancels the rename), Starter cheeses, Photo credits, Privacy policy, About.
 
 Finished when: a first launch shows forty cheeses with photos and credits; the manifest test fails on any photo lacking an author, a license from the accepted list, a license link, a source URL, or a note of what was changed; UI tests run the cheese page at the largest text size and in Dark Mode, in both themes.
 

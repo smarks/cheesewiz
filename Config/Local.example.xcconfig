@@ -1,0 +1,21 @@
+// Copy this file to Local.xcconfig, in the same folder, and keep the lines you need.
+// Git ignores Local.xcconfig. Run `xcodegen generate` once after creating it.
+
+// To run on an iPhone or iPad: your own team id. Xcode shows it under
+// Settings → Accounts, or in the membership details of your developer account.
+DEVELOPMENT_TEAM = ABCDE12345
+
+// Your own reverse-domain prefix. Apple registers each bundle id to one team, so the
+// one in Defaults.xcconfig cannot be signed by yours.
+BUNDLE_ID_PREFIX = com.example
+
+// A different name under the icon and in the menu bar.
+// APP_DISPLAY_NAME = CheeseWiz
+
+// To sign the Mac app with your team instead of only for the Mac that built it.
+// MAC_SIGNING_IDENTITY = Apple Development
+
+// iCloud sync needs a paid developer membership and a container of your own. It arrives
+// in phase 8 of docs/plan.md; until then these two change nothing.
+// ICLOUD_SYNC = YES
+// ICLOUD_CONTAINER = iCloud.com.example.cheesewiz

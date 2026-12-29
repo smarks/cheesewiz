@@ -1,0 +1,92 @@
+# The Xcode project is generated from this file: run `xcodegen generate`.
+name: CheeseWiz
+options:
+  deploymentTarget:
+    iOS: "18.0"
+    macOS: "15.0"
+  createIntermediateGroups: true
+# Defaults.xcconfig ends by including the untracked Local.xcconfig, when there is one.
+# A setting that Local may override must not appear in this file: it would win over both.
+configFiles:
+  Debug: Config/Defaults.xcconfig
+  Release: Config/Defaults.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
+    # Turns each key of the String Catalog into a Swift symbol, so a missing key is a
+    # compile error.
+    STRING_CATALOG_GENERATE_SYMBOLS: YES
+settingGroups:
+  signing:
+    CODE_SIGN_IDENTITY: Apple Development
+    "CODE_SIGN_IDENTITY[sdk=macosx*]": $(MAC_SIGNING_IDENTITY)
+packages:
+  CheeseWizCore:
+    path: CheeseWizCore
+targets:
+  CheeseWiz:
+    type: application
+    platform: auto
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - CheeseWiz
+    dependencies:
+      - package: CheeseWizCore
+    settings:
+      groups: [signing]
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).cheesewiz
+        INFOPLIST_KEY_CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.food-and-drink
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        "INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphone*]": YES
+        "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphone*]": YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Config/Mac.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
+  CheeseWizTests:
+    type: bundle.unit-test
+    platform: auto
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - CheeseWizTests
+    dependencies:
+      - target: CheeseWiz
+      - package: CheeseWizCore
+    settings:
+      groups: [signing]
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).cheesewiz.tests
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/CheeseWiz.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CheeseWiz
+  CheeseWizUITests:
+    type: bundle.ui-testing
+    platform: auto
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - CheeseWizUITests
+    dependencies:
+      - target: CheeseWiz
+    settings:
+      groups: [signing]
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).cheesewiz.uitests
+        TEST_TARGET_NAME: CheeseWiz
+schemes:
+  CheeseWiz:
+    build:
+      targets:
+        CheeseWiz: all
+        CheeseWizTests: [test]
+        CheeseWizUITests: [test]
+    test:
+      targets:
+        - CheeseWizTests
+        - CheeseWizUITests

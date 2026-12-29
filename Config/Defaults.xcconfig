@@ -1,0 +1,22 @@
+// Values a builder may want to change. Do not edit them here: copy
+// Local.example.xcconfig to Local.xcconfig, which git ignores, and set them there.
+
+// The name shown under the icon and in the menu bar.
+APP_DISPLAY_NAME = CheeseWiz
+
+// The app's bundle id is this prefix followed by ".cheesewiz".
+BUNDLE_ID_PREFIX = com.origamisoftware
+
+// The Apple developer team that signs the app. Empty is enough for the simulator and
+// for running on the Mac that built it.
+DEVELOPMENT_TEAM =
+
+// How the Mac app is signed. A dash is "Sign to Run Locally", which needs no team.
+MAC_SIGNING_IDENTITY = -
+
+// iCloud sync, which arrives in phase 8 of docs/plan.md. Until then nothing reads these.
+ICLOUD_SYNC = NO
+ICLOUD_CONTAINER = iCloud.$(BUNDLE_ID_PREFIX).cheesewiz
+
+// Last, so that a value set there wins.
+#include? "Local.xcconfig"

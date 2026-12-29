@@ -2,11 +2,39 @@
 
 A cheese notebook for iPhone, iPad and Mac: one page per cheese with photos, a region map, attributes, tags, recipes, and logs of what you tasted and made, synced across your own devices through iCloud.
 
-**Status: design stage.** There is no app code here yet.
+**Status: early.** The app builds and runs on all three, and shows one placeholder page. The [build plan](docs/plan.md) says what comes next.
 
 - [Design](docs/design.md)
 - [Build plan](docs/plan.md)
 - [Wireframe](docs/wireframe.png) ([source](docs/wireframe.html))
+- [Privacy policy](PRIVACY.md)
+
+## Build it yourself
+
+You need Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). Xcode 26 is the oldest that can read the project; CI builds with Xcode 27.3, and nothing earlier is tested.
+
+```bash
+git clone https://github.com/smarks/cheesewiz.git
+cd cheesewiz
+xcodegen generate
+open CheeseWiz.xcodeproj
+```
+
+Choose My Mac or a simulator beside the run button, and run. Nothing needs setting up for either.
+
+To run it on your own iPhone or iPad:
+
+1. Copy `Config/Local.example.xcconfig` to `Config/Local.xcconfig`, which git ignores.
+2. Set your own `DEVELOPMENT_TEAM` and `BUNDLE_ID_PREFIX` in it.
+3. Run `xcodegen generate` again, choose the device, and run.
+
+With a free Apple ID, the copy on an iPhone or iPad stops opening after seven days; run it from Xcode again to renew it.
+
+## Test it
+
+`tools/gate.sh` runs every check a pull request has to pass, and CI runs the same script. `tools/gate.sh core` runs only the fast ones. The steps are listed at the top of the script.
+
+The simulator steps need an iPhone 18 Pro and an iPad Pro 13-inch (M5) simulator. The last step, `mac-ui`, drives the Mac's own screen; on a Mac that asks for a password before allowing that, it stops and says what to run first.
 
 ## Price
 
