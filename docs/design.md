@@ -46,15 +46,15 @@ Design choices made while working the mockup up, open to change:
 Constraints to keep in view:
 
 - **The CloudKit schema is permanent once deployed to production.** Record types and fields can be added afterward but never removed or retyped. The data model has to be right before the first App Store build.
-- **CloudKit rules shape every model.** Each property needs a default or must be optional; each relationship must be optional and have an inverse; no unique constraints. Uniqueness (one "Cow" in the milk list, one copy of each starter cheese) is therefore the app's job: see iCloud sync.
+- **CloudKit rules shape every model.** Each property needs a default or must be optional; each relationship must be optional and have an inverse; no unique constraints; no relationship may refuse a deletion (the deny delete rule). Uniqueness (one "Cow" in the milk list, one copy of each starter cheese) is therefore the app's job: see iCloud sync.
 - **A copy built without a paid developer membership is designed to run without iCloud.** The iCloud capability is understood to need a paid membership (not confirmed; see the last item in this list), so a fresh clone builds with sync off. See Free build from GitHub.
 - **The map pins regions; it does not shade their borders.** MapKit's place search returns a point and a bounding area, not a border outline.
 - **The name sits close to Kraft Heinz's Cheez Whiz trademark.** Not checked. The display name lives in one configuration value so a rename is one edit.
-- **How far the Apple platform facts here have been checked.** Read in Apple's pages, listed under Sources with what each says: no unique constraints; optional relationships with inverses; the additive-only production schema; the sync choices SwiftData offers; seven-day profiles for an account with no paid membership; place search returning map items and a bounding region. Not confirmed: that every property needs a default or must be optional (known as a Core Data runtime requirement); that an account with no paid membership cannot use the iCloud capability (Apple's capabilities table is where that is stated, and its marks could not be read by script); how long such a build keeps running on a Mac; how conflicts merge; and what signing out does. Phase 8 of the plan settles the last two on real devices.
+- **How far the Apple platform facts here have been checked.** Read in Apple's pages, listed under Sources with what each says: no unique constraints; optional relationships with inverses; the additive-only production schema; the sync choices SwiftData offers; seven-day profiles for an account with no paid membership; place search returning map items and a bounding region. Stated by Core Data's own check of a model for CloudKit, which the test suite runs: that every property needs a default or must be optional, and that no relationship may use the deny delete rule. Not confirmed: that an account with no paid membership cannot use the iCloud capability (Apple's capabilities table is where that is stated, and its marks could not be read by script); how long such a build keeps running on a Mac; how conflicts merge; and what signing out does. Phase 8 of the plan settles the last two on real devices.
 
 ## The idea
 
-CheeseWiz is a book of cheeses. Each cheese is a page. The app opens on the page last read, or on page 1 when there is none yet; an empty book opens on Contents. There are three ways to move:
+CheeseWiz is a book of cheeses. Each cheese is a page. The app opens on the page last read, or on page 1 when there is none yet; an empty book opens on Contents. The page last read is remembered on each device by the cheese's record id; if that cheese has since been folded into a keeper the app opens on the keeper, and if it is in Deleted or gone, on page 1. There are three ways to move:
 
 1. **Search**, top right. Results are rows; picking one returns to the cheese page on that cheese.
 2. **Contents**, the table of contents: every cheese, regroupable, with marks for the ones tasted and made.
@@ -85,8 +85,8 @@ On iPhone the same elements stack in one column, with these differences: the thu
 
 A page that reads like a book's table of contents: group headings, cheese names, dotted leaders, and a region at the right edge.
 
-- **Group by**: A–Z, Category, Region, Milk, Texture, Rennet, Tag. A cheese with two categories is listed under both; a cheese with none is listed under "No category". The same holds for the other groupings.
-- **Show**: All, Tasted, Made, Not yet tried.
+- **Group by**: A–Z, Category, Region, Milk, Texture, Rennet, Tag. A cheese with two categories is listed under both; a cheese with none is listed under "No category". The same holds for the other groupings. Headings are in name order, with the one for no value last, and a heading with no cheese to show is left out. Under A–Z the headings are the first letters of the names, compared as page order compares them, so Époisses is under E; names that begin with no letter, and cheeses not yet named, share one heading at the end.
+- **Show**: All, Tasted, Made, Not yet tried. Tasted is at least one tasting, Made at least one batch, and Not yet tried neither.
 - **Marks**: a dot for tasted, a triangle for made; the page you came from is in bold.
 - **List or Atlas**: Atlas puts the same cheeses on a world map as pins; a pin lists the cheeses from that region.
 - **Recipes**, a section after the cheeses: every recipe, A to Z, with its kind and its cheeses. A recipe with no cheese is listed here and nowhere else.
@@ -100,7 +100,9 @@ Rows: a thumbnail of the default picture, the name in bold, a bit of the descrip
 
 - Search reads names, descriptions, attribute values, tags, recipe names and text, tasting notes and journal entries.
 - Case and accents are ignored: "comte" finds Comté.
-- Order: name matches first, then attributes and tags, description, recipes, logs.
+- A query is its words. A cheese is found when each word appears, anywhere in a word, in one of the places search reads for it; the words need not be in one place.
+- Order: name matches first, then attributes and tags, description, recipes, logs. A cheese that needed several places to find all the words is ranked by the last of them, and the row names each. Within one rank the cheeses are in page order.
+- Only what a page shows is read: a recipe counts for the cheeses it is linked to while it is in the book, and a recipe with no cheese makes no row; an attribute value counts under the name its page shows. Nothing in Deleted is found. Of a tasting only the notes are read, and of a batch only its journal entries.
 - On Mac and iPad the rows drop down from the box with the cheese page still underneath. On iPhone they take the screen while the search field is active.
 
 ### F · Attribute picker
@@ -120,6 +122,7 @@ A free-form field on the cheese page for labels of your own: "holiday board", "f
 - You type. Tags already in use anywhere in the book are suggested as you type; choosing a suggestion adds that tag.
 - Return or a comma adds what was typed. If no tag of that name exists, it is created; there is no separate "new tag" step.
 - "Holiday" and "holiday" are one tag: names are compared with case and accents folded, and the spelling already in the book is kept.
+- A tag's name, like an attribute value's, is kept on one line, a line break in it becoming a space, and has to show at least one character: a name made only of spaces or of characters that print nothing is refused.
 - Each tag on the page has a × that removes it from this cheese. The tag stays in the book's list of tags until it is deleted in Settings → Lists.
 - Clicking a tag opens Contents grouped by tag, at that tag.
 - Tags are renamed, merged and deleted in Settings → Lists, beside the attribute lists.
@@ -171,12 +174,14 @@ A list of batches for this cheese. Each batch: made-on date, the recipe followed
 **Pages go to Deleted.** Deleting a cheese or a recipe moves it to Deleted, a list reached from the foot of Contents. A deleted cheese takes its photos, tastings and batches with it; its recipes stay in the book. A page in Deleted is out of the book: it is not in Contents, in search, in the page count or in the turning of pages.
 
 - **Restore** puts the page back as it was.
-- **Delete permanently**, for one page or for everything in Deleted, is the only action that destroys a page. It destroys the page, everything on it, and any copy folded into it. It asks first, and says that all of it will go from every device.
+- **Delete permanently**, for one page or for everything in Deleted, is the only action that destroys a page. It destroys the page, everything on it, and any copy folded into it. It asks first, and says that all of it will go from every device. Emptying Deleted destroys the pages its list showed when the user confirmed; a page that another device's deletion brings into Deleted in the meantime stays there. The `Removal` that put the page in Deleted stays, so a copy of the page that reaches the device later lands in Deleted and not in the book. A starter cheese deleted permanently can therefore show in Deleted again, when a device that seeds late brings its own copy: that copy is not destroyed unasked, because it may carry notes the user made on it.
 - Nothing leaves Deleted on a timer.
+- A cheese with copies folded into it is one entry in Deleted, as it was one page in the book.
+- While a page is in Deleted nothing is added to it, ticked on it or deleted from it, and no new link is made to it or from it; the same holds for a copy folded behind its keeper. The page's own text can still change, by an edit that arrives from another device, and Restore brings the page back with that edit.
 
 **Single items are deleted outright.** A photo, a tasting, a batch or a journal entry of the user's own is deleted at once, after a confirmation that names what goes. If another device changed that item while the two were apart, the outcome is CloudKit's to decide; the case is on the phase 8 checklist.
 
-**How a deletion is recorded.** Deleting a page does not change the page. It adds a `Removal`: a small record naming what was removed, with the date. Restoring adds another, marked as restoring. Removals are never edited and never destroyed, so two devices cannot conflict over one; each can only add its own. Rule 3 under Seeding, folding and removal says how they are read.
+**How a deletion is recorded.** Deleting a page does not change the page. It adds a `Removal`: a small record naming what was removed, with the date. Restoring adds another, whose action is restore. Removals are never edited and never destroyed, so two devices cannot conflict over one; each can only add its own. Rule 3 under Seeding, folding and removal says how they are read.
 
 The same record carries three other removals: a starter photo deleted and a starter attribute unticked on a starter cheese, so that a second copy of the starter cheese cannot bring either back; and an attribute value or tag deleted in Settings → Lists, so that it stays deleted on a device that was away.
 
@@ -186,21 +191,26 @@ Every property has a default or is optional, and every relationship is optional 
 
 | Model | Holds | Relationships | When a record is destroyed |
 |---|---|---|---|
-| `Cheese` | name, sort name (accents folded), about (the Description field), modified, starter key, merged-into | attributes, photos, default photo, recipes, tastings, batches | its photos, tastings and batches go with it; attribute values and recipes are unlinked |
-| `AttributeValue` | kind key (`category`, `region`, `rennet`, `milk`, `texture`, `tag`), name, folded name, latitude, longitude, span, starter key, merged-into | cheeses | its cheeses are unlinked |
-| `Photo` | caption, taken-on, latitude, longitude, place name, thumbnail, credit, license, license link, changes made, source URL, starter key | original; one owner among cheese, recipe, tasting, journal entry; the cheese or recipe it is the default photo of | its original goes with it |
+| `Cheese` | name, about (the Description field), modified, default photo id, starter key, merged-into | attributes, photos, recipes, tastings, batches | its photos, tastings and batches go with it; attribute values and recipes are unlinked |
+| `AttributeValue` | kind key (`category`, `region`, `rennet`, `milk`, `texture`, `tag`), name, latitude, longitude, span in meters, starter key, merged-into | cheeses | its cheeses are unlinked |
+| `Photo` | caption, taken-on, latitude, longitude, place name, thumbnail, credit, license, license link, changes made, source URL, starter key | original; one owner among cheese, recipe, tasting, journal entry | its original goes with it |
 | `PhotoOriginal` | full-size image data, in external storage | photo | nothing else |
-| `Recipe` | name, kind (dish or make), ingredients, steps, modified | cheeses, photos, default photo, batches | its photos go with it; cheeses and batches are unlinked |
+| `Recipe` | name, kind (dish or make), ingredients, steps, modified, default photo id | cheeses, photos, batches | its photos go with it; cheeses and batches are unlinked |
 | `Tasting` | date, rating, where bought, notes | cheese, photos | its photos go with it |
 | `Batch` | made-on, milk source, verdict rating, verdict notes, opened-on | cheese, recipe, journal entries | its journal entries go with it |
 | `JournalEntry` | date, text | batch, photos | its photos go with it |
-| `Removal` | target (a starter key, a pair of starter keys, or a record id), date, restoring | none | never destroyed |
+| `Removal` | target (a starter key, a pair of starter keys, or a record id), action (remove or restore) | none | never destroyed |
 | `StarterReceipt` | starter version | none | nothing else |
 
 Notes on the model:
 
 - **Attribute kinds are configuration; attribute values are records.** The kinds (the five attributes and `tag`), their order, their labels, which one geocodes and which are typed instead of picked are listed in one bundled file.
 - **A page is in Deleted when the latest `Removal` naming it says so**, not by a field on the page. See Deleting.
+- **A removal's date is its created date.** A removal is never edited, so the two are one value. Its action is stored as text, so that a later version of the app can add one. An action that a version does not know is not read as a removal; rule 3 says what it does.
+- **No folded name is stored.** Names are folded in memory wherever page order, duplicates and search compare them. Two versions of the app may fold a name differently, and a stored folded name would then be rewritten by each in turn, through sync, without end.
+- **The default photo is held as that photo's record id**, not as a relationship, so that choosing one writes one record and two devices choosing at once end with one answer. An id that names no photo in the page's gallery reads as no default.
+- **Modified is when the page's own text last changed**: a cheese's name or description, or a recipe's name, kind, ingredients or steps. Attributes, photos, tastings, batches and links between pages are not counted.
+- **Span is the side, in meters, of the square that holds a region.** The map frames that square around the region's pin, so a region wider than it is tall is not cropped.
 - **Full-size image data sits in its own model** so that grids and lists, which need only thumbnails, never load it.
 - **Imported photos are capped** at 4,096 pixels on the long edge, to limit the iCloud storage the book takes. The cap is one configuration value.
 - **A photo taken with the in-app camera** carries a location only if location access is granted; the app works without it.
@@ -217,24 +227,27 @@ Notes on the model:
 
 CloudKit will not keep anything unique, and devices can be apart for months. Three rules are meant to bring the book to one state on every device, whatever order changes arrive in. Phase 1 of the plan tests them over two and three stores before any screen is built; a rule that cannot be made to hold is changed here first.
 
-**1. Identity never rests on a name.** Every record's id and created date are set once. Starter content also carries a starter key, set at seeding and never changed: `cheese.comte` for a cheese, `milk.cow` for an attribute value, `cheese.comte/photo.1` for a photo. A starter attribute on a starter cheese is known by the two starter keys together, `cheese.comte/milk.cow`. Everything else is known by its record id. Names can be changed, so nothing is identified by one.
+**1. Identity never rests on a name.** Every record's id and created date are set once. Starter content also carries a starter key, set at seeding and never changed: `cheese.comte` for a cheese, `milk.cow` for an attribute value, `photo.comte-1` for a photo. A starter attribute on a starter cheese is known by the two starter keys together, `cheese.comte/milk.cow`. Everything else is known by its record id. Names can be changed, so nothing is identified by one.
 
 **2. Duplicates are folded, never deleted.** Two cheeses with one starter key are duplicates. So are two attribute values of one kind with one starter key. Two values of one kind that share a folded name are duplicates too, but only while both are standing, meaning neither removed nor already folded. The one created first is the keeper; ties go to the lower record id. Both facts are fixed and synced, so every device picks the same keeper. The other is marked merged-into the keeper and hidden, and stays in the store.
 
 - On every pass, whatever the user added to a folded cheese is moved to its keeper: photos, tastings, batches, recipe links, attribute values and tags. A tasting logged on a folded copy by a device that had not yet heard of the fold is therefore still moved when it arrives.
 - Starter content on a folded cheese is not moved. The keeper has its own.
+- The default photo follows the photos. When the keeper's default is none or a starter photo, and a folded copy's default is a photo the user added, the keeper takes that photo as its default; of several such copies, the one created first supplies it. A default the user chose on the keeper from their own photos stands. Where the id reads as no default, nothing writes another in its place: the page shows what it shows with none.
 - A folded attribute value or tag keeps its own ticks; nothing is moved to the keeper value. The keeper is shown with the ticks of every copy folded into it that is not itself removed, and unticking it on a cheese clears that cheese's tick on all of them. A new tick is made on the keeper, and goes with the keeper if the keeper is later deleted.
 - A text or name the user changed on a folded copy (it differs from the starter's) is carried to the keeper when the keeper's is still the starter's. Of several such copies, the one created first supplies it. When the keeper's was changed too, the keeper's stands, and the other remains on the hidden record.
-- Merging two values in Settings → Lists is the same fold made by hand, with the value the user keeps as the keeper. Where two records are each marked merged into the other, the one created first is the keeper. Renaming a value to a name that another standing value already has offers that merge; declining it cancels the rename.
+- Merging two values in Settings → Lists is the same fold made by hand, with the value the user keeps as the keeper. Where two records are each marked merged into the other, the one created first is the keeper. A merged-into mark counts only between two records that can be duplicates, copies of one starter cheese or values of one kind, and that the removals treat alike; any other mark is ignored. Renaming a value to a name that another standing value already has offers that merge; declining it cancels the rename.
 
-**3. Removals are records, and the latest one decides.** A `Removal` names a starter key, a pair of starter keys, or a record id, and carries a date; one marked restoring undoes those before it. For any target only the latest counts. A removal that arrives late from another device, dated before a restore, therefore changes nothing. While the latest is a removal:
+**3. Removals are records, and the latest one decides.** A `Removal` names a starter key, a pair of starter keys, or a record id, and carries an action, remove or restore, and a date; a restore undoes the removals before it. For any target only the latest counts. A removal that arrives late from another device, dated before a restore, therefore changes nothing. Of two dated the same moment, the removal counts. A new decision is dated after the one it answers: now, or one second after that one where it is less than a second old or is dated later than now, as it is when another device's clock runs ahead. What is done on a device therefore takes effect on that device. While the latest is a removal:
 
 - a cheese or recipe is in Deleted. A removal by starter key covers every copy of that cheese, including one that turns up later;
 - an attribute value or tag is hidden everywhere (pickers, pages, Contents, search, Settings → Lists), together with its ticks. Deleting one removes its record, every copy the device knows to be folded into it, and any starter key among them, so a seeded copy that arrives later is hidden too. Nothing restores a deleted value; typing its name again makes a new one, ticked on no cheese;
 - a starter photo is deleted from the store wherever a copy of it turns up;
-- a starter attribute on a starter cheese is unticked. Ticking it again adds a restoring record. On each pass the keeper cheese is made to match the latest record: unticked on every copy of the value, or ticked on the value's keeper.
+- a starter attribute on a starter cheese is unticked. Ticking it again adds a restore. On each pass the keeper cheese is made to match the latest record: unticked on every copy of the value, or ticked on the value's keeper.
 
 Seeding skips whatever is removed.
+
+**An action this version does not know sets its target aside.** A later version of the app may write an action that is neither remove nor restore. While such a record is the latest for a target, a version that does not know the action hides the target everywhere, as if removed, and otherwise leaves it alone: a page is not listed in Deleted and cannot be deleted permanently, by itself or with everything in Deleted; the pass neither destroys a starter photo nor changes a tick on its account; and seeding skips it. A photo that is set aside cannot be deleted by itself, and an attribute set aside on a cheese shows as unticked, with nothing there to untick. Read as a removal it would let an earlier version destroy what the later one meant to keep. There is one exception: a photo that is set aside still goes with the tasting, journal entry, batch or page it is on when the user deletes that. They asked for all of it to go, and a refusal on account of a photo they cannot see would explain nothing. Of two records dated the same moment, the one with the unknown action counts. A decision made on this device afterward, such as ticking the attribute again, is dated after it and outranks it. Settings → Starter cheeses does not restore a cheese that is set aside.
 
 **A removal covers what it names and no more.** A value or tag of the same name that the deleting device had not heard of is a different record: it stands, with its ticks, whichever reaches a device first, the deleted value's record or its removal. If it was folded into the deleted value before the removal arrived, it stands again; its ticks were never moved. A seeded copy folded into a typed keeper, unknown to the device that deleted the keeper, stands again in the same way.
 

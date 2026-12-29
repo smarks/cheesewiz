@@ -1,6 +1,78 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "attribute.category" : {
+      "comment" : "Label of the Category attribute on a cheese page. Used by CheeseWizCore.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
+          }
+        }
+      }
+    },
+    "attribute.milk" : {
+      "comment" : "Label of the Milk attribute on a cheese page. Used by CheeseWizCore.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milk"
+          }
+        }
+      }
+    },
+    "attribute.region" : {
+      "comment" : "Label of the Region attribute on a cheese page. Used by CheeseWizCore.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Region"
+          }
+        }
+      }
+    },
+    "attribute.rennet" : {
+      "comment" : "Label of the Rennet attribute on a cheese page. Used by CheeseWizCore.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rennet"
+          }
+        }
+      }
+    },
+    "attribute.tag" : {
+      "comment" : "Label of the field of tags on a cheese page. Used by CheeseWizCore.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
+          }
+        }
+      }
+    },
+    "attribute.texture" : {
+      "comment" : "Label of the Texture attribute on a cheese page. Used by CheeseWizCore.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texture"
+          }
+        }
+      }
+    },
     "placeholder.body" : {
       "comment" : "Text of the page shown until the app has cheese pages.",
       "extractionState" : "manual",

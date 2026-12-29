@@ -10,7 +10,11 @@ let package = Package(
         .library(name: "CheeseWizCore", targets: ["CheeseWizCore"])
     ],
     targets: [
-        .target(name: "CheeseWizCore", swiftSettings: strict),
+        .target(
+            name: "CheeseWizCore",
+            resources: [.process("Resources")],
+            swiftSettings: strict
+        ),
         .testTarget(
             name: "CheeseWizCoreTests",
             dependencies: ["CheeseWizCore"],

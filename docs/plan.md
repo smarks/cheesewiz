@@ -103,11 +103,13 @@ The pass is tested against two and three stores standing in for devices, coverin
 - a starter cheese deleted permanently, then restored from Settings → Starter cheeses, with a starter photo and a starter attribute removed from it earlier staying removed;
 - a later starter version adding only its new keys, and nothing that was removed;
 - the pass run twice in a row, the second run changing nothing;
-- a first launch with sync off.
+- a first launch with sync off;
+- a folded copy whose default photo is one the user added, with the keeper's default none, a starter photo, and a photo of the user's own; and two such copies, the one created first supplying it;
+- a target whose latest removal carries an action this version does not know: the pass destroys no photo and changes no tick for it, and seeding skips it.
 
 Where a rule in the design cannot be made to hold, the design is changed in the same pull request.
 
-**The probe** (required; needs the owner's Mac with Xcode signed in to the developer team): the phase 1 models loaded against a private CloudKit development container, the schema initialized from them, one record with a photo saved and read back, and the import and account events the design relies on observed. What it finds is written into the design. If that Mac is not signed in, this is the first thing asked of the owner; phases 2 to 7 go ahead meanwhile, at the risk stated above.
+**The probe** (required; needs the owner's Mac with Xcode signed in to the developer team): the phase 1 models loaded against a private CloudKit development container, the schema initialized from them, one record with a photo saved and read back, a date saved and read back to find how finely CloudKit keeps it (rule 3 orders removals by date, one second apart at the least), and the import and account events the design relies on observed. What it finds is written into the design. If that Mac is not signed in, this is the first thing asked of the owner; phases 2 to 7 go ahead meanwhile, at the risk stated above.
 
 Finished when: all of the above is covered by `swift test`, with no screens, and the probe has run or is recorded as waiting on the owner.
 
