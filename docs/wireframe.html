@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CheeseWiz wireframe</title>
+<style>
+:root{--paper:#FBF6E9;--desk:#EDE6D3;--ink:#2E2A24;--soft:#8A7F68;--rule:#CFC4A8;--edge:#BFB399;--rind:#C8871E;--chip:#F3E2B8;--chipink:#6B4A0E;--ph:#EFE7D2}
+*{box-sizing:border-box}
+body{margin:0;padding:32px;background:var(--desk);color:var(--ink);font:13px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;width:1304px}
+h1,h2,.serif,.sec{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-weight:600}
+h1{font-size:26px;margin:0 0 2px}
+h2{font-size:16px;margin:0 0 8px}
+.sub{color:var(--soft);margin:0 0 6px;max-width:980px}
+.win{background:var(--paper);border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+.tb{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rule)}
+.dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--edge)}
+.btn{border:1px solid var(--edge);border-radius:14px;padding:2px 10px;font-size:12px;background:#FFFDF6;white-space:nowrap}
+.btn.on{background:var(--chip);border-color:var(--rind);color:var(--chipink)}
+.btn.off{color:#B9AD92;border-style:dashed;background:transparent}
+.ph{background:var(--ph);border:1px dashed #B9AD92;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:11px;position:relative;text-align:center}
+.f{border:1px solid var(--rule);border-radius:6px;padding:3px 8px;min-height:26px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;background:#FFFDF6;font-size:12px}
+.chip{background:var(--chip);color:var(--chipink);border-radius:10px;padding:1px 8px;font-size:11px;white-space:nowrap}
+.lab{color:var(--soft);font-size:11px}
+.n{display:inline-flex;width:17px;height:17px;border-radius:50%;background:var(--rind);color:#fff;font-size:10px;font-weight:600;align-items:center;justify-content:center;flex:none}
+.x{position:absolute;top:4px;right:6px;font-size:11px}
+.grid{display:grid;gap:8px}
+.phone{background:var(--paper);border:1px solid var(--edge);border-radius:26px;padding:14px 12px;min-height:500px;display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:6px}
+.lnk{color:var(--rind)}
+.row{display:flex;align-items:center;gap:8px;min-width:0}
+.lead{flex:1;border-bottom:1px dotted #B9AD92;height:10px;min-width:12px}
+.sec{font-size:13px;border-bottom:1px solid var(--rule);padding-bottom:2px;margin-top:6px}
+.red{width:30px;height:30px;border-radius:5px;background:#E8B4A6;border:1px solid #C98C7C;flex:none}
+.card{border:1px solid var(--rule);border-radius:8px;padding:6px 8px;background:#FFFDF6;font-size:12px}
+ol{margin:0;padding:0;list-style:none}
+ol li{display:flex;gap:8px;margin-bottom:9px}
+.sq{aspect-ratio:1}
+@page{size:letter landscape;margin:0.4in}
+@media print{
+:root{--paper:#fff;--desk:#fff;--ph:#F5F2E9}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{zoom:0.74;padding:0}
+.pb{break-before:page}
+.win,.phone,li{break-inside:avoid}
+}
+</style></head><body>
+
+<h1>CheeseWiz wireframe, second pass</h1>
+<p class="sub">28 December 2026. A book of cheeses: one cheese per page, a Contents page, search, and logs of what you tasted and made. Dashed boxes stand for pictures; yellow chips are chosen attribute values and tags; numbered dots match the notes beside screen A; a dashed gray button is a disabled one. Not drawn: the single-photo zoom viewer, the list of batches that screen K is opened from, and Settings.</p>
+<p class="sub" style="margin-bottom:24px">How the screens connect: cheese page → Contents · search · photos → viewer · recipes → recipe · tastings · makes → batch · share → PDF.</p>
+
+<h2>A · Cheese page on Mac and iPad. The app opens here, on the page last read</h2>
+<div class="grid" style="grid-template-columns:780px 1fr;gap:28px;margin-bottom:32px">
+<div class="win">
+  <div class="tb">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="btn" style="margin-left:8px">☰ Contents</span><span class="n">3</span>
+    <span class="btn">‹</span><span class="btn">›</span>
+    <span style="flex:1"></span>
+    <span class="n">10</span><span class="lab">iCloud: up to date</span>
+    <span class="btn">+ New cheese</span>
+  </div>
+  <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+    <div class="row" style="justify-content:space-between">
+      <div class="row"><span class="n">1</span><span class="lab">Name</span><span class="serif" style="font-size:22px">Comté</span><span class="lab">★★★★☆ · 4 tastings · 2 makes</span></div>
+      <div class="row"><span class="n">2</span><div class="f" style="width:210px;color:var(--soft)">⌕ Search</div></div>
+    </div>
+    <div class="grid" style="grid-template-columns:72px 1fr 1fr;gap:10px">
+      <div class="grid" style="align-content:start">
+        <div class="ph" style="height:48px"></div><div class="ph" style="height:48px"></div><div class="ph" style="height:48px"></div>
+        <div class="row" style="justify-content:center"><span class="btn">+</span><span class="btn off">−</span></div>
+        <div class="row" style="justify-content:center"><span class="n">4</span><span class="lnk" style="font-size:12px">Show all</span></div>
+      </div>
+      <div class="ph" style="min-height:230px"><span class="x"><span class="n">5</span> ⤢ expand</span>Default image</div>
+      <div class="ph" style="min-height:230px"><span class="x">⤢ expand</span>● Jura, France<span class="btn" style="position:absolute;left:8px;bottom:8px">Show in Maps</span><span class="n" style="position:absolute;right:8px;bottom:8px">6</span></div>
+    </div>
+    <div><div class="lab" style="margin-bottom:3px">Description</div><div class="f" style="min-height:54px;align-items:flex-start">Pressed, cooked cow's milk cheese from the Jura, aged 8 to 36 months. Free text; scrolls when long.</div></div>
+    <div>
+      <div class="row" style="margin-bottom:5px"><span class="serif">Attributes</span><span class="n">7</span></div>
+      <div class="grid" style="grid-template-columns:70px 1fr;gap:6px 10px;align-items:center">
+        <span class="lab">Category</span><div class="f"><span class="chip">Pressed, cooked</span><span style="flex:1"></span>▾</div>
+        <span class="lab">Region</span><div class="f"><span class="chip">Jura, France</span><span style="flex:1"></span>▾</div>
+        <span class="lab">Rennet</span><div class="f"><span class="chip">Animal</span><span style="flex:1"></span>▾</div>
+        <span class="lab">Milk</span><div class="f"><span class="chip">Cow</span><span style="flex:1"></span>▾</div>
+        <span class="lab">Texture</span><div class="f"><span class="chip">Firm</span><span class="chip">Dense</span><span style="flex:1"></span>▾</div>
+        <span class="row" style="gap:4px;align-self:start;margin-top:5px"><span class="lab">Tags</span><span class="n">11</span></span><div><div class="f"><span class="chip">holiday board ×</span><span class="chip">favorite ×</span><span>gi<span class="lnk">|</span></span></div><div class="card" style="width:240px;margin-top:3px"><div>gift idea <span class="lab">· existing tag</span></div><div class="lab">Return adds "gi" as a new tag</div></div></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:4px">
+      <span class="btn">Recipes · 3</span><span class="btn">Tastings · 4</span><span class="btn">Makes · 2</span><span class="n">8</span>
+      <span style="flex:1"></span>
+      <span class="n">9</span><span class="btn">Share</span>
+    </div>
+  </div>
+</div>
+<ol>
+  <li><span class="n">1</span><span>Name is free text, edited in place. The line beside it sums up the logs: average rating, tastings, makes.</span></li>
+  <li><span class="n">2</span><span>Search box, placed as in the original mockup. Results drop down as rows (screen C); picking one returns here on that cheese. On iPhone it is a magnifier button that opens the search field.</span></li>
+  <li><span class="n">3</span><span>Contents opens the table of contents (screen B). The arrows turn to the previous and next page, A to Z; the first page has no previous, so that arrow is disabled there.</span></li>
+  <li><span class="n">4</span><span>Three thumbnails. Plus adds from camera, Photos or Files; minus removes the selected thumbnail and is disabled until one is selected. Show all opens the gallery (screen G).</span></li>
+  <li><span class="n">5</span><span>Expand makes the image, or the map, fill the whole media area; press again to collapse.</span></li>
+  <li><span class="n">6</span><span>The map pins every region picked below and frames them all. Show in Maps opens Apple Maps there.</span></li>
+  <li><span class="n">7</span><span>Each attribute is a label and a field of chosen values. Clicking the field opens the picker (screen F): search, tick several, add a new entry.</span></li>
+  <li><span class="n">8</span><span>Recipes opens a gallery-style screen for this cheese (H); Tastings and Makes open dated lists (J, and the list K is opened from). The numbers are counts.</span></li>
+  <li><span class="n">9</span><span>Share opens the system share sheet with this page as a PDF. On Mac, Export as PDF and Print are also in the File menu.</span></li>
+  <li><span class="n">10</span><span>iCloud state sits in the toolbar on Mac and iPad and at the foot of Contents on iPhone. Trouble (signed out, storage full) is a row on the page that stays until it is fixed; nothing is shown as a passing banner.</span></li>
+  <li><span class="n">11</span><span>Tags: type to add. Tags already in use are suggested as you type; Return or a comma adds the tag, existing or new; the × removes it. Clicking a tag opens Contents grouped by tag.</span></li>
+</ol>
+</div>
+
+<div class="grid pb" style="grid-template-columns:1fr 1fr;gap:28px;margin-bottom:32px">
+<div>
+<h2>B · Contents, the table of contents</h2>
+<div class="win">
+  <div class="tb"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="btn" style="margin-left:8px">‹ Back to Comté</span><span style="flex:1"></span><span class="btn">+ New cheese</span></div>
+  <div style="padding:14px 18px;display:flex;flex-direction:column;gap:9px">
+    <div class="row" style="justify-content:space-between"><span class="serif" style="font-size:20px">Contents</span><span class="row"><span class="btn on">List</span><span class="btn">Atlas</span></span></div>
+    <div class="row" style="flex-wrap:wrap"><span class="lab" style="width:52px">Group by</span><span class="btn">A–Z</span><span class="btn on">Category</span><span class="btn">Region</span><span class="btn">Milk</span><span class="btn">Texture</span><span class="btn">Rennet</span><span class="btn">Tag</span></div>
+    <div class="row" style="flex-wrap:wrap"><span class="lab" style="width:52px">Show</span><span class="btn on">All</span><span class="btn">Tasted</span><span class="btn">Made</span><span class="btn">Not yet tried</span></div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:4px 24px;font-size:12px">
+      <div>
+        <div class="sec">Bloomy rind</div>
+        <div class="row"><span>Brie de Meaux ●</span><span class="lead"></span><span class="lab">Île-de-France</span></div>
+        <div class="row"><span>Camembert</span><span class="lead"></span><span class="lab">Normandy</span></div>
+        <div class="row"><span>Humboldt Fog ●</span><span class="lead"></span><span class="lab">California</span></div>
+        <div class="sec">Blue</div>
+        <div class="row"><span>Gorgonzola</span><span class="lead"></span><span class="lab">Lombardy</span></div>
+        <div class="row"><span>Roquefort ●</span><span class="lead"></span><span class="lab">Occitanie</span></div>
+        <div class="row"><span>Stilton</span><span class="lead"></span><span class="lab">England</span></div>
+      </div>
+      <div>
+        <div class="sec">Pressed, cooked</div>
+        <div class="row"><span><b>Comté</b> ● ▲</span><span class="lead"></span><span class="lab">Jura</span></div>
+        <div class="row"><span>Gruyère ●</span><span class="lead"></span><span class="lab">Fribourg</span></div>
+        <div class="row"><span>Parmigiano Reggiano</span><span class="lead"></span><span class="lab">Emilia-Romagna</span></div>
+        <div class="sec">Washed rind</div>
+        <div class="row"><span>Époisses</span><span class="lead"></span><span class="lab">Burgundy</span></div>
+        <div class="row"><span>Taleggio ●</span><span class="lead"></span><span class="lab">Lombardy</span></div>
+        <div class="row"><span>Munster</span><span class="lead"></span><span class="lab">Alsace</span></div>
+      </div>
+    </div>
+    <div style="font-size:12px">
+      <div class="sec">Recipes</div>
+      <div class="row"><span>Alpine tomme <span class="lab">make</span></span><span class="lead"></span><span class="lab">Comté, Tomme de Savoie</span></div>
+      <div class="row"><span>Fondue <span class="lab">dish</span></span><span class="lead"></span><span class="lab">Comté, Gruyère</span></div>
+      <div class="row"><span>Gougères <span class="lab">dish</span></span><span class="lead"></span><span class="lab">Comté</span></div>
+    </div>
+    <div class="lab">● tasted · ▲ made · bold is the page you came from. A cheese with two categories is listed under both. Every recipe is listed, including one whose cheeses are gone. 40 cheeses · Deleted (2)</div>
+  </div>
+</div>
+<p class="lab" style="margin:8px 2px 0">Atlas shows the same cheeses as pins on a world map; a pin lists the cheeses from that region. Clicking any entry, in the list or on the map, turns to that page.</p>
+</div>
+<div>
+<h2>C · Search results</h2>
+<div class="win">
+  <div style="padding:14px 18px;display:flex;flex-direction:column;gap:8px">
+    <div class="row" style="justify-content:space-between"><div class="row"><span class="lab">Name</span><span class="serif" style="font-size:22px">Comté</span></div><div class="f" style="width:240px">⌕ blue<span style="flex:1"></span><span class="lab">✕</span></div></div>
+    <div style="align-self:flex-end;width:380px;border:1px solid var(--edge);border-radius:8px;background:#FFFDF6;padding:6px">
+      <div class="row" style="padding:5px"><span class="red"></span><div><div><b>Stilton</b></div><div class="lab">Crumbly English blue with a natural rind · matched: category</div></div></div>
+      <div class="row" style="padding:5px"><span class="red"></span><div><div><b>Roquefort</b></div><div class="lab">Sheep's milk blue ripened in the Combalou caves · matched: category</div></div></div>
+      <div class="row" style="padding:5px"><span class="red"></span><div><div><b>Gorgonzola</b></div><div class="lab">Soft Lombard blue, dolce or piccante · matched: category</div></div></div>
+      <div class="row" style="padding:5px"><span class="red"></span><div><div><b>Cabrales</b></div><div class="lab">Strong Asturian blue, cave-aged · matched: category</div></div></div>
+      <div class="row" style="padding:5px"><span class="red"></span><div><div><b>Humboldt Fog</b></div><div class="lab">Goat cheese with an ash line · matched: tasting note "faint blue at the rind"</div></div></div>
+    </div>
+    <div class="ph" style="height:118px">the cheese page stays underneath</div>
+  </div>
+</div>
+<p class="lab" style="margin:8px 2px 0">Each row: thumbnail of the default picture, name in bold, a bit of the description, and where the match was found. Search reads names, descriptions, attribute values, tags, recipes and log notes, and ignores accents, so "comte" finds Comté. Picking a row returns to the cheese page on that cheese.</p>
+</div>
+</div>
+
+<h2 class="pb">iPhone. The same screens, one at a time</h2>
+<div class="grid" style="grid-template-columns:repeat(4,1fr);gap:22px 20px">
+
+<div><div class="lab" style="margin-bottom:5px">D · Cheese page</div><div class="phone">
+  <div class="bar"><span class="btn">☰ Contents</span><span class="row"><span class="btn">⌕</span><span class="btn">+</span><span class="btn">Share</span></span></div>
+  <div><span class="serif" style="font-size:19px">Comté</span> <span class="lab">★★★★☆ · 4 · 2</span></div>
+  <div class="ph" style="height:104px"><span class="x">⤢</span>Default image</div>
+  <div class="grid" style="grid-template-columns:repeat(6,1fr);gap:5px"><div class="ph" style="height:30px"></div><div class="ph" style="height:30px"></div><div class="ph" style="height:30px"></div><div class="ph" style="height:30px;color:var(--ink)">+</div><div class="ph" style="height:30px;color:#B9AD92">−</div><div class="ph lnk" style="height:30px;border-style:solid">All</div></div>
+  <div class="ph" style="height:66px"><span class="x">⤢</span>● Jura, France<span class="lnk" style="position:absolute;left:7px;bottom:4px">Show in Maps</span></div>
+  <div class="f" style="min-height:34px;align-items:flex-start;color:var(--soft)">Description…</div>
+  <div class="row" style="justify-content:space-between"><span class="lab">Category</span><span class="chip">Pressed, cooked</span></div>
+  <div class="row" style="justify-content:space-between"><span class="lab">Region</span><span class="chip">Jura, France</span></div>
+  <div class="row" style="justify-content:space-between"><span class="lab">Rennet</span><span class="chip">Animal</span></div>
+  <div class="row" style="justify-content:space-between"><span class="lab">Milk</span><span class="chip">Cow</span></div>
+  <div class="row" style="justify-content:space-between"><span class="lab">Texture</span><span><span class="chip">Firm</span> <span class="chip">Dense</span></span></div>
+  <div class="row" style="justify-content:space-between"><span class="lab">Tags</span><span><span class="chip">holiday board ×</span> <span class="chip">favorite ×</span> <span class="lnk">+ tag</span></span></div>
+  <div class="row" style="flex-wrap:wrap;gap:5px"><span class="btn">Recipes · 3</span><span class="btn">Tastings · 4</span><span class="btn">Makes · 2</span></div>
+  <div class="bar" style="margin-top:auto;border-top:1px solid var(--rule);padding-top:8px"><span class="btn">‹</span><span class="lab">page 9 of 40</span><span class="btn">›</span></div>
+</div></div>
+
+<div><div class="lab" style="margin-bottom:5px">E · Contents</div><div class="phone">
+  <div class="bar"><span class="serif" style="font-size:19px">Contents</span><span class="row"><span class="btn on">List</span><span class="btn">Atlas</span></span></div>
+  <div class="row" style="flex-wrap:wrap;gap:5px"><span class="btn">A–Z</span><span class="btn on">Category</span><span class="btn">Region</span><span class="btn">Milk</span><span class="btn">Texture</span><span class="btn">Rennet</span><span class="btn">Tag</span></div>
+  <div class="row" style="flex-wrap:wrap;gap:5px"><span class="btn on">All</span><span class="btn">Tasted</span><span class="btn">Made</span><span class="btn">Not yet tried</span></div>
+  <div class="sec">Bloomy rind</div>
+  <div class="row" style="font-size:12px"><span>Brie de Meaux ●</span><span class="lead"></span><span class="lab">Île-de-France</span></div>
+  <div class="row" style="font-size:12px"><span>Camembert</span><span class="lead"></span><span class="lab">Normandy</span></div>
+  <div class="sec">Blue</div>
+  <div class="row" style="font-size:12px"><span>Gorgonzola</span><span class="lead"></span><span class="lab">Lombardy</span></div>
+  <div class="row" style="font-size:12px"><span>Roquefort ●</span><span class="lead"></span><span class="lab">Occitanie</span></div>
+  <div class="row" style="font-size:12px"><span>Stilton</span><span class="lead"></span><span class="lab">England</span></div>
+  <div class="sec">Pressed, cooked</div>
+  <div class="row" style="font-size:12px"><span><b>Comté</b> ● ▲</span><span class="lead"></span><span class="lab">Jura</span></div>
+  <div class="row" style="font-size:12px"><span>Gruyère ●</span><span class="lead"></span><span class="lab">Fribourg</span></div>
+  <div class="sec">Recipes</div>
+  <div class="row" style="font-size:12px"><span>Fondue <span class="lab">dish</span></span><span class="lead"></span><span class="lab">Comté, Gruyère</span></div>
+  <div class="lab" style="margin-top:auto">● tasted · ▲ made · Deleted (2) · iCloud: up to date</div>
+</div></div>
+
+<div><div class="lab" style="margin-bottom:5px">F · Attribute picker (one for all five)</div><div class="phone">
+  <div class="bar"><span class="serif" style="font-size:17px">Milk</span><span class="lnk">Done</span></div>
+  <div class="f">⌕ Search or add</div>
+  <div class="bar" style="border-bottom:1px solid var(--rule);padding:5px 0"><span>Buffalo</span><span></span></div>
+  <div class="bar" style="border-bottom:1px solid var(--rule);padding:5px 0"><span>Cow</span><span class="lnk">✓</span></div>
+  <div class="bar" style="border-bottom:1px solid var(--rule);padding:5px 0"><span>Goat</span><span></span></div>
+  <div class="bar" style="border-bottom:1px solid var(--rule);padding:5px 0"><span>Sheep</span><span></span></div>
+  <div class="lab" style="padding-top:6px">Typing a name the list lacks, such as "Yak", shows:</div><div class="lnk" style="font-size:12px;padding:3px 0">+ Add "Yak" as a new milk type</div>
+  <div class="lab" style="margin-top:auto">Search narrows the list; ticks choose one or several; the Add row appears when nothing matches exactly. Adding a region looks the place up so the map can pin it. Lists are renamed, merged and pruned in Settings. Tags are not picked here: they are typed on the cheese page.</div>
+</div></div>
+
+<div><div class="lab" style="margin-bottom:5px">G · Photos (Show all)</div><div class="phone">
+  <div class="bar"><span class="serif" style="font-size:17px">Photos · Comté</span><span class="lnk">Select</span></div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:5px">
+    <div class="ph sq" style="border:1px solid var(--rind)">★ default</div><div class="ph sq"></div><div class="ph sq"></div><div class="ph sq"></div><div class="ph sq"></div><div class="ph sq"></div><div class="ph sq"></div><div class="ph sq"></div><div class="ph sq"></div><div class="ph sq"></div><div class="ph sq"></div><div class="ph sq"></div>
+  </div>
+  <div class="lab">At least three across. Tap (double-click on Mac) opens the zoom viewer. Photos from tastings and makes appear here too. Minus and Export are disabled until photos are selected.</div>
+  <div class="bar" style="margin-top:auto;border-top:1px solid var(--rule);padding-top:8px"><span class="row"><span class="btn">+</span><span class="btn off">−</span><span class="btn off">Export</span></span><span class="btn">Sort by ▾</span></div>
+</div></div>
+
+</div>
+<div class="grid pb" style="grid-template-columns:repeat(4,1fr);gap:22px 20px;margin-top:22px">
+
+<div><div class="lab" style="margin-bottom:5px">H · Recipes</div><div class="phone">
+  <div class="bar"><span class="serif" style="font-size:17px">Recipes · Comté</span><span class="lnk">Select</span></div>
+  <div class="row" style="gap:5px"><span class="btn on">All</span><span class="btn">Dishes</span><span class="btn">Makes</span></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:6px">
+    <div class="ph" style="height:76px;flex-direction:column;color:var(--ink)"><b>Fondue</b><span class="lab">dish</span></div>
+    <div class="ph" style="height:76px;flex-direction:column;color:var(--ink)"><b>Gougères</b><span class="lab">dish</span></div>
+    <div class="ph" style="height:76px;flex-direction:column;color:var(--ink)"><b>Alpine tomme</b><span class="lab">make</span></div>
+    <div class="ph" style="height:76px">+ New</div>
+  </div>
+  <div class="lab">Like the photo gallery, but each tile is a recipe name. Plus offers New recipe or Link an existing one. Minus asks whether to take the selected recipe off this cheese or delete it.</div>
+  <div class="bar" style="margin-top:auto;border-top:1px solid var(--rule);padding-top:8px"><span class="row"><span class="btn">+</span><span class="btn off">−</span></span><span class="btn">Sort by ▾</span></div>
+</div></div>
+
+<div><div class="lab" style="margin-bottom:5px">I · Recipe</div><div class="phone">
+  <div class="bar"><span class="lnk">‹ Recipes</span><span class="btn">Share</span></div>
+  <div class="serif" style="font-size:19px">Fondue</div>
+  <div class="row" style="gap:5px"><span class="btn on">Dish</span><span class="btn">Make</span></div>
+  <div class="ph" style="height:78px">Default image</div>
+  <div class="row"><span class="lab">Cheeses</span><div class="f" style="flex:1"><span class="chip">Comté</span><span class="chip">Gruyère</span><span style="flex:1"></span>▾</div></div>
+  <div><div class="lab" style="margin-bottom:3px">Ingredients</div><div class="f" style="min-height:70px;align-items:flex-start;color:var(--soft)">Editable text</div></div>
+  <div><div class="lab" style="margin-bottom:3px">Steps</div><div class="f" style="min-height:96px;align-items:flex-start;color:var(--soft)">Editable text</div></div>
+</div></div>
+
+<div><div class="lab" style="margin-bottom:5px">J · Tastings</div><div class="phone">
+  <div class="bar"><span class="serif" style="font-size:17px">Tastings · Comté</span><span class="btn">+</span></div>
+  <div class="card"><div><b>14 Dec 2026</b> · ★★★★★</div><div class="lab">Bought: Saturday market</div><div>24 months. Brown butter, toasted hazelnut, crystals.</div><div class="grid" style="grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px"><div class="ph" style="height:26px"></div><div class="ph" style="height:26px"></div></div></div>
+  <div class="card"><div><b>2 Nov 2026</b> · ★★★★☆</div><div class="lab">Bought: cheese counter, co-op</div><div>12 months. Milder, milky, a little fruit.</div></div>
+  <div class="card"><div><b>19 Aug 2026</b> · ★★★☆☆</div><div class="lab">Bought: supermarket</div><div>Pre-cut wedge, dry at the edges.</div></div>
+  <div class="lab" style="margin-top:auto">Newest first. Each entry: date, rating out of five, where bought, notes, optional photos.</div>
+</div></div>
+
+<div><div class="lab" style="margin-bottom:5px">K · A make: one batch, here of Tomme de Savoie</div><div class="phone">
+  <div class="bar"><span class="lnk">‹ Makes · Tomme</span><span class="btn">Share</span></div>
+  <div class="serif" style="font-size:19px">Batch of 3 Oct 2026</div>
+  <div class="row" style="justify-content:space-between"><span class="lab">Made on</span><span>3 Oct 2026</span></div>
+  <div class="row" style="justify-content:space-between"><span class="lab">Recipe</span><span class="lnk">Alpine tomme ›</span></div>
+  <div class="row" style="justify-content:space-between"><span class="lab">Milk source</span><span>Raw cow, local dairy</span></div>
+  <div class="row" style="justify-content:space-between"><span class="lab">Aging</span><span>78 days, opened 20 Dec</span></div>
+  <div class="sec">Journal</div>
+  <div style="font-size:12px"><b>3 Oct</b> · Pressed overnight at 20 lb.</div>
+  <div style="font-size:12px"><b>5 Oct</b> · Out of the brine, into the cave.<div class="grid" style="grid-template-columns:repeat(5,1fr);gap:4px;margin-top:3px"><div class="ph" style="height:24px"></div></div></div>
+  <div style="font-size:12px"><b>2 Nov</b> · Rind forming; brushed it back.</div>
+  <div class="lnk" style="font-size:12px">+ Add a note</div>
+  <div class="sec">Verdict</div>
+  <div style="font-size:12px">★★★★☆ · Opened 20 Dec. Supple, a little sharp near the rind.</div>
+</div></div>
+
+</div>
+</body></html>

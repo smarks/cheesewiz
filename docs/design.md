@@ -1,0 +1,331 @@
+# CheeseWiz design
+
+CheeseWiz is a cheese notebook for iPhone, iPad and Mac: one page per cheese with photos, a region map, attributes, tags, recipes, and logs of what you tasted and made, synced across your own devices through iCloud.
+
+It will cost $0.99 on the App Store and be free to anyone who downloads it from GitHub, which as designed means building it from this repository (see Open items). Nothing is built yet.
+
+This document is the design. The order of work is in [plan.md](plan.md).
+
+![Wireframe of the Mac cheese page, Contents, search and eight iPhone screens](wireframe.png)
+
+The wireframe's source is [wireframe.html](wireframe.html). It prints as four landscape pages.
+
+## Decisions
+
+Set by the owner, 2026-12-28:
+
+- **The app opens on a cheese page with a search box**, not on a list, with a table of contents added.
+- **A cheese page is a kind of cheese, with a tasting log and a make log beneath it.**
+- **Recipes are of two kinds**: dishes that use the cheese, and cheesemaking recipes.
+- **The make log is a dated journal.** No reminders, no measured readings (pH, temperatures, weights).
+- **iCloud syncs one person's own devices.** No sharing with other people, no public catalog.
+- **About 40 starter cheeses ship with the app, with photos.**
+- **Notebook only.** Nothing on a page is generated; the "Wiz" is a name, not a feature.
+- **Look: a cheesemonger's notebook** (cream paper, rind yellows, serif headings), with the code built so the look can be changed easily.
+- **$0.99 on the App Store, free from GitHub.** This repository is public.
+- **A Tags field on the cheese page**, taking any existing or new tags for a cheese.
+
+Design choices made while working the mockup up, open to change:
+
+- **The table of contents is a Contents page, and the app is treated as a book.** Each cheese is a page; Contents lists them, and every recipe. Navigation is search, Contents, and turning pages.
+- **The app reopens on the page last read**; with none yet, on page 1; with an empty book, on Contents.
+- **Page order is A to Z by name.** Contents can regroup its listing, but the previous and next arrows always turn alphabetically, so "page 9 of 40" has one meaning.
+- **One picker serves all five attributes**, and attribute values are records, not code. A sixth attribute later (rind, age) is a line of configuration, not a schema change.
+- **Tags are typed, not picked, and are stored the way attribute values are.** A tag is an attribute value of kind `tag`, so tags get search, Contents grouping, list management and duplicate folding with no second mechanism.
+- **A recipe can belong to several cheeses** (fondue takes Comté and Gruyère), **or to none**; Contents lists every recipe, so none drops out of view.
+- **Share hands the system share sheet a PDF of the page.** That is how the mockup's "share menu has to include generate PDF" is met; Save to Files, Print and Mail then act on the PDF. Tastings and makes are left out of it unless switched on.
+- **Starter photos come from Wikimedia Commons under a stated license rule** (see Starter cheeses).
+- **Ratings are out of five stars**, on tastings and on a batch's verdict.
+- **iPad is included.** It takes the Mac layout.
+- **SwiftData with CloudKit's private database.** Private-only sync is the case SwiftData supports directly.
+- **Minimum iOS 18, iPadOS 18, macOS 15**; bundle id `com.origamisoftware.cheesewiz`; an XcodeGen `project.yml`. The iOS minimum, the bundle id prefix and XcodeGen follow [Deleks](https://github.com/smarks/deleks).
+- **MIT license**, following Deleks. It covers the code; the starter photos keep their own licenses.
+- **Deleted cheeses and recipes go to a Deleted list and stay there until restored or deleted permanently.** A delete syncs to every device, so a slip on one would otherwise be gone everywhere. Nothing leaves Deleted on a timer: a timed purge would destroy a page while another device might still hold notes on it that it had not sent.
+- **Duplicates are folded, and removals and restores are records.** Two devices apart can each create what should exist once, and can disagree about a deletion; see Seeding, folding and removal.
+
+Constraints to keep in view:
+
+- **The CloudKit schema is permanent once deployed to production.** Record types and fields can be added afterward but never removed or retyped. The data model has to be right before the first App Store build.
+- **CloudKit rules shape every model.** Each property needs a default or must be optional; each relationship must be optional and have an inverse; no unique constraints. Uniqueness (one "Cow" in the milk list, one copy of each starter cheese) is therefore the app's job: see iCloud sync.
+- **A copy built without a paid developer membership is designed to run without iCloud.** The iCloud capability is understood to need a paid membership (not confirmed; see the last item in this list), so a fresh clone builds with sync off. See Free build from GitHub.
+- **The map pins regions; it does not shade their borders.** MapKit's place search returns a point and a bounding area, not a border outline.
+- **The name sits close to Kraft Heinz's Cheez Whiz trademark.** Not checked. The display name lives in one configuration value so a rename is one edit.
+- **How far the Apple platform facts here have been checked.** Read in Apple's pages, listed under Sources with what each says: no unique constraints; optional relationships with inverses; the additive-only production schema; the sync choices SwiftData offers; seven-day profiles for an account with no paid membership; place search returning map items and a bounding region. Not confirmed: that every property needs a default or must be optional (known as a Core Data runtime requirement); that an account with no paid membership cannot use the iCloud capability (Apple's capabilities table is where that is stated, and its marks could not be read by script); how long such a build keeps running on a Mac; how conflicts merge; and what signing out does. Phase 8 of the plan settles the last two on real devices.
+
+## The idea
+
+CheeseWiz is a book of cheeses. Each cheese is a page. The app opens on the page last read, or on page 1 when there is none yet; an empty book opens on Contents. There are three ways to move:
+
+1. **Search**, top right. Results are rows; picking one returns to the cheese page on that cheese.
+2. **Contents**, the table of contents: every cheese, regroupable, with marks for the ones tasted and made.
+3. **Turning pages**, with previous and next arrows, A to Z.
+
+Everything a cheese owns hangs off its page: photos, the region map, attributes, tags, recipes, tastings, makes.
+
+## Screens
+
+Letters match the wireframe.
+
+### A / D · Cheese page
+
+- **Name**, free text, edited in place. Beside it, a summary of the logs: average rating, number of tastings, number of makes.
+- **Search box**, top right.
+- **Three thumbnails** down the left, with plus (add from camera, Photos or Files), minus (remove the selected thumbnail) and Show all (opens Photos). Clicking a thumbnail shows it in the image area; double-clicking opens the viewer.
+- **Default image** and **Region map**, side by side. Each has an expand control that makes it fill the whole media area, and collapses it again.
+- **Map**: a pin for every region picked below, framed to show them all. Show in Maps opens Apple Maps there.
+- **Description**, free text, scrolling when long.
+- **Attributes**: Category, Region, Rennet, Milk, Texture. Each is a label and a field of chosen values that opens the picker.
+- **Tags**, beneath the attributes: a field you type into (see Tags field).
+- **Recipes**, **Tastings**, **Makes** and **Share** at the bottom. The first three carry their counts.
+- In the toolbar: Contents, the page-turning arrows, New cheese, and the iCloud state.
+
+On iPhone the same elements stack in one column, with these differences: the thumbnails become a strip under the image; the search box becomes a magnifier button that opens the search field; Share and New cheese sit in the top bar; the tags row ends in a "+ tag" control that opens the same typing field; and the iCloud state moves to the foot of Contents. The arrows sit in a bottom bar with "page 9 of 40".
+
+### B / E · Contents
+
+A page that reads like a book's table of contents: group headings, cheese names, dotted leaders, and a region at the right edge.
+
+- **Group by**: A–Z, Category, Region, Milk, Texture, Rennet, Tag. A cheese with two categories is listed under both; a cheese with none is listed under "No category". The same holds for the other groupings.
+- **Show**: All, Tasted, Made, Not yet tried.
+- **Marks**: a dot for tasted, a triangle for made; the page you came from is in bold.
+- **List or Atlas**: Atlas puts the same cheeses on a world map as pins; a pin lists the cheeses from that region.
+- **Recipes**, a section after the cheeses: every recipe, A to Z, with its kind and its cheeses. A recipe with no cheese is listed here and nowhere else.
+- **Deleted** at the foot, with a count. It lists deleted cheeses and recipes, each with Restore and Delete permanently.
+
+Choosing any entry, in the list or on the map, turns to that page.
+
+### C · Search results
+
+Rows: a thumbnail of the default picture, the name in bold, a bit of the description, and where the match was found ("matched: category", "matched: recipe Fondue").
+
+- Search reads names, descriptions, attribute values, tags, recipe names and text, tasting notes and journal entries.
+- Case and accents are ignored: "comte" finds Comté.
+- Order: name matches first, then attributes and tags, description, recipes, logs.
+- On Mac and iPad the rows drop down from the box with the cheese page still underneath. On iPhone they take the screen while the search field is active.
+
+### F · Attribute picker
+
+One component for all five attributes.
+
+- A search field narrows the list.
+- Ticks select one or several values.
+- When nothing matches exactly, an "Add" row appears and creates the value.
+- **Region** differs in one respect: adding a region looks the place up (MapKit search-as-you-type) and stores its coordinates, so the map can pin it. A region typed without a match is kept as a name with no pin, and the map says which regions it could not place.
+- Renaming, merging and deleting values happens in Settings → Lists. Deleting a value that cheeses use states how many before it goes.
+
+### Tags field
+
+A free-form field on the cheese page for labels of your own: "holiday board", "favorite", "gift idea".
+
+- You type. Tags already in use anywhere in the book are suggested as you type; choosing a suggestion adds that tag.
+- Return or a comma adds what was typed. If no tag of that name exists, it is created; there is no separate "new tag" step.
+- "Holiday" and "holiday" are one tag: names are compared with case and accents folded, and the spelling already in the book is kept.
+- Each tag on the page has a × that removes it from this cheese. The tag stays in the book's list of tags until it is deleted in Settings → Lists.
+- Clicking a tag opens Contents grouped by tag, at that tag.
+- Tags are renamed, merged and deleted in Settings → Lists, beside the attribute lists.
+- No tags ship with the starter cheeses.
+
+### G · Photos, and the viewer
+
+- Thumbnails at least three across, more on wide windows.
+- **Plus** adds from the camera, the Photos picker, or Files. Mac and iPad also accept drag and drop. On Mac "camera" means Continuity Camera (import from iPhone).
+- **Minus** deletes the selected photos, after a confirmation that names how many.
+- **Export** saves the selected photos to the Photos app or opens the share sheet.
+- **Sort by** name (caption), date taken, or location (place name; photos with no location last).
+- The default image wears a star; any photo can be made the default.
+- Photos attached to tastings and journal entries appear here too.
+- **Viewer**: a tap on iPhone, a double-click on Mac. Pinch, double-tap and scroll-wheel zoom; swipe or arrow keys move between photos; caption, date, place and (for starter photos) credit are shown, and the caption is editable.
+
+### H / I · Recipes and a recipe
+
+- **Recipes** looks like Photos, but each tile is a recipe name with its kind (dish or make). Filter: All, Dishes, Makes. Plus offers New recipe or Link an existing one. Sort by name, date or kind.
+- **Recipe**: name, kind, default image, Cheeses (the picker pattern again), Ingredients (editable text), Steps (editable text). Share produces a PDF of the recipe.
+- **Minus** on a cheese's Recipes screen asks whether to take the selected recipe off this cheese or delete it.
+- A recipe whose last cheese is removed or deleted stays in the book, reached from the Recipes section of Contents.
+
+### J · Tastings
+
+A dated list for this cheese, newest first. Each entry: date, rating out of five, where bought, notes, optional photos. The page's summary rating is the mean of the rated tastings, shown to the half star.
+
+### K · Makes
+
+A list of batches for this cheese. Each batch: made-on date, the recipe followed (a link to a make recipe, optional), milk source, a journal of dated notes with optional photos, and a verdict (rating and text, with the date it was opened). Aging is shown, not stored: the time from the made-on date to the opened date, or to today while the batch is unopened.
+
+### Settings
+
+- **Appearance**: theme.
+- **iCloud**: state, and the size of the book on this device.
+- **Lists**: the attribute vocabularies and the tags.
+- **Starter cheeses**: restore any that were deleted.
+- **Photo credits**.
+- **Privacy policy** and **About**.
+
+### Rules that hold on every screen
+
+- No control is enabled unless pressing it does something. Minus is disabled with nothing selected; the previous arrow is disabled on page 1; each says why where it stands.
+- Nothing appears and vanishes by itself. iCloud trouble, a failed import or a region that could not be placed is shown as a row that stays until dismissed or fixed.
+- All displayed text lives in a String Catalog, not in view code. English only at first, US spelling.
+
+### Deleting
+
+**Pages go to Deleted.** Deleting a cheese or a recipe moves it to Deleted, a list reached from the foot of Contents. A deleted cheese takes its photos, tastings and batches with it; its recipes stay in the book. A page in Deleted is out of the book: it is not in Contents, in search, in the page count or in the turning of pages.
+
+- **Restore** puts the page back as it was.
+- **Delete permanently**, for one page or for everything in Deleted, is the only action that destroys a page. It destroys the page, everything on it, and any copy folded into it. It asks first, and says that all of it will go from every device.
+- Nothing leaves Deleted on a timer.
+
+**Single items are deleted outright.** A photo, a tasting, a batch or a journal entry of the user's own is deleted at once, after a confirmation that names what goes. If another device changed that item while the two were apart, the outcome is CloudKit's to decide; the case is on the phase 8 checklist.
+
+**How a deletion is recorded.** Deleting a page does not change the page. It adds a `Removal`: a small record naming what was removed, with the date. Restoring adds another, marked as restoring. Removals are never edited and never destroyed, so two devices cannot conflict over one; each can only add its own. Rule 3 under Seeding, folding and removal says how they are read.
+
+The same record carries three other removals: a starter photo deleted and a starter attribute unticked on a starter cheese, so that a second copy of the starter cheese cannot bring either back; and an attribute value or tag deleted in Settings → Lists, so that it stays deleted on a device that was away.
+
+## Data model
+
+Every property has a default or is optional, and every relationship is optional with an inverse, as CloudKit requires. Every model carries a record id and a created date, both fixed at creation; folding relies on them.
+
+| Model | Holds | Relationships | When a record is destroyed |
+|---|---|---|---|
+| `Cheese` | name, sort name (accents folded), about (the Description field), modified, starter key, merged-into | attributes, photos, default photo, recipes, tastings, batches | its photos, tastings and batches go with it; attribute values and recipes are unlinked |
+| `AttributeValue` | kind key (`category`, `region`, `rennet`, `milk`, `texture`, `tag`), name, folded name, latitude, longitude, span, starter key, merged-into | cheeses | its cheeses are unlinked |
+| `Photo` | caption, taken-on, latitude, longitude, place name, thumbnail, credit, license, license link, changes made, source URL, starter key | original; one owner among cheese, recipe, tasting, journal entry; the cheese or recipe it is the default photo of | its original goes with it |
+| `PhotoOriginal` | full-size image data, in external storage | photo | nothing else |
+| `Recipe` | name, kind (dish or make), ingredients, steps, modified | cheeses, photos, default photo, batches | its photos go with it; cheeses and batches are unlinked |
+| `Tasting` | date, rating, where bought, notes | cheese, photos | its photos go with it |
+| `Batch` | made-on, milk source, verdict rating, verdict notes, opened-on | cheese, recipe, journal entries | its journal entries go with it |
+| `JournalEntry` | date, text | batch, photos | its photos go with it |
+| `Removal` | target (a starter key, a pair of starter keys, or a record id), date, restoring | none | never destroyed |
+| `StarterReceipt` | starter version | none | nothing else |
+
+Notes on the model:
+
+- **Attribute kinds are configuration; attribute values are records.** The kinds (the five attributes and `tag`), their order, their labels, which one geocodes and which are typed instead of picked are listed in one bundled file.
+- **A page is in Deleted when the latest `Removal` naming it says so**, not by a field on the page. See Deleting.
+- **Full-size image data sits in its own model** so that grids and lists, which need only thumbnails, never load it.
+- **Imported photos are capped** at 4,096 pixels on the long edge, to limit the iCloud storage the book takes. The cap is one configuration value.
+- **A photo taken with the in-app camera** carries a location only if location access is granted; the app works without it.
+
+## iCloud sync
+
+- SwiftData's automatic sync with the CloudKit private database, container `iCloud.com.origamisoftware.cheesewiz`. The data lives in the user's own iCloud; no server of ours sees it.
+- **Never signed in to iCloud**: the app works on the device alone and says so.
+- **Signing out, and switching accounts, are not yet designed.** Forum replies attributed to Apple engineers (read as search summaries only, so unconfirmed) report that the synced store's local copy is removed when the user signs out or turns iCloud off for the app, and returns on signing back in. Phase 8 of the plan establishes what happens on real devices, including to a book made before the first sign-in, and this section is rewritten then.
+- **Conflicts**: two devices editing the same field while apart resolve to the later edit. Whether CloudKit merges by field or by whole record is to be confirmed on devices; either way a long text edited in two places at once loses one edit.
+- **iCloud state** is built from the account's status and from the sync events of the Core Data container that sits under SwiftData. SwiftData does not offer those events itself. The probe in phase 1 of the plan checks that they can be observed, and phase 8 builds the state on them. If they cannot be had, the state reduces to the account's status.
+
+### Seeding, folding and removal
+
+CloudKit will not keep anything unique, and devices can be apart for months. Three rules are meant to bring the book to one state on every device, whatever order changes arrive in. Phase 1 of the plan tests them over two and three stores before any screen is built; a rule that cannot be made to hold is changed here first.
+
+**1. Identity never rests on a name.** Every record's id and created date are set once. Starter content also carries a starter key, set at seeding and never changed: `cheese.comte` for a cheese, `milk.cow` for an attribute value, `cheese.comte/photo.1` for a photo. A starter attribute on a starter cheese is known by the two starter keys together, `cheese.comte/milk.cow`. Everything else is known by its record id. Names can be changed, so nothing is identified by one.
+
+**2. Duplicates are folded, never deleted.** Two cheeses with one starter key are duplicates. So are two attribute values of one kind with one starter key. Two values of one kind that share a folded name are duplicates too, but only while both are standing, meaning neither removed nor already folded. The one created first is the keeper; ties go to the lower record id. Both facts are fixed and synced, so every device picks the same keeper. The other is marked merged-into the keeper and hidden, and stays in the store.
+
+- On every pass, whatever the user added to a folded cheese is moved to its keeper: photos, tastings, batches, recipe links, attribute values and tags. A tasting logged on a folded copy by a device that had not yet heard of the fold is therefore still moved when it arrives.
+- Starter content on a folded cheese is not moved. The keeper has its own.
+- A folded attribute value or tag keeps its own ticks; nothing is moved to the keeper value. The keeper is shown with the ticks of every copy folded into it that is not itself removed, and unticking it on a cheese clears that cheese's tick on all of them. A new tick is made on the keeper, and goes with the keeper if the keeper is later deleted.
+- A text or name the user changed on a folded copy (it differs from the starter's) is carried to the keeper when the keeper's is still the starter's. Of several such copies, the one created first supplies it. When the keeper's was changed too, the keeper's stands, and the other remains on the hidden record.
+- Merging two values in Settings → Lists is the same fold made by hand, with the value the user keeps as the keeper. Where two records are each marked merged into the other, the one created first is the keeper. Renaming a value to a name that another standing value already has offers that merge; declining it cancels the rename.
+
+**3. Removals are records, and the latest one decides.** A `Removal` names a starter key, a pair of starter keys, or a record id, and carries a date; one marked restoring undoes those before it. For any target only the latest counts. A removal that arrives late from another device, dated before a restore, therefore changes nothing. While the latest is a removal:
+
+- a cheese or recipe is in Deleted. A removal by starter key covers every copy of that cheese, including one that turns up later;
+- an attribute value or tag is hidden everywhere (pickers, pages, Contents, search, Settings → Lists), together with its ticks. Deleting one removes its record, every copy the device knows to be folded into it, and any starter key among them, so a seeded copy that arrives later is hidden too. Nothing restores a deleted value; typing its name again makes a new one, ticked on no cheese;
+- a starter photo is deleted from the store wherever a copy of it turns up;
+- a starter attribute on a starter cheese is unticked. Ticking it again adds a restoring record. On each pass the keeper cheese is made to match the latest record: unticked on every copy of the value, or ticked on the value's keeper.
+
+Seeding skips whatever is removed.
+
+**A removal covers what it names and no more.** A value or tag of the same name that the deleting device had not heard of is a different record: it stands, with its ticks, whichever reaches a device first, the deleted value's record or its removal. If it was folded into the deleted value before the removal arrived, it stands again; its ticks were never moved. A seeded copy folded into a typed keeper, unknown to the device that deleted the keeper, stands again in the same way.
+
+"Latest" is by each device's clock. A device whose clock is wrong can win or lose a disagreement it should not; that is accepted for one person's devices.
+
+**Seeding.** A `StarterReceipt` in the store notes which starter version the book has received. A device seeds a version it finds no receipt for:
+
+- With sync off, or with no iCloud account: at first launch, at once.
+- With sync on: when the first import from iCloud finishes. Until then the app shows the empty book with a row saying it is checking iCloud. If the import event cannot be had, or nothing has arrived after a set wait (a configuration value), it seeds anyway; rule 2 covers the double.
+- A later starter version adds only the keys new in that version.
+
+**The pass** (fold, then apply rule 3) runs after seeding, at launch, on return to the foreground, and after each import where that event is available. Running it twice changes nothing.
+
+**First launch and the empty book.** On a first launch there is no page last read. With sync off, or with no iCloud account, the book is seeded at once, and the app opens on page 1. With sync on and an account, the book starts empty, and an empty book opens on Contents; when the cheeses arrive the app stays on Contents, and does not turn the page on its own. An empty book's Contents shows New cheese and a row offering the starter cheeses. Settings → Starter cheeses offers the same, and restores starter cheeses that were deleted: it adds a restoring record for each and seeds any that are gone. A starter photo or attribute removed from one of them earlier stays removed.
+
+## Starter cheeses
+
+Forty, each with attributes, a pinned region, a short description written for the app, and at least one photo:
+
+- **Fresh**: Mozzarella di Bufala Campana, Burrata, Ricotta, Feta, Halloumi, Paneer, Chèvre, Queso fresco
+- **Bloomy rind**: Brie de Meaux, Camembert de Normandie, Brillat-Savarin, Humboldt Fog
+- **Washed rind**: Époisses, Taleggio, Munster, Limburger, Reblochon
+- **Blue**: Roquefort, Stilton, Gorgonzola, Cabrales
+- **Pressed, uncooked**: Cheddar, Gouda, Edam, Manchego, Havarti, Monterey Jack, Tomme de Savoie, Morbier, Raclette
+- **Pressed, cooked**: Comté, Gruyère, Emmental, Parmigiano Reggiano, Grana Padano, Pecorino Romano
+- **Stretched curd and others**: Provolone, Oaxaca, Brunost, Mimolette
+
+The pickers start with working vocabularies (milk: cow, goat, sheep, buffalo; rennet: animal, vegetable, microbial; and so on), all editable.
+
+**Photos.** The rule for gathering them:
+
+- Source: Wikimedia Commons.
+- Licenses accepted: public domain, CC0, CC BY. Nothing marked non-commercial (the app is sold) and nothing marked no-derivatives (the app crops thumbnails).
+- CC BY-SA is common on Commons, but what share-alike asks of an app that bundles the photo is a legal question this document does not settle. Left out unless the owner rules it in.
+- One manifest file lists every starter photo with its author, license, a link to the license, the source URL, and what was changed (resized, cropped); CC BY asks for each of those. The in-app Photo credits screen and this repository's credits file are both generated from it.
+
+## Theme
+
+The look is one swappable value.
+
+- A `Theme` holds named colors (paper, ink, rule, accent, chip fill, chip ink), fonts (title, heading, body, caption), shapes (corner radius, photo frame) and an optional paper texture.
+- Views read the theme from the SwiftUI environment and use only its names. No view names a color or a font directly; a test fails the build if one does.
+- Two themes ship: **Notebook**, the default, and **Plain**, which uses system fonts and colors. Plain is there to prove the swap works and for anyone who prefers it.
+- A new theme is one new file and one line registering it.
+- The PDF output uses the same theme values.
+- Both themes honor Dynamic Type, Dark Mode and Increase Contrast.
+
+## Sharing and PDF
+
+- **Share** on a cheese page opens the system share sheet with a PDF of the page: Save to Files, Print, Mail, AirDrop, Messages.
+- PDF contents: name, default image, a map snapshot, description, attributes and tags on page one; then that cheese's recipes; then a contact sheet of its photos. Tastings and makes are personal notes and stay out unless switched on in the share options.
+- A recipe and a batch each share as their own PDF.
+- Mac adds File → Export as PDF and File → Print.
+
+## Free build from GitHub
+
+Anyone can clone this repository and build the app at no cost, with Xcode and XcodeGen (the Xcode project is generated, not tracked). For that to work:
+
+- Signing team, bundle id prefix, iCloud container and a sync switch live in `Config/Local.xcconfig`, which is not tracked. A tracked example file documents each value.
+- A fresh clone builds with **sync off**: a local store, no iCloud entitlement. That is the configuration meant for an Apple ID with no paid membership. On iPhone such a build stops working when its provisioning profile expires, seven days after issue, and has to be rebuilt and reinstalled. How long it keeps running on a Mac is not confirmed.
+- A builder with a paid developer membership sets their own container and turns sync on.
+- The repository holds no secrets; the app has no server and no keys.
+- CI runs on GitHub-hosted runners only.
+
+## App Store
+
+- $0.99, paid up front. No in-app purchases, no subscription, no ads, no accounts.
+- Privacy label: no data collected. The app needs a privacy policy all the same, linked from the listing and from inside the app (Settings).
+- Permission prompts: camera, add to Photos, and (optional) location while using the app.
+
+## Testing
+
+- **Unit**: search folding and ranking; page order; seeding, folding and removal run against two and three stores standing in for devices; a check that every model obeys the CloudKit rules above; PDF contents; the no-raw-colors theme check.
+- **UI**, on the iPhone simulator and on Mac: make a cheese, pick attributes, type an existing tag and a new one, add a photo from a fixture, find the cheese by search and through Contents, add a recipe, a tasting and a batch, and reach the share sheet.
+- **Sync** itself cannot be automated in CI: it needs two signed-in devices. It gets a written two-device checklist, run before each release. CI does compile the sync-on configuration, so both variants keep building.
+
+## Sources
+
+Apple pages read for the constraints above, 2026-12-28 and 29, with what each was read for:
+
+- [Creating a Core Data model for CloudKit](https://developer.apple.com/documentation/coredata/creating-a-core-data-model-for-cloudkit): no unique constraints; every relationship optional, and with an inverse.
+- [Syncing model data across a person's devices](https://developer.apple.com/documentation/swiftdata/syncing-model-data-across-a-persons-devices) (SwiftData): the same limits under SwiftData; a schema is additive only once promoted to production.
+- [Deploying an iCloud container's schema](https://developer.apple.com/documentation/cloudkit/deploying-an-icloud-container-s-schema): record types and fields already in production cannot be deleted.
+- [ModelConfiguration.CloudKitDatabase](https://developer.apple.com/documentation/swiftdata/modelconfiguration/cloudkitdatabase-swift.struct): the sync choices SwiftData offers, which are automatic, a named private database, or none.
+- [Configuring iCloud services](https://developer.apple.com/documentation/xcode/configuring-icloud-services): adding the iCloud capability and a container.
+- [MKLocalSearch.Response](https://developer.apple.com/documentation/mapkit/mklocalsearch/response): map items and a bounding region.
+- [Apple's membership comparison](https://developer.apple.com/support/compare-memberships/): for an account with no paid membership, provisioning profiles expire seven days after issue.
+- [Supported capabilities (iOS)](https://developer.apple.com/help/account/reference/supported-capabilities-ios): the table of which capabilities each kind of account may use. Its marks for iCloud could not be read by script, so the claim that a free account cannot use iCloud stays unconfirmed.
+
+## Open items
+
+- **What "download from GitHub" covers**: source to build, or also a ready-built Mac app attached to GitHub Releases. This document assumes source only.
+- **The name**, against the Cheez Whiz trademark and against existing App Store listings. Neither checked.
+- **CC BY-SA photos**: in or out.
