@@ -298,6 +298,7 @@ The look is one swappable value.
 - Views read the theme from the SwiftUI environment and use only its names. No view names a color or a font directly; a test fails the build if one does.
 - Two themes ship: **Notebook**, the default, and **Plain**, which uses system fonts and colors. Plain is there to prove the swap works and for anyone who prefers it.
 - A new theme is one new file and one line registering it.
+- A theme may use any font: it names the family, weight and text style, and where a device lacks the family the system font takes its place, which a test rules out for every theme that ships.
 - The PDF output uses the same theme values.
 - Both themes honor Dynamic Type, Dark Mode and Increase Contrast.
 
@@ -306,6 +307,10 @@ The look is one swappable value.
 - **Share** on a cheese page opens the system share sheet with a PDF of the page: Save to Files, Print, Mail, AirDrop, Messages.
 - PDF contents: name, default image, a map snapshot, description, attributes and tags on page one; then that cheese's recipes; then a contact sheet of its photos. Tastings and makes are personal notes and stay out unless switched on in the share options.
 - A recipe and a batch each share as their own PDF.
+- A shared file has the theme's paper color; a printed page is white, so that a printer does not cover the sheet with ink.
+- Every photo has its credit printed right under it, on the same page, and its caption below that. The licenses of most starter photos require it, and the file goes to other people.
+- A photo that cannot be read does not stop the document. Its frame stays empty, with a label that says so.
+- The text of a PDF can be selected, copied and searched. In some scripts many everyday words look right on the page but do not copy or search as they were typed. This is a known limit, and what follows is what has been found so far, not a complete list. It happens in Bengali, Gujarati, Gurmukhi, Odia, Tamil, Telugu, Kannada, Malayalam, Sinhala, Khmer, Lao, Burmese and Tibetan. In Hindi, Marathi and Nepali, among the words are those with a short i, which is typed after its consonant and drawn before it (दिन, आणि), those with an r joined to the consonant after it (गर्म, सर्व), and some with a dot or a moon over आ or ऊ, or with the vowel sign ृ (आंच, कृती). The same goes, in any script, for letters and emoji that are typed as several characters and drawn as one, such as some Hindi conjuncts, Arabic with vowel marks, Persian with a zero-width non-joiner, and emoji of a family or of a person with a skin tone and an occupation. It goes too for a line that starts in Latin letters and ends in Arabic or Hebrew, which is read in another order, and for brackets and angled quotation marks in an Arabic or Hebrew line, which come back turned around.
 - Mac adds File → Export as PDF and File → Print.
 
 ## Free build from GitHub

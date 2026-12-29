@@ -14,10 +14,10 @@ extension Theme {
             chipInk: ThemeColor(system: .primary)
         ),
         fonts: Fonts(
-            title: .largeTitle.bold(),
-            heading: .headline,
-            body: .body,
-            caption: .caption
+            title: ThemeFont(.largeTitle, weight: .bold),
+            heading: ThemeFont(.headline, weight: .platformHeadline),
+            body: ThemeFont(.body),
+            caption: ThemeFont(.caption)
         ),
         shapes: Shapes(cornerRadius: 10, photoFrame: 0)
     )
@@ -32,5 +32,14 @@ extension Color {
         fileprivate static let platformBackground = Color(nsColor: .textBackgroundColor)
         fileprivate static let platformSeparator = Color(nsColor: .separatorColor)
         fileprivate static let platformFill = Color(nsColor: .secondarySystemFill)
+    #endif
+}
+
+extension Font.Weight {
+    /// What the system gives a headline by itself.
+    #if canImport(UIKit)
+        fileprivate static let platformHeadline = Font.Weight.semibold
+    #else
+        fileprivate static let platformHeadline = Font.Weight.bold
     #endif
 }
