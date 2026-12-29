@@ -2,7 +2,7 @@
 
 CheeseWiz is a cheese notebook for iPhone, iPad and Mac: one page per cheese with photos, a region map, attributes, tags, recipes, and logs of what you tasted and made, synced across your own devices through iCloud.
 
-It will cost $0.99 on the App Store and be free to anyone who downloads it from GitHub, which as designed means building it from this repository (see Open items). Nothing is built yet.
+It will cost $0.99 on the App Store and be free to anyone who downloads it from GitHub, which as designed means building it from this repository (see Open items). How much of it is built is in the plan's status table.
 
 This document is the design. The order of work is in [plan.md](plan.md).
 
@@ -293,7 +293,7 @@ The look is one swappable value.
 
 Anyone can clone this repository and build the app at no cost, with Xcode and XcodeGen (the Xcode project is generated, not tracked). For that to work:
 
-- Signing team, bundle id prefix, iCloud container and a sync switch live in `Config/Local.xcconfig`, which is not tracked. A tracked example file documents each value.
+- Signing team, Mac signing identity, bundle id prefix, display name, iCloud container and a sync switch live in `Config/Local.xcconfig`, which is not tracked. A tracked example file documents each value.
 - A fresh clone builds with **sync off**: a local store, no iCloud entitlement. That is the configuration meant for an Apple ID with no paid membership. On iPhone such a build stops working when its provisioning profile expires, seven days after issue, and has to be rebuilt and reinstalled. How long it keeps running on a Mac is not confirmed.
 - A builder with a paid developer membership sets their own container and turns sync on.
 - The repository holds no secrets; the app has no server and no keys.

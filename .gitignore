@@ -60,3 +60,9 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# CheeseWiz: the project is generated from project.yml, and build products stay in build/
+*.xcodeproj
+build/
+.swiftpm/
+Config/Local.xcconfig

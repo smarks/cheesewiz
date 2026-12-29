@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "placeholder.body" : {
+      "comment" : "Text of the page shown until the app has cheese pages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The pages are blank for now. Cheeses come next."
+          }
+        }
+      }
+    },
+    "placeholder.title" : {
+      "comment" : "Title of the page shown until the app has cheese pages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A book of cheeses"
+          }
+        }
+      }
+    },
+    "theme.notebook" : {
+      "comment" : "Name of the default look: cream paper and serif headings. Used by CheeseWizCore.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notebook"
+          }
+        }
+      }
+    },
+    "theme.plain" : {
+      "comment" : "Name of the look that uses system fonts and colors. Used by CheeseWizCore.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
