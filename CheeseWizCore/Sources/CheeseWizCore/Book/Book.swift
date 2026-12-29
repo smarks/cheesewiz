@@ -10,13 +10,39 @@ import SwiftData
 /// are edited in place, a page out of the book has no screen to edit them on, and an edit
 /// that arrives from another device has to be taken whatever state the page is in.
 ///
-/// Nothing here saves: the app's main context saves by itself, and a caller that makes
-/// several changes at once can save them together.
+/// Nothing here saves, and nothing saves behind the book's back: a change is written
+/// when the caller asks with `save`, so several made at once are written together.
+///
+/// The context is kept from the app. A screen that held it could fetch a page out of
+/// Deleted or destroy one that stands, past every rule here.
 public struct Book {
-    public let context: ModelContext
+    let context: ModelContext
+    /// A container's main context does not keep the container, and reading it once the
+    /// container is gone stops the app. The book keeps it, so that a book is all a
+    /// caller has to hold.
+    private let container: ModelContainer
 
-    public init(context: ModelContext) {
+    /// The book the app shows and edits, in the container's main context. The book is
+    /// written only by `save()`: a save that SwiftData made by itself could fail without
+    /// telling anyone, and would write a change the app had not finished.
+    @MainActor
+    public init(container: ModelContainer) {
+        container.mainContext.autosaveEnabled = false
+        self.init(context: container.mainContext)
+    }
+
+    init(context: ModelContext) {
         self.context = context
+        container = context.container
+    }
+
+    /// Whether anything has changed since the book was last saved.
+    public var hasUnsavedChanges: Bool {
+        context.hasChanges
+    }
+
+    public func save() throws {
+        try context.save()
     }
 
     /// The book as it stands now.
@@ -105,6 +131,24 @@ public struct Book {
         batch.recipe = recipe
     }
 
+    /// Changes a recipe's kind. A make recipe that batches follow cannot become a dish:
+    /// each of those batches would be left following a recipe that makes no cheese.
+    public func changeKind(
+        of recipe: Recipe,
+        to kind: RecipeKind,
+        at date: Date = .now
+    ) throws {
+        try requireHere(recipe)
+        // Nothing to change, and so nothing to refuse: a dish that a batch from another
+        // device follows is not turned away for staying a dish.
+        guard recipe.kind != kind else { return }
+        let followers = (recipe.batches ?? []).filter(\.isPresent).count
+        guard kind != .dish || followers == 0 else {
+            throw BookError.batchesFollowRecipe(followers)
+        }
+        recipe.changeKind(to: kind, at: date)
+    }
+
     /// Makes a photo that the page's gallery shows its default picture, or with nil
     /// clears it.
     public func setDefaultPhoto(_ photo: Photo?, of cheese: Cheese) throws {
@@ -143,9 +187,8 @@ public struct Book {
             ledger: RemovalLedger(in: context),
             kindKey: kind.key
         )
-        // Two can match until the next pass folds them. The standing values come in the
-        // order that picks a keeper, so the first is the keeper-to-be.
-        if let existing = reading.standing.first(where: { $0.foldedName == name.folded }) {
+        let catalog = ValueCatalog(standing: reading.standing, ofKinds: [kind.key])
+        if let existing = catalog.value(ofKindKey: kind.key, foldedName: name.folded) {
             return existing
         }
         return inserted(AttributeValue(kindKey: kind.key, name: name.text))
@@ -166,6 +209,63 @@ public struct Book {
         if let taken { return .refused(nameBelongsTo: taken) }
         keeper.rename(to: name.text)
         return .renamed
+    }
+
+    /// Settings → Lists: merges one value or tag into another of its kind, the one the
+    /// reader keeps. The merged value is hidden behind the kept one, which from then on
+    /// shows on every page where either showed just before, and on no other. It is the
+    /// fold the pass makes of two duplicates, made by hand; nothing is moved and nothing
+    /// destroyed.
+    ///
+    /// A starter value unticked on a starter cheese is recorded as removed there, and
+    /// one such record hides the whole merged value on that cheese. Where the other of
+    /// the two showed, the record is answered with a restore, so that the page keeps
+    /// what it showed. A record of an action this version does not know is not answered:
+    /// it goes on hiding the merged value on its cheese until a version that knows it.
+    public func merge(
+        _ value: AttributeValue,
+        into kept: AttributeValue,
+        at date: Date = .now
+    ) throws {
+        guard value.kindKey == kept.kindKey else { throw BookError.notOfOneKind }
+        let ledger = try RemovalLedger(in: context)
+        let reading = try ValueReading(in: context, ledger: ledger, kindKey: kept.kindKey)
+        let keptFamily = try family(of: kept, in: reading)
+        let mergedFamily = try family(of: value, in: reading)
+        // Already one value: there is nothing to merge, and a mark from a keeper to its
+        // own copy would only make a loop.
+        guard mergedFamily[0] !== keptFamily[0] else { return }
+        let both = keptFamily + mergedFamily
+        // Gathered first, each once: two copies of a starter cheese share their tick
+        // records, and the removals were read before any answer here was written.
+        var answered = Set<RemovalTarget>()
+        for cheese in both.flatMap({ $0.cheeses ?? [] }) where cheese.isPresent {
+            guard reading.shows(keptFamily, on: cheese) || reading.shows(mergedFamily, on: cheese)
+            else { continue }
+            answered.formUnion(
+                reading.tickTargets(of: both, on: cheese)
+                    .filter { ledger.disposition(of: $0) == .removed }
+            )
+        }
+        for target in answered {
+            record(.restore, about: target, ledger, at: date)
+        }
+        mergedFamily[0].mergedIntoIdentifier = keptFamily[0].recordIdentifier
+    }
+
+    /// Sets where the map pins a region, or with nil takes the pin away. The place is
+    /// kept on the value the book shows, the keeper of the one given. A value of a kind
+    /// that is not looked up on the map, a milk or a tag, has no place and is refused.
+    public func setPlace(_ place: RegionPlace?, of value: AttributeValue) throws {
+        guard try AttributeKinds.bundled().kind(forKey: value.kindKey)?.geocodes == true else {
+            throw BookError.kindHasNoPlaces
+        }
+        let reading = try ValueReading(
+            in: context,
+            ledger: RemovalLedger(in: context),
+            kindKey: value.kindKey
+        )
+        try family(of: value, in: reading)[0].place = place
     }
 
     /// Ticks a value or tag on a cheese. The tick is made on the value's keeper, and only
@@ -308,6 +408,14 @@ public enum BookError: Error, Equatable {
     case photoNotInGallery
     /// A batch follows a make recipe, not a dish.
     case notAMakeRecipe
+    /// A make recipe cannot become a dish while this many batches follow it.
+    case batchesFollowRecipe(Int)
+    /// Only two values of one kind can be merged.
+    case notOfOneKind
+    /// Only a value of a kind the map looks up, such as a region, has a place.
+    case kindHasNoPlaces
+    /// A place has to be a point on the globe and a square no longer than the way round it.
+    case placeOutOfRange
 }
 
 /// Why a record is not in the book.

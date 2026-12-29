@@ -238,6 +238,48 @@ struct PageTests {
         #expect(snapshot.journalEntries(of: batches[1]) == [])
     }
 
+    // MARK: The summary rating
+
+    private func tasting(of cheese: Cheese, rated stars: Int?) throws -> Tasting {
+        let tasting = try book.addTasting(to: cheese)
+        tasting.rating = try stars.map { try #require(StarRating(rawValue: $0)) }
+        return tasting
+    }
+
+    @Test(arguments: [
+        ([1], 2), ([5, 5], 10), ([3, 4], 7), ([2, 3], 5), ([3, 3, 4], 7), ([3, 4, 4], 7),
+        ([3, 3, 3, 4], 7), ([4, 4, 4, 3], 8), ([3, 3, 3, 3, 4], 6), ([4, 4, 4, 4, 3], 8),
+        ([1, 5, 5], 7), ([1, 1, 1, 1, 1, 1, 2], 2),
+    ])
+    func aPagesRatingIsTheMeanOfItsTastingsToTheHalfStar(stars: [Int], halfStars: Int) throws {
+        let cheese = book.addCheese()
+        for rating in stars { _ = try tasting(of: cheese, rated: rating) }
+        let average = try #require(try book.snapshot().averageRating(of: cheese))
+        #expect(average.halfStars == halfStars)
+        #expect(average.stars == Double(halfStars) / 2)
+    }
+
+    @Test func aPageWithNoRatedTastingHasNoRating() throws {
+        let bare = book.addCheese(named: "Brie")
+        let unrated = book.addCheese(named: "Comté")
+        _ = try tasting(of: unrated, rated: nil)
+        let snapshot = try book.snapshot()
+        #expect(snapshot.averageRating(of: bare) == nil)
+        #expect(snapshot.averageRating(of: unrated) == nil)
+    }
+
+    @Test func onlyTheRatedTastingsThePageListsAreAveraged() throws {
+        let cheese = book.addCheese(named: "Comté")
+        let other = book.addCheese(named: "Brie")
+        _ = try tasting(of: cheese, rated: 5)
+        _ = try tasting(of: cheese, rated: nil)
+        _ = try tasting(of: other, rated: 1)
+        let destroyed = try tasting(of: cheese, rated: 1)
+        try book.delete(destroyed)
+
+        #expect(try book.snapshot().averageRating(of: cheese)?.halfStars == 10)
+    }
+
     @Test func ofTwoLogsWithOneDateTheOrderIsTheSameEachTime() throws {
         let cheese = book.addCheese()
         let same = try (0..<6).map { _ in try book.addTasting(to: cheese, on: moment(500)) }

@@ -10,3 +10,20 @@ public enum StarRating: Int, CaseIterable, Comparable, Sendable {
         left.rawValue < right.rawValue
     }
 }
+
+/// The mean of several ratings, to the half star.
+public struct AverageRating: Hashable, Sendable {
+    /// From 2, one star, to 10, five stars.
+    public let halfStars: Int
+
+    public var stars: Double { Double(halfStars) / 2 }
+
+    /// Nil when there is nothing to average. A mean that falls midway between two half
+    /// stars is given the higher, so 3.25 shows as three and a half.
+    init?(of ratings: [StarRating]) {
+        guard !ratings.isEmpty else { return nil }
+        let stars = ratings.map(\.rawValue).reduce(0, +)
+        // Twice the mean, rounded to a whole number, worked in whole numbers throughout.
+        halfStars = (4 * stars + ratings.count) / (2 * ratings.count)
+    }
+}

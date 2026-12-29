@@ -39,6 +39,7 @@ Taken from [Deleks](https://github.com/smarks/deleks), whose `project.yml` is wo
 - **Configuration**: `Config/Defaults.xcconfig` is tracked; `Config/Local.xcconfig` is not, and overrides team, bundle id prefix, Mac signing identity, display name, iCloud container and the sync switch. Sync is off by default.
 - **Text**: every displayed string in the String Catalog, used through the symbol Xcode generates from its key (`Text(.placeholderTitle)`), so a missing key does not compile. `CheeseWizCore` cannot see those symbols and names a key directly; `StringCatalogTests` checks that each one exists. US spelling.
 - **Look**: views use theme names only; no raw colors or fonts outside `CheeseWizCore/Sources/CheeseWizCore/Theme/`. `SourceRulesTests` checks this and the text rule. In the app target it flags every string literal except accessibility identifiers, symbol names and preview names; one that is not displayed, such as a settings key, ends its line with `// not displayed`.
+- **The store**: the app target reaches the book only through `Book`, which is made from a container and saves. No file in it names a model context, a query or a fetch, makes a container of its own, or uses Core Data; `SourceRulesTests` checks this, and `SourceRules.swift` lists what it looks for. A screen that held a context could fetch a page out of Deleted or destroy one that stands.
 - **Tracking**: one GitHub issue per phase, more where a phase splits.
 
 ## The gate

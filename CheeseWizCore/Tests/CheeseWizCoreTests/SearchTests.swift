@@ -248,4 +248,231 @@ struct SearchTests {
             #expect(try search(value.name).map(\.matches) == [[.attribute(value)]])
         }
     }
+
+    // MARK: Punctuation
+
+    @Test(arguments: [
+        ("Brie de Meaux", ["brie,", "brie.", "\"brie\"", "(brie)", "brie, meaux", "brie;meaux", "brie/meaux", "meaux_brie"]),
+        ("Saint Nectaire", ["saint-nectaire", "saint\u{2013}nectaire", "nectaire-saint"]),
+        ("Saint-Nectaire", ["saint nectaire", "nectaire", "saint-nectaire", "-nectaire-"]),
+        ("Fourme d\u{2019}Ambert", ["dambert", "d'ambert", "d\u{2019}ambert", "d ambert", "ambert", "fourme dambert"]),
+        ("Vacherin Mont d'Or", ["mont dor", "mont d'or", "d'or", "dor", "mont-d'or"]),
+        ("Rock & Roll", ["rock roll", "rock & roll", "rock&roll"]),
+        ("Salt + Pepper Jack", ["salt+pepper", "salt + pepper", "pepper+jack", "salt=pepper|jack"]),
+        ("Half&Half", ["half+half", "half~half", "^half"]),
+        ("Cheddar<3", ["cheddar 3", "cheddar<3", "cheddar>3"]),
+        ("50% Fat", ["50%", "$50", "\u{20AC}50", "50\u{00D7}fat"]),
+    ])
+    func punctuationSeparatesWordsAndAnApostropheIsDropped(name: String, queries: [String]) throws {
+        let cheese = book.addCheese(named: name)
+        book.addCheese(named: "Tomme")
+        let index = try SearchIndex(book.snapshot())
+        for query in queries {
+            #expect(index.results(for: query).map(\.cheese) == [cheese], "\(query)")
+        }
+    }
+
+    @Test func wordsThatPunctuationSeparatesAreNotReadAsOne() throws {
+        book.addCheese(named: "Saint-Nectaire")
+        book.addCheese(named: "Brie, de Meaux")
+        #expect(try search("saintnectaire").isEmpty)
+        #expect(try search("briede").isEmpty)
+    }
+
+    @Test(arguments: [
+        "&", ",", "'", "-", "...", " - ", "\u{2019}", "(", "\u{00BF}?", "+", "=", "$", "^", "~|", "<>",
+    ])
+    func aQueryOfPunctuationOrSymbolsAloneFindsNothing(query: String) throws {
+        book.addCheese(named: "Rock & Roll, d'Or - (aged) + $5 = <3 ^ ~ |")
+        #expect(try search(query).isEmpty)
+    }
+
+    /// A picture is something a reader may look for, so it is not read as a break: not
+    /// an emoji, not the skin tone that follows one, not an arrow that is an emoji, and
+    /// not a sign such as the one for degrees.
+    @Test func anEmojiIsLeftWholeAndSeparatesNoWords() throws {
+        let cheese = book.addCheese(named: "Fromage\u{1F9C0}fort \u{1F44D}\u{1F3FD}")
+        book.addCheese(named: "Tomme")
+        #expect(try search("\u{1F9C0}").map(\.cheese) == [cheese])
+        #expect(try search("\u{1F44D}\u{1F3FD}").map(\.cheese) == [cheese])
+        #expect(FoldedText(folding: "fromage\u{1F9C0}fort").words.count == 1)
+        #expect(FoldedText(folding: "a\u{1F44D}\u{1F3FD}b").words.count == 1)
+        #expect(FoldedText(folding: "left\u{2194}right").words.count == 1)
+        #expect(FoldedText(folding: "45\u{00B0}").words.count == 1)
+        #expect(FoldedText(folding: "45\u{00B0}c").words.count == 1)
+    }
+
+    @Test func punctuationIsReadTheSameWayInEveryPlace() throws {
+        let cheese = book.addCheese(named: "Tomme")
+        cheese.changeAbout(to: "Nutty;sweet. The maker's own.")
+        let tag = try testBook.addValue(kindKey: "tag", named: "holiday-board", tickedOn: cheese)
+        let milk = try testBook.addValue(kindKey: "milk", named: "Cow's", tickedOn: cheese)
+
+        #expect(try search("nutty sweet").map(\.matches) == [[.description]])
+        #expect(try search("makers").map(\.matches) == [[.description]])
+        #expect(try search("holiday board").map(\.matches) == [[.attribute(tag)]])
+        #expect(try search("cows").map(\.matches) == [[.attribute(milk)]])
+    }
+
+    // MARK: Ranking
+
+    @Test func aCheeseNamedByOneWordComesBeforeOneThatOnlyMentionsThemAll() throws {
+        let comte = book.addCheese(named: "Comté")
+        let fondue = try testBook.addRecipe(named: "Fondue", kind: .dish, for: comte)
+        let abondance = book.addCheese(named: "Abondance")
+        abondance.changeAbout(to: "Good in a fondue. A cousin of comte.")
+
+        let results = try search("comte fondue")
+        #expect(results.map(\.cheese) == [comte, abondance])
+        #expect(results.map(\.matches) == [[.name, .recipe(fondue)], [.description]])
+    }
+
+    /// Ranked by the best place first, and only then by the worst place needed. Page
+    /// order alone would give Azul, Blue, Blue log, Cow Blue, Tagged.
+    @Test func rowsAreRankedByTheBestPlaceThenTheWorstPlaceNeeded() throws {
+        let azul = book.addCheese(named: "Azul")
+        azul.changeAbout(to: "blue cow milk")
+        let blue = book.addCheese(named: "Blue")
+        _ = try testBook.addValue(kindKey: "milk", named: "Cow", tickedOn: blue)
+        let log = book.addCheese(named: "Blue log")
+        try testBook.addTasting(to: log).notes = "from a cow"
+        let both = book.addCheese(named: "Cow Blue")
+        let tagged = book.addCheese(named: "Tagged")
+        _ = try testBook.addValue(kindKey: "tag", named: "blue", tickedOn: tagged)
+        tagged.changeAbout(to: "cow")
+
+        #expect(try search("blue cow").map(\.cheese) == [both, blue, log, tagged, azul])
+    }
+
+    /// Page order alone would give Aubrieville, Azure Brie, Brie, Brie de Meaux, Camembert.
+    @Test func amongNamesTheWholeNameComesFirstThenABeginningThenAWordsBeginning() throws {
+        let inside = book.addCheese(named: "Aubrieville")
+        let word = book.addCheese(named: "Azure Brie")
+        let whole = book.addCheese(named: "Brie")
+        let beginning = book.addCheese(named: "Brie de Meaux")
+        let described = book.addCheese(named: "Camembert")
+        described.changeAbout(to: "Like brie, smaller.")
+        #expect(try book.snapshot().cheeses == [inside, word, whole, beginning, described])
+
+        #expect(try search("brie").map(\.cheese) == [whole, beginning, word, inside, described])
+        #expect(try search("BRIE!").map(\.cheese) == [whole, beginning, word, inside, described])
+    }
+
+    /// Page order alone would put the name in quotation marks first.
+    @Test func punctuationAroundANameDoesNotChangeHowItFits() throws {
+        let beginning = book.addCheese(named: "\"Brie\" de Meaux")
+        let whole = book.addCheese(named: "(Brie).")
+        #expect(try book.snapshot().cheeses == [beginning, whole])
+        #expect(try search("brie").map(\.cheese) == [whole, beginning])
+    }
+
+    @Test func aQueryOfSeveralWordsIsFittedToTheNameAsAWhole() throws {
+        let inside = book.addCheese(named: "Abrie de Meaux")
+        let beginning = book.addCheese(named: "Brie de Meaux")
+        let word = book.addCheese(named: "Vrai Brie de Meaux")
+        let apart = book.addCheese(named: "A Brie from the town de Meaux")
+        let whole = book.addCheese(named: "brie de")
+
+        #expect(try search("brie de").map(\.cheese) == [whole, beginning, word, inside, apart])
+    }
+
+    @Test func aNameThatFitsBetterLaterOnIsRankedByItsBestFit() throws {
+        let inside = book.addCheese(named: "Aubrieville")
+        let later = book.addCheese(named: "Zubrie Brie")
+        #expect(try book.snapshot().cheeses == [inside, later])
+        #expect(try search("brie").map(\.cheese) == [later, inside])
+    }
+
+    // MARK: Marks that make another letter
+
+    @Test(arguments: [
+        ("Майский", ["май", "ма", "майский"], ["маи", "маискии"]),
+        ("がんこ", ["が", "がん", "んこ"], ["か", "かんこ"]),
+        ("Копчёный", ["копчёный", "копч", "ёный"], ["копче", "копченый"]),
+    ])
+    func aLetterIsNotFoundWhereAMarkMakesItAnother(name: String, found: [String], notFound: [String]) throws {
+        let cheese = book.addCheese(named: name)
+        let index = try SearchIndex(book.snapshot())
+        for query in found {
+            #expect(index.results(for: query).map(\.cheese) == [cheese], "\(query)")
+        }
+        for query in notFound {
+            #expect(index.results(for: query).isEmpty, "\(query)")
+        }
+    }
+
+    /// A word is found while it is still being typed.
+    @Test(arguments: [
+        ("ชีสไทย", ["ช", "ชี", "ชีส", "ไทย"]),
+        ("पनीर", ["प", "पन", "पनी", "पनीर"]),
+        ("Brie \u{2764}\u{FE0F}", ["\u{2764}", "\u{2764}\u{FE0F}"]),
+        ("Сыр я\u{20DD}", ["я", "я\u{20DD}"]),
+        ("한국 치즈", ["\u{314E}", "하", "한", "한국", "치"]),
+    ])
+    func aMarkThatMakesNoLetterWithTheOneBeforeItDoesNotStopAMatch(name: String, found: [String]) throws {
+        let cheese = book.addCheese(named: name)
+        let index = try SearchIndex(book.snapshot())
+        for query in found {
+            #expect(index.results(for: query).map(\.cheese) == [cheese], "\(query)")
+        }
+    }
+
+    @Test func aLetterIsStillFoundFurtherOnWhereNoMarkFollowsIt() throws {
+        let cheese = book.addCheese(named: "Майский маис")
+        let results = try search("маи")
+        #expect(results.map(\.cheese) == [cheese])
+        // A mark on a Latin letter is an accent, and is still ignored.
+        let comte = book.addCheese(named: "Comte\u{0301}")
+        #expect(try search("comte").map(\.cheese) == [comte])
+        #expect(try search("comt").map(\.cheese) == [comte])
+    }
+
+    // MARK: Kinds this version does not know
+
+    @Test func aValueOfAKindThisVersionDoesNotKnowIsNeitherShownNorSearched() throws {
+        let cheese = book.addCheese(named: "Tomme")
+        let known = try testBook.addValue(kindKey: "texture", named: "Washed firm", tickedOn: cheese)
+        let unknown = testBook.insert(AttributeValue(kindKey: "rind", name: "Washed rind"))
+        cheese.attributeValues = (cheese.attributeValues ?? []) + [unknown]
+
+        let snapshot = try book.snapshot()
+        #expect(snapshot.values(tickedOn: cheese) == [known])
+        let index = try SearchIndex(snapshot)
+        #expect(index.results(for: "washed").map(\.matches) == [[.attribute(known)]])
+        #expect(index.results(for: "rind").isEmpty)
+    }
+
+    // MARK: Which place is named
+
+    @Test func ofSeveralRecipesThatHoldTheWordTheFirstInNameOrderIsNamed() throws {
+        let cheese = book.addCheese(named: "Reblochon")
+        let tartiflette = try testBook.addRecipe(named: "Tartiflette", kind: .dish, for: cheese)
+        tartiflette.changeSteps(to: "Fry the lardons.")
+        let aligot = try testBook.addRecipe(named: "Aligot", kind: .dish, for: cheese)
+        aligot.changeIngredients(to: "lardons, potatoes")
+        let zebra = try testBook.addRecipe(named: "Zebra lardons", kind: .dish, for: cheese)
+        _ = zebra
+        let plain = try testBook.addRecipe(named: "Aardvark", kind: .dish, for: cheese)
+        _ = plain
+
+        #expect(try search("lardons").map(\.matches) == [[.recipe(aligot)]])
+        #expect(try search("lardons fry").map(\.matches) == [[.recipe(aligot), .recipe(tartiflette)]])
+    }
+
+    @Test func aTastingIsNamedBeforeAJournalEntryAndTheNewestEntryBeforeAnOlderOne() throws {
+        let cheese = book.addCheese(named: "Tomme")
+        let batch = try testBook.addBatch(to: cheese)
+        let older = try book.addJournalEntry(to: batch, on: moment(1_000))
+        older.text = "smoky cellar"
+        let newest = try book.addJournalEntry(to: batch, on: moment(3_000))
+        newest.text = "Cellar turned, smoky"
+        let middle = try book.addJournalEntry(to: batch, on: moment(2_000))
+        middle.text = "cellar"
+        let tasting = try book.addTasting(to: cheese, on: moment(500))
+        tasting.notes = "smoky"
+
+        #expect(try search("cellar").map(\.matches) == [[.journalEntry(newest)]])
+        #expect(try search("smoky").map(\.matches) == [[.tasting(tasting)]])
+        #expect(try search("smoky cellar").map(\.matches) == [[.tasting(tasting), .journalEntry(newest)]])
+    }
 }

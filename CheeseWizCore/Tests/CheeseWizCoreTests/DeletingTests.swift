@@ -950,8 +950,8 @@ struct DeletingTests {
         #expect([second, third].allSatisfy { $0 !== other })
     }
 
-    /// The app's context saves by itself, a moment after a change. Until it has, what
-    /// was deleted is already gone from what a page lists.
+    /// The book is saved when the app asks. Until then, what was deleted is already
+    /// gone from what a page lists.
     @Test func aSingleItemDeletedAndNotYetSavedIsNoLongerListed() throws {
         let cheese = book.addCheese()
         let tasting = try testBook.addTasting(to: cheese)

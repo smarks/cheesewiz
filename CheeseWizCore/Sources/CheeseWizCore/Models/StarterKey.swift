@@ -54,6 +54,13 @@ struct StarterKey: Hashable, Sendable {
     }
 }
 
+extension StarterKey: Decodable {
+    /// A key read from a bundled file is checked like any other new key.
+    init(from decoder: any Decoder) throws {
+        try self.init(try decoder.singleValueContainer().decode(String.self))
+    }
+}
+
 enum StarterKeyError: Error, Equatable {
     case malformed(String)
     case wrongKind(String, expected: String)

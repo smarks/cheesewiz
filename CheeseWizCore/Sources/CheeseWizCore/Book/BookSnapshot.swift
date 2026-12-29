@@ -11,6 +11,9 @@ import SwiftData
 /// themselves, show the change, judged by the removals and folds of before.
 public struct BookSnapshot {
     let context: ModelContext
+    /// Kept for the same reason the book keeps it: a snapshot can outlive the book
+    /// that made it, and its records cannot be read once their container is gone.
+    private let container: ModelContainer
     private let ledger: RemovalLedger
     private let cheeseStates: RecordStates<Cheese>
     private let values: ValueReading
@@ -36,7 +39,8 @@ public struct BookSnapshot {
         let ledger = try RemovalLedger(in: context)
         cheeseStates = RecordStates(try context.fetch(FetchDescriptor<Cheese>()), ledger: ledger)
         values = try ValueReading(in: context, ledger: ledger)
-        catalog = ValueCatalog(standing: values.standing)
+        let knownKinds = Set(try AttributeKinds.bundled().all.map(\.key))
+        catalog = ValueCatalog(standing: values.standing, ofKinds: knownKinds)
         cheeses = NameOrder.sorted(cheeseStates.standing, by: \.name)
         deletedCheeses = NameOrder.sorted(cheeseStates.deleted, by: \.name)
         let allRecipes = Dictionary(
@@ -50,6 +54,7 @@ public struct BookSnapshot {
         )
         recipesInBook = Set(recipes.map(ObjectIdentifier.init))
         self.context = context
+        container = context.container
         self.ledger = ledger
     }
 
@@ -60,8 +65,35 @@ public struct BookSnapshot {
         catalog.values(ofKindKey: kind.key)
     }
 
-    /// The values and tags a cheese's page shows, of every kind, in name order. A tick on
-    /// a folded copy shows as its keeper, once.
+    /// The value of this kind that has this name, however it was typed, or nil when the
+    /// book has none. Nothing is made, so a screen can ask on every keystroke; when the
+    /// reader commits the name, `Book.value(ofKind:named:)` gives this value or a new one.
+    public func value(ofKind kind: AttributeKind, named typed: String) -> AttributeValue? {
+        TypedName(showing: typed).flatMap {
+            catalog.value(ofKindKey: kind.key, foldedName: $0.folded)
+        }
+    }
+
+    /// Why what was typed cannot be the name of a value or a tag, or nil when it can.
+    /// `Book.value(ofKind:named:)` throws the same error for the same text, so a screen
+    /// can disable its Add row, and say why, before the reader commits the name.
+    public func problem(withName typed: String) -> BookError? {
+        TypedName(showing: typed) == nil ? .emptyName : nil
+    }
+
+    /// The values of one kind narrowed by what the reader has typed, for the picker's
+    /// search field and the tag suggestions: those whose names hold the text, in name
+    /// order. The text is read as a name is, so that what finds a value here is what
+    /// would name it. Text that shows nothing, which could name no value, narrows
+    /// nothing.
+    public func values(ofKind kind: AttributeKind, matching typed: String) -> [AttributeValue] {
+        guard let name = TypedName(showing: typed) else { return values(ofKind: kind) }
+        return catalog.values(ofKindKey: kind.key, holding: name.folded)
+    }
+
+    /// The values and tags a cheese's page shows, of every kind this version of the app
+    /// knows, in name order. A tick on a folded copy shows as its keeper, once. A value
+    /// of a kind added by a later version is left out: there is no row to show it in.
     public func values(tickedOn cheese: Cheese) -> [AttributeValue] {
         entries(tickedOn: cheese).map(\.value)
     }
@@ -85,6 +117,23 @@ public struct BookSnapshot {
                 return (page, cheese)
             }
             .sorted { $0.page < $1.page }
+            .map(\.cheese)
+    }
+
+    // MARK: Starter cheeses
+
+    /// The starter cheeses that are not in the book and that Settings → Starter cheeses
+    /// can bring back, in name order: those in Deleted, those deleted permanently, and
+    /// any that were never seeded. A cheese set aside by a later version of the app is
+    /// not offered. An empty book's Contents offers the starter cheeses when this lists
+    /// any.
+    public func missingStarterCheeses(of content: StarterContent) -> [StarterCheese] {
+        let inBook = Set(cheeseStates.standing.compactMap(\.starterKey))
+        return content.set.cheeses
+            .filter { !inBook.contains($0.key.text) }
+            .filter { ledger.disposition(of: .starter($0.key)) != .setAside }
+            .map { (foldedName: NameFolding.fold($0.name), cheese: $0) }
+            .sorted { ($0.foldedName, $0.cheese.id) < ($1.foldedName, $1.cheese.id) }
             .map(\.cheese)
     }
 
@@ -154,6 +203,12 @@ public struct BookSnapshot {
     /// The tastings a cheese's page lists, newest first.
     public func tastings(of cheese: Cheese) -> [Tasting] {
         LogOrder.newestFirst(cheese.tastings ?? [], dated: \.date)
+    }
+
+    /// The page's summary rating: the mean of its rated tastings, to the half star. Nil
+    /// when none of them is rated.
+    public func averageRating(of cheese: Cheese) -> AverageRating? {
+        AverageRating(of: tastings(of: cheese).compactMap(\.rating))
     }
 
     /// The batches a cheese's page lists, the latest made first.

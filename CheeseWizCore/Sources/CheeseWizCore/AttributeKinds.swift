@@ -33,11 +33,12 @@ public struct AttributeKinds: Sendable {
 
     /// The kinds that ship with the app.
     public static func bundled() throws -> AttributeKinds {
-        let name = "AttributeKinds.json"
-        guard let file = Bundle.module.url(forResource: name, withExtension: nil) else {
-            throw AttributeKindsError.fileNotFound(name)
-        }
-        return try AttributeKinds(decoding: Data(contentsOf: file))
+        try read.get()
+    }
+
+    /// Read once: every snapshot of the book asks for the kinds.
+    private static let read = Result {
+        try AttributeKinds(decoding: BundledFile.data(named: "AttributeKinds.json"))
     }
 
     init(decoding data: Data) throws {
@@ -69,7 +70,6 @@ public struct AttributeKinds: Sendable {
 }
 
 public enum AttributeKindsError: Error, Equatable {
-    case fileNotFound(String)
     case malformedKey(String)
     /// The key is the kind of a cheese's or a photo's starter key.
     case reservedKey(String)

@@ -69,6 +69,135 @@ struct BookTests {
         #expect(batch.recipe == nil)
     }
 
+    @Test func aMakeRecipeThatBatchesFollowCannotBecomeADish() throws {
+        let cheese = book.addCheese()
+        let make = try book.addRecipe(named: "Farmhouse Comté", kind: .make)
+        let batches = try (0..<2).map { _ in try testBook.addBatch(to: cheese, following: make) }
+        let made = make.modifiedDate
+
+        #expect(throws: BookError.batchesFollowRecipe(2)) {
+            try book.changeKind(of: make, to: .dish, at: moment(900))
+        }
+        #expect(make.kind == .make)
+        #expect(make.modifiedDate == made)
+
+        // A batch destroyed, though not yet saved, follows nothing.
+        try book.delete(batches[0])
+        #expect(throws: BookError.batchesFollowRecipe(1)) { try book.changeKind(of: make, to: .dish) }
+        try book.setRecipe(nil, followedBy: batches[1])
+        try book.changeKind(of: make, to: .dish, at: moment(900))
+        #expect(make.kind == .dish)
+        #expect(make.modifiedDate == moment(900))
+    }
+
+    @Test func aRecipeThatBatchesFollowCanStillBeSetToAMake() throws {
+        let cheese = book.addCheese()
+        let make = try book.addRecipe(named: "Farmhouse Comté", kind: .make)
+        _ = try testBook.addBatch(to: cheese, following: make)
+        let dish = try book.addRecipe(named: "Fondue", kind: .dish)
+
+        try book.changeKind(of: make, to: .make)
+        try book.changeKind(of: dish, to: .make, at: moment(900))
+
+        #expect(make.kind == .make)
+        #expect(dish.kind == .make)
+        #expect(dish.modifiedDate == moment(900))
+    }
+
+    /// Sync can leave a dish that a batch follows: one device set the recipe to a dish
+    /// while another gave it a batch. Asked to stay a dish, it is not refused.
+    @Test func changingARecipeToTheKindItHasDoesNothing() throws {
+        let cheese = book.addCheese()
+        let followed = try book.addRecipe(named: "Farmhouse Comté", kind: .make)
+        _ = try testBook.addBatch(to: cheese, following: followed)
+        followed.changeKind(to: .dish, at: moment(100))
+        let make = try book.addRecipe(named: "Tomme", kind: .make)
+        make.rename(to: "Tomme de Savoie", at: moment(100))
+
+        try book.changeKind(of: followed, to: .dish, at: moment(900))
+        try book.changeKind(of: make, to: .make, at: moment(900))
+
+        #expect(followed.kind == .dish)
+        #expect(followed.modifiedDate == moment(100))
+        #expect(make.kind == .make)
+        #expect(make.modifiedDate == moment(100))
+    }
+
+    @Test func aRecipeOfAnotherBookDoesNotHaveItsKindChangedHere() throws {
+        let elsewhere = try TestBook()
+        let recipe = try elsewhere.book.addRecipe(named: "Fondue", kind: .dish)
+        #expect(throws: BookError.notInBook(.anotherContext)) {
+            try book.changeKind(of: recipe, to: .make)
+        }
+        #expect(recipe.kind == .dish)
+    }
+
+    // MARK: Saving
+
+    @MainActor
+    @Test func theAppsBookIsTheContainersAndSavesWhenAsked() throws {
+        let container = try BookContainer.make(at: .inMemory, sync: .off)
+        let appBook = Book(container: container)
+        #expect(!appBook.hasUnsavedChanges)
+
+        appBook.addCheese(named: "Comté")
+        #expect(appBook.hasUnsavedChanges)
+        #expect(try ModelContext(container).fetch(FetchDescriptor<Cheese>()).isEmpty)
+
+        try appBook.save()
+        #expect(!appBook.hasUnsavedChanges)
+        #expect(try ModelContext(container).fetch(FetchDescriptor<Cheese>()).map(\.name) == ["Comté"])
+        #expect(try Book(container: container).snapshot().cheeses.map(\.name) == ["Comté"])
+    }
+
+    /// The screens read the container's main context, so the book has to write there
+    /// for them to see what it does.
+    @MainActor
+    @Test func theAppsBookIsTheContainersMainContext() throws {
+        let container = try BookContainer.make(at: .inMemory, sync: .off)
+        let book = Book(container: container)
+        #expect(book.context === container.mainContext)
+
+        book.addCheese(named: "Comté")
+        #expect(try container.mainContext.fetch(FetchDescriptor<Cheese>()).map(\.name) == ["Comté"])
+    }
+
+    /// Whether SwiftData then saves by itself is its own affair; what is checked is that
+    /// the book asks it not to.
+    @MainActor
+    @Test func theAppsBookIsNotSavedBehindItsBack() throws {
+        let container = try BookContainer.make(at: .inMemory, sync: .off)
+        #expect(container.mainContext.autosaveEnabled)
+        _ = Book(container: container)
+        #expect(!container.mainContext.autosaveEnabled)
+    }
+
+    /// The container's main context does not keep the container, and SwiftData stops
+    /// the program when that context is read after its container has gone. Each of
+    /// these is made where the container is let go of, and is all the caller holds.
+    @MainActor
+    @Test func aBookASnapshotAndASearchIndexEachKeepTheStoreTheyRead() throws {
+        @MainActor func bookAlone() throws -> Book {
+            let book = Book(container: try BookContainer.make(at: .inMemory, sync: .off))
+            book.addCheese(named: "Comté")
+            try book.save()
+            return book
+        }
+        @MainActor func snapshotAlone() throws -> BookSnapshot { try bookAlone().snapshot() }
+        @MainActor func indexAlone() throws -> SearchIndex { try SearchIndex(try snapshotAlone()) }
+
+        // Made inside a pool of their own, so that whatever was only waiting to be
+        // let go of is gone before they are read.
+        let book = try autoreleasepool { try bookAlone() }
+        #expect(try book.snapshot().cheeses.map(\.name) == ["Comté"])
+        let snapshot = try autoreleasepool { try snapshotAlone() }
+        #expect(snapshot.cheeses.map(\.name) == ["Comté"])
+        #expect(try snapshot.defaultPhotos(of: snapshot.cheeses) == [:])
+        // Held while its results are read: a record keeps no store itself.
+        let index = try autoreleasepool { try indexAlone() }
+        #expect(index.results(for: "comte").map(\.cheese.name) == ["Comté"])
+    }
+
     @Test func aDefaultPhotoIsChosenFromThePagesOwnGallery() throws {
         let cheese = book.addCheese()
         let recipe = try book.addRecipe(named: "Fondue", kind: .dish, for: cheese)

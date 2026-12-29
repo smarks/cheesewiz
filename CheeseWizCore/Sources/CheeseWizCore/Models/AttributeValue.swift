@@ -68,6 +68,21 @@ public final class AttributeValue: Foldable {
         kindKey == other.kindKey
     }
 
+    /// Where the map pins the value, when it has a place: all three of latitude,
+    /// longitude and span, each within what a map can show. `Book.setPlace` is how the
+    /// app changes it.
+    public internal(set) var place: RegionPlace? {
+        get {
+            guard let latitude, let longitude, let spanMeters else { return nil }
+            return RegionPlace(stored: latitude, longitude, spanMeters)
+        }
+        set {
+            latitude = newValue?.latitude
+            longitude = newValue?.longitude
+            spanMeters = newValue?.spanMeters
+        }
+    }
+
     /// `name` folded. Two standing values of one kind with the same folded name are
     /// duplicates. Worked out, never stored.
     var foldedName: String { NameFolding.fold(name) }
@@ -75,4 +90,36 @@ public final class AttributeValue: Foldable {
     func rename(to newName: String) {
         name = newName
     }
+}
+
+/// Where a region is on the map: the point its pin stands on, and the side, in meters, of
+/// the square around that point that holds the region.
+public struct RegionPlace: Hashable, Sendable {
+    public let latitude: Double
+    public let longitude: Double
+    public let spanMeters: Double
+
+    /// Refuses a point that is not on the globe, and a square with no side or with one
+    /// longer than the way round the earth.
+    public init(latitude: Double, longitude: Double, spanMeters: Double) throws {
+        guard let place = RegionPlace(stored: latitude, longitude, spanMeters) else {
+            throw BookError.placeOutOfRange
+        }
+        self = place
+    }
+
+    /// Nil for values no map can show, as a store written elsewhere might hold.
+    init?(stored latitude: Double, _ longitude: Double, _ spanMeters: Double) {
+        guard Self.latitudes.contains(latitude), Self.longitudes.contains(longitude),
+            spanMeters > 0, spanMeters <= Self.longestSpanMeters
+        else { return nil }
+        self.latitude = latitude
+        self.longitude = longitude
+        self.spanMeters = spanMeters
+    }
+
+    private static let latitudes = -90.0...90.0
+    private static let longitudes = -180.0...180.0
+    /// The way round the earth at the equator.
+    private static let longestSpanMeters = 40_075_017.0
 }

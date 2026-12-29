@@ -8,14 +8,18 @@ struct TypedName {
     let folded: String
 
     init(_ typed: String) throws {
+        guard let name = TypedName(showing: typed) else { throw BookError.emptyName }
+        self = name
+    }
+
+    /// Nil for a name that shows nothing, which could be neither read nor picked. For a
+    /// reading, where such a name is simply the name of no value.
+    init?(showing typed: String) {
         // By character, so that a return and a line feed typed as one break give one space.
         let onOneLine = typed.map { $0.unicodeScalars.allSatisfy(Self.breaksLine) ? " " : $0 }
         text = String(onOneLine).trimmingCharacters(in: .whitespacesAndNewlines)
         folded = NameFolding.fold(text)
-        // A name that shows nothing could be neither read nor picked.
-        guard folded.unicodeScalars.contains(where: Self.shows) else {
-            throw BookError.emptyName
-        }
+        guard folded.unicodeScalars.contains(where: Self.shows) else { return nil }
     }
 
     /// Line breaks, tabs and the other control characters, which a name on one line

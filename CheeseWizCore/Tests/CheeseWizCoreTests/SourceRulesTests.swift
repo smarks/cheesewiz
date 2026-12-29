@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 struct SourceRulesTests {
-    private let appRules = SourceRules(checksText: true)
+    private let appRules = SourceRules.appTarget
 
     @Test func theSourceKeepsTheRules() throws {
         let root = URL(filePath: #filePath)
@@ -19,10 +19,9 @@ struct SourceRulesTests {
         #expect(!appFiles.isEmpty)
         #expect(!themeFiles.isEmpty)
 
-        let coreRules = SourceRules(checksText: false)
         let checks =
             appFiles.map { ($0, appRules) }
-            + coreFiles.filter { !themeFiles.contains($0) }.map { ($0, coreRules) }
+            + coreFiles.filter { !themeFiles.contains($0) }.map { ($0, SourceRules.core) }
         for (file, rules) in checks {
             let source = try String(contentsOf: file, encoding: .utf8)
             for violation in rules.violations(in: source) {
@@ -93,6 +92,47 @@ struct SourceRulesTests {
         #expect(appRules.violations(in: source).map(\.rule) == ["text"])
     }
 
+    /// Every way the app target could come by a model context, or reach the store without
+    /// naming one.
+    @Test(arguments: [
+        "@Query var cheeses: [Cheese]",
+        #"@Query(sort: \Cheese.name) private var cheeses: [Cheese]"#,
+        "let everyPage = FetchDescriptor<Cheese>()",
+        #"@Environment(\.modelContext) private var store"#,
+        "let store = ModelContext(container)",
+        "func load(from store: ModelContext) {}",
+        "container.mainContext.insert(cheese)",
+        "let pages = try container.mainContext.fetch(.init())",
+        "cheese.modelContext?.delete(cheese)",
+        "try modelContext.delete(model: Cheese.self)",
+        "try container.erase()",
+        "container.deleteAllData()",
+        "@ModelActor actor Worker {}",
+        "actor Worker: ModelActor {}",
+        "let executor = DefaultSerialModelExecutor(modelContext: store)",
+        "let executor: any SerialModelExecutor = worker.executor",
+        "nonisolated let modelExecutor: any Executor",
+        "BookRoot().modelContainer(container)",
+        "BookRoot().modelContainer(for: Cheese.self)",
+        "let container = try ModelContainer(for: Cheese.self)",
+        "let settings = ModelConfiguration(cloudKitDatabase: .automatic)",
+        "let pages: Query<Cheese, [Cheese]>",
+        "let container = try ModelContainer.init(for: Cheese.self)",
+        "let container: ModelContainer = try .init(for: Cheese.self)",
+        "let settings: ModelConfiguration = .init(isStoredInMemoryOnly: true)",
+        "let store = try DefaultStore(settings, migrationPlan: nil)",
+        "struct Settings: DataStoreConfiguration {}",
+        "let page = await worker[identifier, as: Cheese.self]",
+        "let page = self[cheese.persistentModelID, as: Cheese.self]",
+        "let store = NSManagedObjectContext(.mainQueue)",
+        "let stack = NSPersistentCloudKitContainer(name: name)",
+        "let request = NSFetchRequest<NSManagedObject>(entityName: name)",
+    ])
+    func aReachForTheStoreIsCaughtInTheAppTarget(source: String) {
+        #expect(appRules.violations(in: source).map(\.rule) == ["store"])
+        #expect(SourceRules.core.violations(in: source) == [])
+    }
+
     @Test(arguments: [
         "Text(name).foregroundStyle(theme.colors.ink)",
         "Text(name)\n    .foregroundStyle(theme.colors.ink)",
@@ -103,6 +143,14 @@ struct SourceRulesTests {
         "Text(name).font(theme.fonts.body)",
         "Text(name).font(isOn ? theme.fonts.title : theme.fonts.body)",
         "Text(.placeholderTitle)",
+        "let book = Book(container: container)",
+        "try book.delete(cheese)",
+        "try book.save()",
+        "names.insert(cheese.name)",
+        "let container = try BookContainer.make(at: .inMemory, sync: .off)",
+        "let query = queryText",
+        "// @Query would go around the book",
+        #"row.accessibilityIdentifier("modelContext")"#,
         "Text(cheese.name)",
         "Button(.delete, role: .destructive) {}",
         "let color: ThemeColor",
@@ -145,7 +193,7 @@ struct SourceRulesTests {
         #"let quote = /"/"#,
     ])
     func codeAfterAStringOrCommentIsStillRead(source: String) {
-        let rules = SourceRules(checksText: false)
+        let rules = SourceRules.core
         #expect(rules.violations(in: source + "\nlet shade = Color.red").count == 1)
         #expect(rules.violations(in: source) == [])
     }

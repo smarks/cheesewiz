@@ -321,6 +321,144 @@ struct TickTests {
         #expect(try book.snapshot().values(tickedOn: comte) == [])
     }
 
+    // MARK: Merging two values that are ticked
+
+    private func comteGoat() throws -> RemovalTarget {
+        .starterTick(cheese: try StarterKey("cheese.comte"), value: try StarterKey("milk.goat"))
+    }
+
+    /// One record of an unticking hides the whole merged value on its cheese, so the
+    /// merge answers it wherever the other value showed.
+    @Test(arguments: [true, false])
+    func aMergedValueStillShowsWhereOneOfTheTwoWasUnticked(untickedIsKept: Bool) throws {
+        let comte = try testBook.starterCheese()
+        let cow = try value("Cow", starterKey: "milk.cow")
+        let goat = try value("Goat", starterKey: "milk.goat")
+        link(cow, to: comte)
+        link(goat, to: comte)
+        try book.untick(cow, on: comte, at: moment(100))
+        #expect(try book.snapshot().values(tickedOn: comte) == [goat])
+
+        let kept = untickedIsKept ? cow : goat
+        try book.merge(untickedIsKept ? goat : cow, into: kept, at: moment(200))
+
+        #expect(try book.snapshot().values(tickedOn: comte) == [kept])
+        #expect(try book.snapshot().cheeses(tickedWith: kept) == [comte])
+        #expect(try testBook.datedRemovals() == [
+            "remove tick:cheese.comte/milk.cow @100.0", "restore tick:cheese.comte/milk.cow @200.0",
+        ])
+    }
+
+    @Test func aMergeBringsTheValueToNoPageThatShowedNeitherOfTheTwo() throws {
+        let comte = try testBook.starterCheese()
+        let gouda = try testBook.starterCheese("cheese.gouda", named: "Gouda")
+        let cow = try value("Cow", starterKey: "milk.cow")
+        let goat = try value("Goat", starterKey: "milk.goat")
+        // Comté had only Cow, unticked. Gouda had both, each unticked. The links are
+        // still there, as another device's copy of each cheese arrives with them, and
+        // the records are what hide them.
+        link(cow, to: comte)
+        for milk in [cow, goat] { link(milk, to: gouda) }
+        for (cheese, milk) in [("comte", "cow"), ("gouda", "cow"), ("gouda", "goat")] {
+            let target = RemovalTarget.starterTick(
+                cheese: try StarterKey("cheese.\(cheese)"),
+                value: try StarterKey("milk.\(milk)")
+            )
+            testBook.insert(Removal(target: target, action: .remove, createdDate: moment(100)))
+        }
+        // All three made at one moment, so in no order of their own.
+        let before = try testBook.removals().sorted()
+        #expect(before.count == 3)
+        #expect(try book.snapshot().values(tickedOn: gouda) == [])
+
+        try book.merge(cow, into: goat, at: moment(200))
+
+        #expect(try book.snapshot().values(tickedOn: comte) == [])
+        #expect(try book.snapshot().values(tickedOn: gouda) == [])
+        #expect(try book.snapshot().cheeses(tickedWith: goat) == [])
+        #expect(try testBook.removals().sorted() == before)
+    }
+
+    /// Two copies of a starter cheese share their tick records, and the removals are
+    /// read once, before the merge writes any answer.
+    @Test func aMergeAnswersARecordOnceWhenTwoCopiesOfTheCheeseShowTheValue() throws {
+        let copies = try [1.0, 2.0].map { try testBook.starterCheese(created: $0) }
+        let cow = try value("Cow", starterKey: "milk.cow")
+        let goat = try value("Goat", starterKey: "milk.goat")
+        for copy in copies { link(goat, to: copy) }
+        testBook.insert(Removal(target: try comteCow(), action: .remove, createdDate: moment(100)))
+
+        try book.merge(cow, into: goat, at: moment(200))
+
+        #expect(try testBook.datedRemovals() == [
+            "remove tick:cheese.comte/milk.cow @100.0", "restore tick:cheese.comte/milk.cow @200.0",
+        ])
+    }
+
+    /// Another device's copy of the cheese arrives with the tick in place, and the
+    /// record of its unticking is what hides it there.
+    @Test func aMergeLeavesAnUntickingThatStillHidesTheLinkOfACopy() throws {
+        let comte = try testBook.starterCheese()
+        let cow = try value("Cow", starterKey: "milk.cow")
+        let goat = try value("Goat", starterKey: "milk.goat")
+        link(cow, to: comte)
+        testBook.insert(Removal(target: try comteCow(), action: .remove, createdDate: moment(100)))
+
+        try book.merge(cow, into: goat, at: moment(200))
+
+        #expect(try book.snapshot().values(tickedOn: comte) == [])
+        #expect(try testBook.removals() == ["remove tick:cheese.comte/milk.cow"])
+    }
+
+    @Test func aMergeAnswersAnUntickingOnAPageInDeleted() throws {
+        let comte = try testBook.starterCheese()
+        let cow = try value("Cow", starterKey: "milk.cow")
+        let goat = try value("Goat", starterKey: "milk.goat")
+        link(cow, to: comte)
+        link(goat, to: comte)
+        try book.untick(goat, on: comte, at: moment(100))
+        try book.delete(comte, at: moment(150))
+
+        try book.merge(cow, into: goat, at: moment(200))
+        try book.restore(comte, at: moment(300))
+
+        #expect(try book.snapshot().values(tickedOn: comte) == [goat])
+    }
+
+    /// A page deleted permanently is still listed by its values until the save.
+    @Test func aMergeRecordsNothingForAPageThatIsGone() throws {
+        let comte = try testBook.starterCheese()
+        let cow = try value("Cow", starterKey: "milk.cow")
+        let goat = try value("Goat", starterKey: "milk.goat")
+        link(cow, to: comte)
+        link(goat, to: comte)
+        try book.untick(cow, on: comte, at: moment(100))
+        try book.delete(comte, at: moment(150))
+        try book.deletePermanently(comte)
+        let before = try testBook.datedRemovals()
+
+        try book.merge(cow, into: goat, at: moment(200))
+
+        #expect(try testBook.datedRemovals() == before)
+    }
+
+    /// The merge is no decision about that tick, so the later version's record stands,
+    /// and hides the merged value on its cheese as it hid the one.
+    @Test func aMergeDoesNotAnswerATickSetAsideByALaterVersion() throws {
+        let comte = try testBook.starterCheese()
+        let cow = try value("Cow", starterKey: "milk.cow")
+        let goat = try value("Goat", starterKey: "milk.goat")
+        link(cow, to: comte)
+        link(goat, to: comte)
+        testBook.setAside(try comteGoat(), at: moment(100))
+        #expect(try book.snapshot().values(tickedOn: comte) == [cow])
+
+        try book.merge(goat, into: cow, at: moment(200))
+
+        #expect(try book.snapshot().values(tickedOn: comte) == [])
+        #expect(try testBook.removals() == ["archive tick:cheese.comte/milk.goat"])
+    }
+
     /// A later version of the app did something to the tick that this one does not know.
     @Test func aTickSetAsideByALaterVersionDoesNotShowUntilItIsTickedHere() throws {
         let comte = try testBook.starterCheese()

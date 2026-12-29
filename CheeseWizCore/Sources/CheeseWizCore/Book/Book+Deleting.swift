@@ -103,9 +103,10 @@ extension Book {
     /// Destroys a photo. A starter photo's removal is recorded as well, so that a copy of
     /// it arriving with another copy of the starter set does not show. A photo set aside
     /// by a later version of the app is hidden, and cannot be deleted by itself. It still
-    /// goes with the tasting, journal entry, batch or page it is on when the reader has
-    /// that destroyed: they asked for all of it to go, and a refusal on account of a
-    /// photo they cannot see would explain nothing to them.
+    /// goes with the tasting, journal entry or batch it is on when the reader deletes
+    /// that, and with its page when the page is deleted permanently: they asked for all
+    /// of it to go, and a refusal on account of a photo they cannot see would explain
+    /// nothing to them.
     public func delete(_ photo: Photo, at date: Date = .now) throws {
         let ledger = try RemovalLedger(in: context)
         try requireHere(photo)

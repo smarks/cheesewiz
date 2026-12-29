@@ -1,8 +1,12 @@
 import Foundation
 
 /// The rules the source outside the theme has to keep: colors and fonts come from the
-/// theme, and in the app target displayed text comes from the String Catalog.
+/// theme, and in the app target displayed text comes from the String Catalog and the
+/// store is reached only through `Book`.
 struct SourceRules {
+    static let appTarget = SourceRules(checksText: true, checksStoreAccess: true)
+    static let core = SourceRules(checksText: false, checksStoreAccess: false)
+
     struct Violation: Equatable, CustomStringConvertible {
         let line: Int
         let rule: String
@@ -13,12 +17,17 @@ struct SourceRules {
     /// Whether every string literal has to be accounted for, as it does in the app target.
     /// `CheeseWizCore` has no views, and its strings are keys and data.
     let checksText: Bool
+    /// Whether the store is out of reach, as it is in the app target. A screen that held
+    /// a model context could fetch a page out of Deleted or destroy one that stands, past
+    /// every rule `Book` keeps.
+    let checksStoreAccess: Bool
 
     func violations(in source: String) -> [Violation] {
         let scanned = ScannedSource(source)
         var found = Self.patternViolations(in: scanned)
         found += Self.styleArgumentViolations(in: scanned)
         if checksText { found += Self.textViolations(in: scanned) }
+        if checksStoreAccess { found += Self.storeViolations(in: scanned) }
         // Two rules can point at one place; one report of it is enough.
         var seen = Set<String>()
         return found.sorted { $0.line < $1.line }
@@ -79,6 +88,36 @@ struct SourceRules {
                 return source.violation(of: "color", at: dot.range)
             }
             return nil
+        }
+    }
+
+    // MARK: The store
+
+    /// A source file cannot tell whose `fetch`, `insert` or `delete` a call is, and `Book`
+    /// and `Set` have methods of those names. So the rule is on what a call to a model
+    /// context needs first: a name for the context. `Book` is made from a container, and
+    /// saves, so the app target has no use for one.
+    ///
+    /// The rest are the ways to the store that name no context: emptying the container,
+    /// a model actor, which has a context of its own, the subscript by which such an
+    /// actor hands out a record, a second container beside the one `BookContainer.make`
+    /// makes, and Core Data underneath.
+    private static let storePatterns = [
+        #"@Query\b|\bQuery\s*<"#,
+        #"\bFetchDescriptor\b"#,
+        #"\b(ModelContext|modelContext|mainContext)\b"#,
+        #"\.(erase|deleteAllData)\s*\("#,
+        #"\b(ModelActor|\w*ModelExecutor|modelExecutor)\b"#,
+        #"\w\s*\[\s*[\w.]+\s*,\s*as\s*:"#,
+        #"\.modelContainer\s*\(|\bModel(Container|Configuration)\s*(\.\s*init\s*)?\("#,
+        #":\s*Model(Container|Configuration)\s*=[^\n]*\.init\s*\("#,
+        #"\b(DefaultStore|DataStore\w*)\b"#,
+        #"\bNS(ManagedObject|Persistent|FetchRequest|FetchedResults|Batch(Delete|Update|Insert))\w*"#,
+    ]
+
+    private static func storeViolations(in source: ScannedSource) -> [Violation] {
+        storePatterns.flatMap { pattern in
+            source.matches(of: pattern).map { source.violation(of: "store", at: $0) }
         }
     }
 

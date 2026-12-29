@@ -8,8 +8,8 @@ enum RecordState: Equatable {
     case removed
     /// The latest `Removal` naming it carries an action this version does not know. The
     /// record is hidden, is not in Deleted, and is not destroyed by itself. A photo that
-    /// is set aside still goes with the tasting, journal entry, batch or page it is on,
-    /// when the reader has that destroyed.
+    /// is set aside still goes with the tasting, journal entry or batch it is on when the
+    /// reader deletes that, and with its page when the page is deleted permanently.
     case setAside
     /// A duplicate, hidden behind the keeper with this identifier.
     case folded(into: UUID)

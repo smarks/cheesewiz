@@ -58,7 +58,9 @@ public final class Recipe: Removable {
         change(\.name, to: newName, at: date)
     }
 
-    public func changeKind(to newKind: RecipeKind, at date: Date = .now) {
+    /// The app changes a kind through `Book`, which knows whether batches follow the
+    /// recipe.
+    func changeKind(to newKind: RecipeKind, at date: Date = .now) {
         change(\.kindKey, to: newKind.rawValue, at: date)
     }
 
