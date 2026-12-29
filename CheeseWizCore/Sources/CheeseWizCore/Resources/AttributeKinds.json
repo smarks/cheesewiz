@@ -1,0 +1,10 @@
+{
+  "kinds": [
+    { "key": "category", "labelKey": "attribute.category", "entry": "picked", "geocodes": false },
+    { "key": "region", "labelKey": "attribute.region", "entry": "picked", "geocodes": true },
+    { "key": "rennet", "labelKey": "attribute.rennet", "entry": "picked", "geocodes": false },
+    { "key": "milk", "labelKey": "attribute.milk", "entry": "picked", "geocodes": false },
+    { "key": "texture", "labelKey": "attribute.texture", "entry": "picked", "geocodes": false },
+    { "key": "tag", "labelKey": "attribute.tag", "entry": "typed", "geocodes": false }
+  ]
+}

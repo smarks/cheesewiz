@@ -1,0 +1,349 @@
+{
+  "version": 1,
+  "values": [
+    {"key": "milk.cow", "kind": "milk", "name": "Cow", "since": 1},
+    {"key": "milk.goat", "kind": "milk", "name": "Goat", "since": 1},
+    {"key": "milk.sheep", "kind": "milk", "name": "Sheep", "since": 1},
+    {"key": "milk.buffalo", "kind": "milk", "name": "Buffalo", "since": 1},
+    {"key": "rennet.animal", "kind": "rennet", "name": "Animal", "since": 1},
+    {"key": "rennet.vegetable", "kind": "rennet", "name": "Vegetable", "since": 1},
+    {"key": "rennet.microbial", "kind": "rennet", "name": "Microbial", "since": 1},
+    {"key": "rennet.none", "kind": "rennet", "name": "None (acid or heat)", "since": 1},
+    {"key": "category.fresh", "kind": "category", "name": "Fresh", "since": 1},
+    {"key": "category.bloomy-rind", "kind": "category", "name": "Bloomy rind", "since": 1},
+    {"key": "category.washed-rind", "kind": "category", "name": "Washed rind", "since": 1},
+    {"key": "category.blue", "kind": "category", "name": "Blue", "since": 1},
+    {"key": "category.pressed-uncooked", "kind": "category", "name": "Pressed, uncooked", "since": 1},
+    {"key": "category.pressed-cooked", "kind": "category", "name": "Pressed, cooked", "since": 1},
+    {"key": "category.stretched-curd", "kind": "category", "name": "Stretched curd", "since": 1},
+    {"key": "category.brined", "kind": "category", "name": "Brined", "since": 1},
+    {"key": "category.whey", "kind": "category", "name": "Whey", "since": 1},
+    {"key": "texture.creamy", "kind": "texture", "name": "Creamy", "since": 1},
+    {"key": "texture.runny", "kind": "texture", "name": "Runny", "since": 1},
+    {"key": "texture.springy", "kind": "texture", "name": "Springy", "since": 1},
+    {"key": "texture.crumbly", "kind": "texture", "name": "Crumbly", "since": 1},
+    {"key": "texture.supple", "kind": "texture", "name": "Supple", "since": 1},
+    {"key": "texture.firm", "kind": "texture", "name": "Firm", "since": 1},
+    {"key": "texture.hard", "kind": "texture", "name": "Hard", "since": 1},
+    {"key": "region.campania", "kind": "region", "name": "Campania, Italy", "latitude": 40.9, "longitude": 14.7, "spanMeters": 203000, "since": 1},
+    {"key": "region.puglia", "kind": "region", "name": "Puglia, Italy", "latitude": 41.0, "longitude": 16.5, "spanMeters": 340000, "since": 1},
+    {"key": "region.lazio", "kind": "region", "name": "Lazio, Italy", "latitude": 41.9, "longitude": 12.8, "spanMeters": 248000, "since": 1},
+    {"key": "region.lombardy", "kind": "region", "name": "Lombardy, Italy", "latitude": 45.7, "longitude": 9.8, "spanMeters": 254000, "since": 1},
+    {"key": "region.piedmont", "kind": "region", "name": "Piedmont, Italy", "latitude": 45.2, "longitude": 8.0, "spanMeters": 282000, "since": 1},
+    {"key": "region.emilia-romagna", "kind": "region", "name": "Emilia-Romagna, Italy", "latitude": 44.55, "longitude": 10.8, "spanMeters": 311000, "since": 1},
+    {"key": "region.po-valley", "kind": "region", "name": "Po Valley, Italy", "latitude": 45.1, "longitude": 10.2, "spanMeters": 458000, "since": 1},
+    {"key": "region.sardinia", "kind": "region", "name": "Sardinia, Italy", "latitude": 40.1, "longitude": 9.0, "spanMeters": 276000, "since": 1},
+    {"key": "region.greece", "kind": "region", "name": "Greece", "latitude": 38.5, "longitude": 22.4, "spanMeters": 1270000, "since": 1},
+    {"key": "region.cyprus", "kind": "region", "name": "Cyprus", "latitude": 35.05, "longitude": 33.2, "spanMeters": 254000, "since": 1},
+    {"key": "region.northern-india", "kind": "region", "name": "Northern India", "latitude": 29.5, "longitude": 76.5, "spanMeters": 1560000, "since": 1},
+    {"key": "region.mexico", "kind": "region", "name": "Mexico", "latitude": 23.5, "longitude": -102.5, "spanMeters": 3288000, "since": 1},
+    {"key": "region.oaxaca", "kind": "region", "name": "Oaxaca, Mexico", "latitude": 17.1, "longitude": -96.7, "spanMeters": 603000, "since": 1},
+    {"key": "region.humboldt-county", "kind": "region", "name": "Humboldt County, California", "latitude": 40.75, "longitude": -123.9, "spanMeters": 167000, "since": 1},
+    {"key": "region.monterey", "kind": "region", "name": "Monterey, California", "latitude": 36.35, "longitude": -121.14, "spanMeters": 167000, "since": 1},
+    {"key": "region.loire-valley", "kind": "region", "name": "Loire Valley, France", "latitude": 47.3, "longitude": 1.2, "spanMeters": 405000, "since": 1},
+    {"key": "region.brie", "kind": "region", "name": "Brie, France", "latitude": 48.85, "longitude": 3.1, "spanMeters": 120000, "since": 1},
+    {"key": "region.normandy", "kind": "region", "name": "Normandy, France", "latitude": 48.95, "longitude": -0.2, "spanMeters": 293000, "since": 1},
+    {"key": "region.burgundy", "kind": "region", "name": "Burgundy, France", "latitude": 47.2, "longitude": 4.3, "spanMeters": 267000, "since": 1},
+    {"key": "region.alsace", "kind": "region", "name": "Alsace, France", "latitude": 48.2, "longitude": 7.3, "spanMeters": 196000, "since": 1},
+    {"key": "region.lorraine", "kind": "region", "name": "Lorraine, France", "latitude": 48.5, "longitude": 6.3, "spanMeters": 249000, "since": 1},
+    {"key": "region.savoie", "kind": "region", "name": "Savoie, France", "latitude": 45.8, "longitude": 6.5, "spanMeters": 167000, "since": 1},
+    {"key": "region.aveyron", "kind": "region", "name": "Aveyron, France", "latitude": 44.1, "longitude": 2.8, "spanMeters": 188000, "since": 1},
+    {"key": "region.franche-comte", "kind": "region", "name": "Franche-Comté, France", "latitude": 46.75, "longitude": 6.0, "spanMeters": 284000, "since": 1},
+    {"key": "region.lille", "kind": "region", "name": "Lille, France", "latitude": 50.63, "longitude": 3.06, "spanMeters": 42000, "since": 1},
+    {"key": "region.liege", "kind": "region", "name": "Liège, Belgium", "latitude": 50.6, "longitude": 5.75, "spanMeters": 109000, "since": 1},
+    {"key": "region.allgau", "kind": "region", "name": "Allgäu, Germany", "latitude": 47.6, "longitude": 10.3, "spanMeters": 141000, "since": 1},
+    {"key": "region.east-midlands", "kind": "region", "name": "East Midlands, England", "latitude": 52.9, "longitude": -1.2, "spanMeters": 210000, "since": 1},
+    {"key": "region.somerset", "kind": "region", "name": "Somerset, England", "latitude": 51.1, "longitude": -2.9, "spanMeters": 132000, "since": 1},
+    {"key": "region.asturias", "kind": "region", "name": "Asturias, Spain", "latitude": 43.3, "longitude": -5.9, "spanMeters": 226000, "since": 1},
+    {"key": "region.la-mancha", "kind": "region", "name": "La Mancha, Spain", "latitude": 39.4, "longitude": -3.0, "spanMeters": 330000, "since": 1},
+    {"key": "region.south-holland", "kind": "region", "name": "South Holland, Netherlands", "latitude": 52.0, "longitude": 4.6, "spanMeters": 114000, "since": 1},
+    {"key": "region.north-holland", "kind": "region", "name": "North Holland, Netherlands", "latitude": 52.6, "longitude": 4.9, "spanMeters": 137000, "since": 1},
+    {"key": "region.denmark", "kind": "region", "name": "Denmark", "latitude": 56.0, "longitude": 10.0, "spanMeters": 692000, "since": 1},
+    {"key": "region.valais", "kind": "region", "name": "Valais, Switzerland", "latitude": 46.2, "longitude": 7.6, "spanMeters": 136000, "since": 1},
+    {"key": "region.fribourg", "kind": "region", "name": "Fribourg, Switzerland", "latitude": 46.7, "longitude": 7.1, "spanMeters": 69000, "since": 1},
+    {"key": "region.emmental", "kind": "region", "name": "Emmental, Switzerland", "latitude": 46.95, "longitude": 7.75, "spanMeters": 49000, "since": 1},
+    {"key": "region.gudbrandsdalen", "kind": "region", "name": "Gudbrandsdalen, Norway", "latitude": 61.5, "longitude": 9.9, "spanMeters": 124000, "since": 1}
+  ],
+  "cheeses": [
+    {
+      "key": "cheese.mozzarella-di-bufala-campana",
+      "name": "Mozzarella di Bufala Campana",
+      "about": "Buffalo's milk, set with calf rennet, is stretched in boiling water until the curd turns smooth and elastic. The taste is sweet and delicate with a slight tang, and a cut ball lets out a little milky whey. Keep it in its own liquid until you eat it.",
+      "values": ["category.fresh", "category.stretched-curd", "region.campania", "rennet.animal", "milk.buffalo", "texture.springy"],
+      "since": 1
+    },
+    {
+      "key": "cheese.burrata",
+      "name": "Burrata",
+      "about": "Cut this pouch of stretched curd and cream runs out. The filling, called stracciatella, is curd torn into shreds by hand and mixed with cream, so the whole cheese tastes of fresh milk and butter. It comes from Puglia, where the neck of each pouch is tied or sealed shut.",
+      "values": ["category.fresh", "category.stretched-curd", "region.puglia", "rennet.animal", "rennet.microbial", "milk.cow", "texture.creamy", "texture.springy"],
+      "since": 1
+    },
+    {
+      "key": "cheese.ricotta",
+      "name": "Ricotta",
+      "about": "The name means recooked: whey left from making another cheese is heated again until its remaining proteins rise in small white flakes. They are moist, mild and faintly sweet. Around Rome the whey is sheep's; elsewhere it is often cow's.",
+      "values": ["category.fresh", "category.whey", "region.lazio", "rennet.none", "milk.sheep", "milk.cow", "texture.creamy"],
+      "since": 1
+    },
+    {
+      "key": "cheese.feta",
+      "name": "Feta",
+      "about": "Greek law allows sheep's milk, or sheep's milk with no more than 30 percent goat's. The curd drains in molds, is salted dry, and then ripens in brine, for at least two months in all. Pure white, salty and lightly sour, it can be cut in slices or crumbled over a salad.",
+      "values": ["category.brined", "region.greece", "rennet.animal", "rennet.microbial", "milk.sheep", "milk.goat", "texture.crumbly"],
+      "since": 1
+    },
+    {
+      "key": "cheese.halloumi",
+      "name": "Halloumi",
+      "about": "Halloumi can be fried or grilled without melting, because the curd has already been heated in its own whey, close to boiling, for half an hour or more. Cyprus makes it from sheep's and goat's milk, often with some cow's, and adds mint before folding each piece. It is salty and springy.",
+      "values": ["category.brined", "category.fresh", "region.cyprus", "rennet.animal", "rennet.microbial", "milk.sheep", "milk.goat", "milk.cow", "texture.springy"],
+      "since": 1
+    },
+    {
+      "key": "cheese.paneer",
+      "name": "Paneer",
+      "about": "No rennet goes into paneer. Hot milk from cows or buffaloes is curdled with something sour, such as lemon juice or vinegar, then drained and pressed into a block. The cheese is mild and eaten fresh, and its cubes hold their shape when they are fried or simmered in a sauce.",
+      "values": ["category.fresh", "region.northern-india", "rennet.none", "milk.cow", "milk.buffalo", "texture.firm"],
+      "since": 1
+    },
+    {
+      "key": "cheese.chevre",
+      "name": "Chèvre",
+      "about": "Chèvre is the French word for goat, and the name covers a whole family of goat's milk cheeses, several of them from the Loire Valley. Lactic acid does most of the work of setting the curd, with very little rennet. Young ones are soft and tangy; with age they turn drier, crumblier and stronger.",
+      "values": ["category.fresh", "region.loire-valley", "rennet.animal", "rennet.microbial", "milk.goat", "texture.creamy", "texture.crumbly"],
+      "since": 1
+    },
+    {
+      "key": "cheese.queso-fresco",
+      "name": "Queso fresco",
+      "about": "White, moist and lightly salted, this is the fresh cheese that Mexican cooks crumble over enchiladas, soups and salads. Its loose crumb comes from grinding the curd before it is salted and shaped. It softens in heat but does not melt, and it does not keep long.",
+      "values": ["category.fresh", "region.mexico", "rennet.animal", "rennet.microbial", "milk.cow", "milk.goat", "texture.crumbly"],
+      "since": 1
+    },
+    {
+      "key": "cheese.brie-de-meaux",
+      "name": "Brie de Meaux",
+      "about": "Raw cow's milk from the country east of Paris goes into this flat wheel, about 14 inches across. The curd is laid in the mold in thin layers with a round, perforated scoop. After six to eight weeks the cheese is supple to its center and tastes of cream, butter and hazelnut.",
+      "values": ["category.bloomy-rind", "region.brie", "rennet.animal", "milk.cow", "texture.creamy"],
+      "since": 1
+    },
+    {
+      "key": "cheese.camembert-de-normandie",
+      "name": "Camembert de Normandie",
+      "about": "The mold for each small disk is filled with raw-milk curd in at least five passes, 40 minutes or more apart, and the curd drains slowly. A white rind grows over the cheese, which reaches stores no sooner than three weeks after the milk is set. The flavor starts out milky and mild and becomes fuller and fruity.",
+      "values": ["category.bloomy-rind", "region.normandy", "rennet.animal", "milk.cow", "texture.creamy"],
+      "since": 1
+    },
+    {
+      "key": "cheese.brillat-savarin",
+      "name": "Brillat-Savarin",
+      "about": "Henry Androuët, a Paris cheesemonger, created this cheese in the 1930s and named it after the author of The Physiology of Taste. Cream is added to the cow's milk, so that fat makes up at least 72 percent of the dry matter. The paste is fine and melting, and it tastes of fresh butter with a light acidity.",
+      "values": ["category.bloomy-rind", "region.burgundy", "rennet.animal", "milk.cow", "texture.creamy"],
+      "since": 1
+    },
+    {
+      "key": "cheese.humboldt-fog",
+      "name": "Humboldt Fog",
+      "about": "A gray line of vegetable ash runs through the middle of this goat's milk cheese from northern California. The ash has no taste. A young wheel is dense, a little crumbly and lemony, and as it ages the layer under the white rind turns runny and the flavor grows stronger.",
+      "values": ["category.bloomy-rind", "region.humboldt-county", "rennet.microbial", "milk.goat", "texture.crumbly", "texture.runny"],
+      "since": 1
+    },
+    {
+      "key": "cheese.epoisses",
+      "name": "Époisses",
+      "about": "For four weeks or longer this Burgundy cheese is washed up to three times a week, first with water or brine and then with more and more marc, a local brandy distilled from grape pressings. Bacteria, with no added coloring, turn the rind orange to brick red. The smell is pungent and the paste is soft and creamy.",
+      "values": ["category.washed-rind", "region.burgundy", "rennet.animal", "milk.cow", "texture.creamy", "texture.runny"],
+      "since": 1
+    },
+    {
+      "key": "cheese.taleggio",
+      "name": "Taleggio",
+      "about": "Flat and square, with a thin rind, Taleggio is turned and wiped with salt water through at least 35 days of aging. Its paste is softest just beneath the pink surface. It tastes sweet and aromatic, with a note of milk and a trace of truffle.",
+      "values": ["category.washed-rind", "region.lombardy", "rennet.animal", "milk.cow", "texture.supple"],
+      "since": 1
+    },
+    {
+      "key": "cheese.munster",
+      "name": "Munster",
+      "about": "Expect a strong smell and a much milder taste. On both sides of the Vosges, in Alsace and Lorraine, makers rub and wash the rind again and again to encourage the bacteria that ripen it. The name goes back to the Latin word for monastery.",
+      "values": ["category.washed-rind", "region.alsace", "region.lorraine", "rennet.animal", "milk.cow", "texture.creamy"],
+      "since": 1
+    },
+    {
+      "key": "cheese.limburger",
+      "name": "Limburger",
+      "about": "Limburger began in the old Duchy of Limburg, around Herve in what is now Belgium, and dairies in the Allgäu took it up in the nineteenth century. The bacterium behind its smell also lives on human skin. Crumbly in its first weeks, the cheese is soft enough to spread by three months.",
+      "values": ["category.washed-rind", "region.liege", "region.allgau", "rennet.animal", "rennet.microbial", "milk.cow", "texture.creamy"],
+      "since": 1
+    },
+    {
+      "key": "cheese.reblochon",
+      "name": "Reblochon",
+      "about": "Reblochon is named from a word for milking a second time. Farmers in Savoie, whose rent was set by their cows' yield, held some milk back on the day it was measured and made cheese from the richer milk they drew afterward. It is supple and creamy, and it is the cheese baked into tartiflette.",
+      "values": ["category.washed-rind", "category.pressed-uncooked", "region.savoie", "rennet.animal", "milk.cow", "texture.supple", "texture.creamy"],
+      "since": 1
+    },
+    {
+      "key": "cheese.roquefort",
+      "name": "Roquefort",
+      "about": "Raw milk from Lacaune ewes is the only milk allowed. The wheels are pierced and ripened in caves dug in the fallen rock below the Combalou cliffs, where cracks in the limestone carry in cool, damp air that suits the blue mold. The paste is creamy and salty, with a pronounced flavor.",
+      "values": ["category.blue", "region.aveyron", "rennet.animal", "milk.sheep", "texture.creamy"],
+      "since": 1
+    },
+    {
+      "key": "cheese.stilton",
+      "name": "Stilton",
+      "about": "Steel needles pierce each drum of blue Stilton so that air can reach the mold inside. Only dairies in Leicestershire, Derbyshire and Nottinghamshire may make it, which leaves out the village of Stilton itself. A young cheese is crumbly and a little sharp; an older one is softer and mellower.",
+      "values": ["category.blue", "region.east-midlands", "rennet.animal", "rennet.microbial", "milk.cow", "texture.crumbly", "texture.creamy"],
+      "since": 1
+    },
+    {
+      "key": "cheese.gorgonzola",
+      "name": "Gorgonzola",
+      "about": "Two cheeses share this name. Dolce is young, soft and mild, while piccante is aged for at least 60 days, or 80 for a full-size wheel, and is firmer, crumblier and more pungent. Both start as whole cow's milk in the north of Italy, and both are pierced so that the blue mold can spread.",
+      "values": ["category.blue", "region.lombardy", "region.piedmont", "rennet.animal", "milk.cow", "texture.creamy", "texture.crumbly"],
+      "since": 1
+    },
+    {
+      "key": "cheese.cabrales",
+      "name": "Cabrales",
+      "about": "Nobody has to add the mold to Cabrales. It settles on the cheese in the natural caves of the Picos de Europa, where most of the ripening takes place over two months or more. The raw milk may come from cows, sheep, goats or a mixture, and sheep's or goat's milk gives a sharper cheese.",
+      "values": ["category.blue", "region.asturias", "rennet.animal", "milk.cow", "milk.sheep", "milk.goat", "texture.creamy", "texture.crumbly"],
+      "since": 1
+    },
+    {
+      "key": "cheese.cheddar",
+      "name": "Cheddar",
+      "about": "Slabs of curd are stacked, turned and stacked again to drain them, a step called cheddaring, and then milled, salted and pressed. The cheese has been made around the Somerset village of Cheddar since the fifteenth century. It is firm and nutty, with some sharpness.",
+      "values": ["category.pressed-uncooked", "region.somerset", "rennet.animal", "rennet.microbial", "milk.cow", "texture.firm"],
+      "since": 1
+    },
+    {
+      "key": "cheese.gouda",
+      "name": "Gouda",
+      "about": "Dutch cheesemakers wash the curd with water, press it into wheels and salt them in brine. A month-old Gouda is mild and pliable; an old one is much firmer, with crunchy crystals and a taste of caramel. The town of Gouda gave the cheese its name because it was sold there.",
+      "values": ["category.pressed-uncooked", "region.south-holland", "rennet.animal", "rennet.microbial", "milk.cow", "texture.supple", "texture.firm"],
+      "since": 1
+    },
+    {
+      "key": "cheese.edam",
+      "name": "Edam",
+      "about": "Part of the cream is skimmed from the milk, so Edam is leaner than Gouda. The usual shape is a ball, flattened at the top and bottom and often coated in red wax. Edam keeps for a long time, growing harder and sharper as it ages, and ships once carried it on long voyages.",
+      "values": ["category.pressed-uncooked", "region.north-holland", "rennet.animal", "rennet.microbial", "milk.cow", "texture.firm"],
+      "since": 1
+    },
+    {
+      "key": "cheese.manchego",
+      "name": "Manchego",
+      "about": "Only milk from Manchega sheep, raised in La Mancha, may be used. The zigzag around the side of the wheel copies the woven esparto grass that once served as a mold. Aging runs from 30 days to two years, and the cheese goes from slightly tart to savory and piquant.",
+      "values": ["category.pressed-uncooked", "region.la-mancha", "rennet.animal", "rennet.microbial", "milk.sheep", "texture.firm"],
+      "since": 1
+    },
+    {
+      "key": "cheese.havarti",
+      "name": "Havarti",
+      "about": "Small, uneven holes the size of rice grains fill this Danish cheese, which is soft but still slices. Its taste is mild and a little tart. Denmark began making it in 1921 and in 1952 named it after Havarthigaard, the farm of the cheesemaker Hanne Nielsen.",
+      "values": ["category.pressed-uncooked", "region.denmark", "rennet.animal", "rennet.microbial", "milk.cow", "texture.supple"],
+      "since": 1
+    },
+    {
+      "key": "cheese.monterey-jack",
+      "name": "Monterey Jack",
+      "about": "Mild and slightly sweet, Monterey Jack melts well and is usually sold after about a month. David Jacks, a Monterey businessman, sold the cheese and is tied to its name, but accounts differ on who made it first. Dry Jack is aged much longer, until it is hard enough to grate.",
+      "values": ["category.pressed-uncooked", "region.monterey", "rennet.animal", "rennet.microbial", "milk.cow", "texture.supple"],
+      "since": 1
+    },
+    {
+      "key": "cheese.tomme-de-savoie",
+      "name": "Tomme de Savoie",
+      "about": "Gray mold grows on the rind like short fur, and the makers flatten it whenever they turn the wheel. The milk may be skimmed a little or a lot, so one Tomme de Savoie can be much leaner than another. Inside, the paste is supple and lightly salty.",
+      "values": ["category.pressed-uncooked", "region.savoie", "rennet.animal", "milk.cow", "texture.supple"],
+      "since": 1
+    },
+    {
+      "key": "cheese.morbier",
+      "name": "Morbier",
+      "about": "The black line across the middle is vegetable charcoal, spread by hand. It began as soot from the cheese kettle, which protected the curd of one milking until the next could be laid on top. The raw-milk cheese is smooth and supple, with notes of caramel, vanilla and fruit.",
+      "values": ["category.pressed-uncooked", "region.franche-comte", "rennet.animal", "milk.cow", "texture.supple"],
+      "since": 1
+    },
+    {
+      "key": "cheese.raclette",
+      "name": "Raclette",
+      "about": "Half a wheel is held to the fire until its cut face melts, then scraped onto potatoes; the name comes from the French verb for scraping. Valais in Switzerland and Savoie in France each have a protected version. Both are supple cow's milk cheeses, aged for at least eight weeks in Savoie and usually three months in Valais.",
+      "values": ["category.pressed-uncooked", "region.valais", "region.savoie", "rennet.animal", "milk.cow", "texture.supple"],
+      "since": 1
+    },
+    {
+      "key": "cheese.comte",
+      "name": "Comté",
+      "about": "Village dairies called fruitières pool the raw milk of nearby herds to make these large wheels. The curd is cooked in copper vats and pressed, and the cheese ages on spruce boards for at least 120 days. No two wheels taste quite the same, but fruit, milk and roasted notes are common to them.",
+      "values": ["category.pressed-cooked", "region.franche-comte", "rennet.animal", "milk.cow", "texture.firm"],
+      "since": 1
+    },
+    {
+      "key": "cheese.gruyere",
+      "name": "Gruyère",
+      "about": "Gruyère, one of the usual cheeses in a Swiss fondue, tastes fruity, with a saltiness that varies from wheel to wheel. Its raw-milk curd is heated to at least 129 °F and pressed, and the wheels age for five months or more. The name is that of the old county of Gruyère, in the canton of Fribourg.",
+      "values": ["category.pressed-cooked", "region.fribourg", "rennet.animal", "milk.cow", "texture.firm"],
+      "since": 1
+    },
+    {
+      "key": "cheese.emmental",
+      "name": "Emmental",
+      "about": "The holes are the work of bacteria that give off gas while the cheese spends weeks in a warm cellar. A wheel weighs 165 pounds or more. Named for the valley of the Emme in the canton of Bern, it is mild, a little sweet and lightly salted.",
+      "values": ["category.pressed-cooked", "region.emmental", "rennet.animal", "milk.cow", "texture.firm"],
+      "since": 1
+    },
+    {
+      "key": "cheese.parmigiano-reggiano",
+      "name": "Parmigiano Reggiano",
+      "about": "Evening milk stands overnight, loses some of its cream, and joins the next morning's milk in a copper vat. Calf rennet sets the curd, and additives are forbidden. After at least a year the cheese is hard, grainy and savory, ready to grate or to break into chunks.",
+      "values": ["category.pressed-cooked", "region.emilia-romagna", "rennet.animal", "milk.cow", "texture.hard"],
+      "since": 1
+    },
+    {
+      "key": "cheese.grana-padano",
+      "name": "Grana Padano",
+      "about": "Grana means grain, and the hard paste of this cheese has a fine, grainy texture. It is made across the plain of the Po from raw, partly skimmed cow's milk. Nine months is the minimum age, against twelve for Parmigiano Reggiano, and the taste is delicate.",
+      "values": ["category.pressed-cooked", "region.po-valley", "rennet.animal", "milk.cow", "texture.hard"],
+      "since": 1
+    },
+    {
+      "key": "cheese.pecorino-romano",
+      "name": "Pecorino Romano",
+      "about": "Despite its name, most Pecorino Romano is made in Sardinia. Sheep's milk and lamb rennet give it a salty, piquant taste, and a cheese meant for grating is aged for at least eight months. In Rome it goes into cacio e pepe and carbonara.",
+      "values": ["category.pressed-cooked", "region.sardinia", "region.lazio", "rennet.animal", "milk.sheep", "texture.hard"],
+      "since": 1
+    },
+    {
+      "key": "cheese.provolone",
+      "name": "Provolone",
+      "about": "Like mozzarella, provolone is stretched in hot water, but it is then brined, tied with cord and aged. It may be shaped like a salami, a melon or a pear. Dolce, made with calf rennet, is young and mild; piccante, made with kid or lamb rennet, ages for more than three months and is sharp.",
+      "values": ["category.stretched-curd", "region.po-valley", "rennet.animal", "milk.cow", "texture.firm"],
+      "since": 1
+    },
+    {
+      "key": "cheese.oaxaca",
+      "name": "Oaxaca",
+      "about": "In its home state this cheese is called quesillo. The curd is kneaded in hot water, pulled into a long ribbon, salted, and wound into a ball. Mild and stringy, it melts easily and pulls into threads, and it is a common filling for quesadillas.",
+      "values": ["category.stretched-curd", "region.oaxaca", "rennet.animal", "rennet.microbial", "milk.cow", "texture.springy"],
+      "since": 1
+    },
+    {
+      "key": "cheese.brunost",
+      "name": "Brunost",
+      "about": "Strictly speaking this is not a cheese, since it is made by boiling down whey with milk or cream instead of curdling milk. Hours of heat caramelize the sugars and turn it brown. Norwegians shave it thinly onto bread and waffles; it tastes of caramel, with a tang if goat's milk is used.",
+      "values": ["category.whey", "region.gudbrandsdalen", "rennet.none", "milk.cow", "milk.goat", "texture.firm"],
+      "since": 1
+    },
+    {
+      "key": "cheese.mimolette",
+      "name": "Mimolette",
+      "about": "Round like an Edam and dyed orange with annatto, Mimolette began as a northern French version of the Dutch cheese. Tiny mites live on the rind while it ages and help to form its flavor. An old ball, 18 months or more, is hard and brittle and tastes of hazelnut and butterscotch.",
+      "values": ["category.pressed-uncooked", "region.lille", "rennet.animal", "milk.cow", "texture.firm", "texture.hard"],
+      "since": 1
+    }
+  ]
+}
