@@ -41,8 +41,9 @@ struct SourceRules {
     private static let patterns = [
         ("color", #"\b(Color|UIColor|NSColor|CGColor|Material|\w*Gradient)\b"#),
         ("color", #"\b(\w*ShapeStyle|BackgroundStyle|ForegroundStyle)\b|#colorLiteral\b"#),
-        // `ThemeColor` as a type is fine; making one is not.
+        // `ThemeColor` as a type is fine; making one is not. The same goes for `ThemeFont`.
         ("color", #"\bThemeColor\s*[(.]"#),
+        ("font", #"\bThemeFont\s*[(.]"#),
         ("font", #"\b(Font|UIFont|NSFont|CTFont)\b|\\\.font\b"#),
         // Attributes of an `AttributedString`.
         ("color", #"\.(foregroundColor|backgroundColor)\s*=\s*\."#),

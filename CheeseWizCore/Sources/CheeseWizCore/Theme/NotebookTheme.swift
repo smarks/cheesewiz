@@ -44,10 +44,10 @@ extension Theme {
             )
         ),
         fonts: Fonts(
-            title: .system(.largeTitle, design: .serif, weight: .semibold),
-            heading: .system(.title3, design: .serif, weight: .semibold),
-            body: .system(.body),
-            caption: .system(.caption)
+            title: ThemeFont(.largeTitle, design: .serif, weight: .semibold),
+            heading: ThemeFont(.title3, design: .serif, weight: .semibold),
+            body: ThemeFont(.body),
+            caption: ThemeFont(.caption)
         ),
         shapes: Shapes(cornerRadius: 8, photoFrame: 4)
     )

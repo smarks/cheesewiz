@@ -23,11 +23,30 @@ public struct Theme: Identifiable, Sendable {
         public let chipInk: ThemeColor
     }
 
+    /// Views use the fonts; `PaperStyle` uses the descriptions they are made from.
     public struct Fonts: Sendable {
-        public let title: Font
-        public let heading: Font
-        public let body: Font
-        public let caption: Font
+        let titleDescription: ThemeFont
+        let headingDescription: ThemeFont
+        let bodyDescription: ThemeFont
+        let captionDescription: ThemeFont
+
+        @MainActor public var title: Font { titleDescription.onScreen }
+        @MainActor public var heading: Font { headingDescription.onScreen }
+        @MainActor public var body: Font { bodyDescription.onScreen }
+        @MainActor public var caption: Font { captionDescription.onScreen }
+
+        /// The font families this device does not have, and shows in the system font.
+        @MainActor public var missingFamilies: [String] {
+            [titleDescription, headingDescription, bodyDescription, captionDescription]
+                .compactMap { $0.missingFamily }
+        }
+
+        init(title: ThemeFont, heading: ThemeFont, body: ThemeFont, caption: ThemeFont) {
+            titleDescription = title
+            headingDescription = heading
+            bodyDescription = body
+            captionDescription = caption
+        }
     }
 
     public struct Shapes: Sendable {

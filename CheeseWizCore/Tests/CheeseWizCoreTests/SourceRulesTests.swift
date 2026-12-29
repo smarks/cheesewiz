@@ -68,6 +68,7 @@ struct SourceRulesTests {
         "Text(name).font(theme.fonts.body.weight(isOn ? .semibold : .regular))",
         "text.font = .body",
         "Text(name).bold()",
+        "let title = ThemeFont(.title, family: name)",
         #"row.environment(\.font, theme.fonts.body)"#,
     ])
     func aRawFontIsCaught(source: String) {
@@ -142,6 +143,7 @@ struct SourceRulesTests {
         "bar.toolbarBackground(.visible, for: .navigationBar)",
         "Text(name).font(theme.fonts.body)",
         "Text(name).font(isOn ? theme.fonts.title : theme.fonts.body)",
+        "let font: ThemeFont",
         "Text(.placeholderTitle)",
         "let book = Book(container: container)",
         "try book.delete(cheese)",
