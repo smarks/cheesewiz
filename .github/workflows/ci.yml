@@ -20,12 +20,19 @@ jobs:
       # One failure does not hide the others.
       fail-fast: false
       matrix:
-        steps: [core, iphone, ipad, mac mac-ui]
-    # A GitHub-hosted runner. This repository is public, so it never uses a self-hosted one.
-    runs-on: xcode-27
+        # The simulator steps stay off the xcode-27 image until GitHub fixes it: there a
+        # booted iOS simulator overloads the machine, and apps time out at launch.
+        # https://github.com/actions/runner-images/issues/15553
+        include:
+          - { steps: core, runner: xcode-27, xcode: "27.3" }
+          - { steps: mac mac-ui, runner: xcode-27, xcode: "27.3" }
+          - { steps: iphone, runner: macos-26, xcode: "26.6" }
+          - { steps: ipad, runner: macos-26, xcode: "26.6" }
+    # GitHub-hosted runners. This repository is public, so it never uses a self-hosted one.
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
       XCODEGEN_VERSION: 2.48.0
       XCODEGEN_SHA256: 620c9f0dc10849f94728ab5df52d225ebab8187439dd6fee1925e59e80dff892
     steps:

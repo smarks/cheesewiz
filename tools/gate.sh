@@ -11,7 +11,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-iphone_name="iPhone 18 Pro"
+# Both come with Xcode 26 and with Xcode 27.
+iphone_name="iPhone 17"
 ipad_name="iPad Pro 13-inch (M5)"
 
 # The id of the simulator with this name on the newest iOS installed.
@@ -23,6 +24,22 @@ simulator_id() {
               device: .value[] }
           | select(.device.name == $name) ]
         | max_by(.version).device.udid // error("no simulator named \($name)")'
+}
+
+# run_simulator_tests <step> <simulator name> [xcodebuild arguments]
+#
+# Waits for the simulator to finish starting, because a launch attempted before that can
+# time out. A simulator that was off is turned off again.
+run_simulator_tests() {
+    local step="$1" simulator was_booted
+    simulator=$(simulator_id "$2")
+    shift 2
+    was_booted=$(xcrun simctl list devices booted | grep --count "$simulator" || true)
+    if [ "$was_booted" -eq 0 ]; then
+        trap 'xcrun simctl shutdown '"$simulator" EXIT
+    fi
+    xcrun simctl bootstatus "$simulator" -b > /dev/null
+    run_tests "$step" "platform=iOS Simulator,id=$simulator" "$@"
 }
 
 # run_tests <step> <destination> [xcodebuild arguments]
@@ -50,17 +67,10 @@ step_project() { xcodegen generate; }
 
 step_core() { swift test --package-path CheeseWizCore; }
 
-step_iphone() {
-    local simulator
-    simulator=$(simulator_id "$iphone_name")
-    run_tests iphone "platform=iOS Simulator,id=$simulator"
-}
+step_iphone() { run_simulator_tests iphone "$iphone_name"; }
 
 step_ipad() {
-    local simulator
-    simulator=$(simulator_id "$ipad_name")
-    run_tests ipad "platform=iOS Simulator,id=$simulator" \
-        -only-testing:CheeseWizUITests/LaunchTests
+    run_simulator_tests ipad "$ipad_name" -only-testing:CheeseWizUITests/LaunchTests
 }
 
 step_mac() { run_tests mac "platform=macOS,arch=$(uname -m)" -only-testing:CheeseWizTests; }
@@ -83,5 +93,6 @@ if [ ${#steps[@]} -eq 0 ]; then
 fi
 for step in "${steps[@]}"; do
     echo "== $step"
-    "step_$step"
+    # In a shell of its own, so that a step's cleanup runs when the step ends.
+    ("step_$step")
 done

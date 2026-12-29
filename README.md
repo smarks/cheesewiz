@@ -11,7 +11,7 @@ A cheese notebook for iPhone, iPad and Mac: one page per cheese with photos, a r
 
 ## Build it yourself
 
-You need Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). Xcode 26 is the oldest that can read the project; CI builds with Xcode 27.3, and nothing earlier is tested.
+You need Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). CI builds the Mac app with Xcode 27.3 and the iPhone and iPad app with Xcode 26.6; Xcode 26 is the oldest that can read the project, and versions before 26.6 are not tested.
 
 ```bash
 git clone https://github.com/smarks/cheesewiz.git
@@ -34,7 +34,7 @@ With a free Apple ID, the copy on an iPhone or iPad stops opening after seven da
 
 `tools/gate.sh` runs every check a pull request has to pass, and CI runs the same script. `tools/gate.sh core` runs only the fast ones. The steps are listed at the top of the script.
 
-The simulator steps need an iPhone 18 Pro and an iPad Pro 13-inch (M5) simulator. The last step, `mac-ui`, drives the Mac's own screen; on a Mac that asks for a password before allowing that, it stops and says what to run first.
+The simulator steps need an iPhone 17 and an iPad Pro 13-inch (M5) simulator. The last step, `mac-ui`, drives the Mac's own screen; on a Mac that asks for a password before allowing that, it stops and says what to run first.
 
 ## Price
 

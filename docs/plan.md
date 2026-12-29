@@ -56,7 +56,7 @@ Every pull request, before merge, passes `tools/gate.sh`. Its steps:
 
 From phase 8 there is one more: a compile of the sync-on configuration.
 
-CI runs the same script on a GitHub-hosted macOS runner, once per pull request. It does not run again on `main`: a pull request is merged only when it is up to date with `main`, so what CI tested is what `main` becomes. Nothing on GitHub enforces that; whoever merges checks it.
+CI runs the same script on GitHub-hosted macOS runners, once per pull request, with Xcode 27.3 for the core and Mac steps and Xcode 26.6 for the simulator steps, so shared code has to build with both. iOS-only code meets Xcode 27.3 only when the gate runs on a Mac that has it. It does not run again on `main`: a pull request is merged only when it is up to date with `main`, so what CI tested is what `main` becomes. Nothing on GitHub enforces that; whoever merges checks it.
 
 macOS asks for a password before it lets UI tests drive a Mac, so `mac-ui` runs on a developer's own Mac only after `sudo automationmodetool enable-automationmode-without-authentication`. Without that the step fails and says so, and CI's run of it is the one that counts.
 
