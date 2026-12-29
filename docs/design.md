@@ -271,7 +271,7 @@ Seeding skips whatever is removed.
 
 ## Starter cheeses
 
-Forty, each with attributes, a pinned region, a short description written for the app, and at least one photo:
+Forty, each with attributes, a pinned region and a short description written for the app. All but two have at least one photo; none with a license that fits the rule below was found for Havarti or Queso fresco:
 
 - **Fresh**: Mozzarella di Bufala Campana, Burrata, Ricotta, Feta, Halloumi, Paneer, Chèvre, Queso fresco
 - **Bloomy rind**: Brie de Meaux, Camembert de Normandie, Brillat-Savarin, Humboldt Fog
@@ -288,7 +288,7 @@ The pickers start with working vocabularies (milk: cow, goat, sheep, buffalo; re
 - Source: Wikimedia Commons.
 - Licenses accepted: public domain, CC0, CC BY. Nothing marked non-commercial (the app is sold) and nothing marked no-derivatives (the app crops thumbnails).
 - CC BY-SA is common on Commons, but what share-alike asks of an app that bundles the photo is a legal question this document does not settle. Left out unless the owner rules it in.
-- One manifest file lists every starter photo with its author, license, a link to the license, the source URL, and what was changed (resized, cropped); CC BY asks for each of those. The in-app Photo credits screen and this repository's credits file are both generated from it.
+- One manifest file, [StarterPhotos.json](../CheeseWizCore/Sources/CheeseWizCore/Resources/StarterPhotos.json), lists every starter photo with its author, license, a link to the license, the source URL, and what was changed (resized, cropped); CC BY asks for each of those. It is this repository's credits. The in-app Photo credits screen, still to come, is made from it.
 
 ## Theme
 

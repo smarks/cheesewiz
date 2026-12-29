@@ -42,4 +42,4 @@ CheeseWiz will cost $0.99 on the App Store. It is free to anyone who builds it f
 
 ## License
 
-The code is under the MIT license (see [LICENSE](LICENSE)). The starter photos, when they are added, keep their own licenses and are credited individually. Most of the sizes of the starter regions on the map are worked out from region boundaries © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright).
+The code is under the MIT license (see [LICENSE](LICENSE)). The starter photos keep their own licenses, each listed with its author and source in [StarterPhotos.json](CheeseWizCore/Sources/CheeseWizCore/Resources/StarterPhotos.json). Most of the sizes of the starter regions on the map are worked out from region boundaries © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright).
