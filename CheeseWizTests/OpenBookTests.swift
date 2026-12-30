@@ -162,7 +162,7 @@ struct OpenBookTests {
         #expect(try test.reopened().pageIdentifiers == test.book.pageIdentifiers)
         #expect(try test.reopened().openName == "")
 
-        test.book.nameFieldTookCursor()
+        test.book.fieldTookCursor()
         #expect(test.book.cheeseAwaitingName == nil)
     }
 
@@ -171,6 +171,10 @@ struct OpenBookTests {
         book.addCheese()
         book.turnPage(.previous)
         #expect(book.openName == "Brie")
+        #expect(book.cheeseAwaitingName == nil)
+
+        book.addCheese()
+        book.openContents()
         #expect(book.cheeseAwaitingName == nil)
     }
 

@@ -1,5 +1,6 @@
 #if os(macOS)
     import AppKit
+    import Testing
 
     /// One element of the app as VoiceOver and UI tests find it on the Mac.
     ///
@@ -17,6 +18,7 @@
         /// Every element in the app's windows, the front window's first.
         @MainActor
         static func all() -> [SpokenElement] {
+            askFromOutside()
             // The app is no part of its windows, though something in one may name it as a
             // child.
             var met: Met = [ObjectIdentifier(NSApp): NSApp]
@@ -24,6 +26,17 @@
                 .filter(\.isVisible)
                 .sorted { $0.orderedIndex < $1.orderedIndex }
                 .flatMap { elements(from: $0, met: &met) }
+        }
+
+        /// SwiftUI makes no elements until something has asked the app for one the way another
+        /// app does. VoiceOver asks, and so do other apps that read the screen; on GitHub's Macs
+        /// nothing does.
+        private static func askFromOutside() {
+            var role: CFTypeRef?
+            let answer = AXUIElementCopyAttributeValue(
+                AXUIElementCreateApplication(getpid()), kAXRoleAttribute as CFString, &role
+            )
+            #expect(answer == .success)
         }
 
         /// The objects met so far, kept so that no other can come to have the same identifier.

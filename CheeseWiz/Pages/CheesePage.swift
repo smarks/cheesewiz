@@ -17,12 +17,11 @@ struct CheesePage: View {
         .scrollDismissesKeyboard(.interactively)
         .barAtFoot { PageBar(book: book, cheese: cheese) }
         .toolbar { CheesePageToolbar(book: book, focus: $focus) }
-        .onAppear {
-            guard book.cheeseAwaitingName == cheese else { return }
-            focus = .name
-            book.nameFieldTookCursor()
+        .putCursor(in: .name, of: $focus, when: book.cheeseAwaitingName == cheese)
+        .onChange(of: focus) {
+            if focus != nil { book.fieldTookCursor() }
+            book.saveEdits()
         }
-        .onChange(of: focus) { book.saveEdits() }
         .alert(
             Text(.deleteTitle(cheese.displayName)),
             isPresented: $isAskingToDelete

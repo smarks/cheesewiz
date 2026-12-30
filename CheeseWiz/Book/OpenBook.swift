@@ -14,7 +14,7 @@ final class OpenBook {
     private(set) var place: Place
     /// The page last turned to, which Contents marks and leads back to.
     private(set) var lastPage: Cheese?
-    /// A page just made, until its name field has taken the cursor.
+    /// A page just made, until a field on it has the cursor or the reader leaves it.
     private(set) var cheeseAwaitingName: Cheese?
     /// What has gone wrong and is not yet dealt with, one of each kind.
     private(set) var troubles: [Trouble] = []
@@ -70,6 +70,7 @@ final class OpenBook {
     func openContents() {
         saveEdits()
         place = .contents
+        cheeseAwaitingName = nil
     }
 
     func returnToLastPage() {
@@ -115,7 +116,7 @@ final class OpenBook {
         saveEdits()
     }
 
-    func nameFieldTookCursor() {
+    func fieldTookCursor() {
         cheeseAwaitingName = nil
     }
 
