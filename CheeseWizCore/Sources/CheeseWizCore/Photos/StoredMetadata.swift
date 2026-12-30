@@ -6,7 +6,8 @@ import ImageIO
 /// The file is written from this list and from nothing else. A list of what to leave out would
 /// let through the first field nobody had thought of, and with it a place, or the name of
 /// somebody in the picture. Beside what is named here there are the date, its zone and the
-/// artist, as `PhotoDetails` reads them, and the numbers of the `GainMap` of an HDR photo.
+/// artist, as `PhotoDetails` reads them, and the numbers of the `GainMap` of an HDR photo, two
+/// of the maker's notes among them.
 enum StoredMetadata {
     static func properties(of file: ImageFile, details: PhotoDetails) -> [CFString: Any] {
         func kept(_ keys: [CFString], of group: CFString) -> [CFString: Any] {

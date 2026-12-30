@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreVideo
 import Foundation
 import ImageIO
 import Testing
@@ -24,6 +25,11 @@ struct OpenedPhoto {
         (properties[dictionary] as? [CFString: Any])?[key]
     }
 
+    /// What an iPhone writes beside the fields of the standard, by number.
+    var makerNotes: [String: Any] {
+        properties[kCGImagePropertyMakerAppleDictionary] as? [String: Any] ?? [:]
+    }
+
     /// The names of all the fields that ImageIO finds, with the numbers of a list left out.
     var fieldNames: Set<String> {
         var names: Set<String> = []
@@ -37,6 +43,45 @@ struct OpenedPhoto {
 
     func hasLayer(_ kind: CFString) -> Bool {
         CGImageSourceCopyAuxiliaryDataInfoAtIndex(source, 0, kind) != nil
+    }
+
+    /// All that the metadata of a layer says, by name, apart from what ImageIO notes for itself.
+    /// Empty when there is no such layer.
+    func numbers(ofLayer kind: CFString) -> [String: String] {
+        let info = CGImageSourceCopyAuxiliaryDataInfoAtIndex(source, 0, kind) as? [CFString: Any]
+        guard let metadata = info?[kCGImageAuxiliaryDataInfoMetadata] as CFTypeRef? else {
+            return [:]
+        }
+        var numbers: [String: String] = [:]
+        let options = [kCGImageMetadataEnumerateRecursively: true] as CFDictionary
+        CGImageMetadataEnumerateTagsUsingBlock(
+            metadata as! CGImageMetadata, nil, options
+        ) { path, tag in
+            let name = path as String
+            if !name.hasPrefix("iio:"), let value = CGImageMetadataTagCopyValue(tag) as? String {
+                numbers[name] = value
+            }
+            return true
+        }
+        return numbers
+    }
+
+    /// The average of a layer's pixels, one byte each, from 0 to 255.
+    func level(ofLayer kind: CFString) throws -> Double {
+        let info = CGImageSourceCopyAuxiliaryDataInfoAtIndex(source, 0, kind) as? [CFString: Any]
+        let pixels = try #require(info?[kCGImageAuxiliaryDataInfoData] as? Data)
+        let description = try #require(
+            info?[kCGImageAuxiliaryDataInfoDataDescription] as? [String: Any]
+        )
+        #expect(description["PixelFormat"] as? OSType == kCVPixelFormatType_OneComponent8)
+        let width = try #require(description["Width"] as? Int)
+        let bytesPerRow = try #require(description["BytesPerRow"] as? Int)
+        // A row can end in bytes that are no pixels.
+        let rows = stride(from: pixels.startIndex, to: pixels.endIndex, by: bytesPerRow).map {
+            pixels[$0...].prefix(width)
+        }
+        let sum = rows.joined().reduce(0) { $0 + Int($1) }
+        return Double(sum) / Double(rows.count * width)
     }
 
     /// How many times brighter than white the photo gets on an HDR display.

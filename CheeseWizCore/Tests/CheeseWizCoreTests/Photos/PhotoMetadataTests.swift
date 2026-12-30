@@ -16,9 +16,13 @@ extension PhotoTests {
         try PhotoFixture.noise(width: 300, height: 200)
     }
 
-    private func original(of file: Data, cappedAt cap: Int = 4096) async throws -> Data {
+    private func original(
+        of file: Data, cappedAt cap: Int = 4096,
+        largestPeakByteCount: Int = PhotoImporter.Settings().largestPeakByteCount
+    ) async throws -> Data {
         var settings = PhotoImporter.Settings()
         settings.longestOriginalSide = cap
+        settings.largestPeakByteCount = largestPeakByteCount
         return try await PhotoImporter(settings: settings).read(file).original
     }
 
@@ -114,9 +118,14 @@ extension PhotoTests {
         let opened = try OpenedPhoto(file)
         #expect(opened.type == UTType.heic.identifier, sourceLocation: sourceLocation)
         #expect(CGImageSourceGetCount(opened.source) == 1, sourceLocation: sourceLocation)
-        for group in [kCGImagePropertyGPSDictionary, kCGImagePropertyMakerAppleDictionary] {
-            #expect(opened.properties[group] == nil, sourceLocation: sourceLocation)
-        }
+        #expect(
+            opened.properties[kCGImagePropertyGPSDictionary] == nil, sourceLocation: sourceLocation
+        )
+        // The importer hands ImageIO two notes at most, and only along with Apple's kind of map.
+        // ImageIO can leave out the map and still write the notes, but not with the files here.
+        let hasMap = opened.hasLayer(kCGImageAuxiliaryDataTypeHDRGainMap)
+        let otherNotes = Set(opened.makerNotes.keys).subtracting(hasMap ? ["33", "48"] : [])
+        #expect(otherNotes.isEmpty, sourceLocation: sourceLocation)
         let others = opened.fieldNames.subtracting(Self.allowed).subtracting(Self.aboutTheFile)
         #expect(others.isEmpty, sourceLocation: sourceLocation)
     }
@@ -298,35 +307,151 @@ extension PhotoTests {
 
     // MARK: The gain map
 
-    /// As bright as before, without the notes that the brightness of the first kind stands in.
-    /// The picture is a plain one because ImageIO holds a detailed one with such notes to four
-    /// times white, whatever they say.
-    @Test(
-        arguments: [(UTType.jpeg, 4096), (.jpeg, 200), (.heic, 4096), (.heic, 200)],
-        PhotoFixture.GainMap.writable
-    )
-    func photoStaysHDR(
-        file: (type: UTType, cap: Int), gainMap: PhotoFixture.GainMap
-    ) async throws {
-        let (type, cap) = file
-        for (first, second) in [(1.5, 0.7), (1.2, 0.005), (0.5, 0.7), (0.5, 0.005)] {
-            var fixture = try PhotoFixture(
-                image: PhotoFixture.quarters(width: 300, height: 200), type: type, gainMap: gainMap
+    /// The map is there, as bright as in the file but for what compressing it again does, and its
+    /// numbers and the two notes are those of the file.
+    private func expectSameGainMap(
+        _ kind: CFString, in original: Data, as file: Data, _ label: String,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) throws {
+        let (stored, whole) = (try OpenedPhoto(original), try OpenedPhoto(file))
+        try #require(stored.hasLayer(kind), "\(label)", sourceLocation: sourceLocation)
+        let (level, expected) = (try stored.level(ofLayer: kind), try whole.level(ofLayer: kind))
+        #expect(
+            abs(level - expected) < 3, "\(label): stored \(level), in the file \(expected)",
+            sourceLocation: sourceLocation
+        )
+        let numbers = whole.numbers(ofLayer: kind)
+        #expect(!numbers.isEmpty, "\(label)", sourceLocation: sourceLocation)
+        #expect(
+            stored.numbers(ofLayer: kind) == numbers, "\(label)", sourceLocation: sourceLocation
+        )
+        // The standard's kind of map has all it needs in itself.
+        let isApples = kind == kCGImageAuxiliaryDataTypeHDRGainMap
+        let notes = try #require(whole.makerNotes as? [String: Double])
+        #expect(
+            stored.makerNotes as? [String: Double] == (isApples ? notes : [:]), "\(label)",
+            sourceLocation: sourceLocation
+        )
+    }
+
+    /// Only for a map that has all the numbers it needs, or a large picture that is like a photo.
+    /// What the system makes of the notes depends on the picture, too, and a small one can get
+    /// brighter or darker by being reduced or compressed again. Versions of the system differ as
+    /// well, so nothing here says how bright a photo should be: the file is read by the same one.
+    private func expectAsBright(
+        _ original: Data, as file: Data, _ label: String,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) throws {
+        // The iOS simulator shows no photo brighter than white.
+        #if !targetEnvironment(simulator)
+            let headroom = try OpenedPhoto(original).headroom()
+            let expected = try OpenedPhoto(file).headroom()
+            // Otherwise there would be nothing to lose.
+            #expect(expected > 1.5, "\(label)", sourceLocation: sourceLocation)
+            #expect(
+                abs(headroom - expected) < 0.01 * expected,
+                "\(label): stored \(headroom), in the file \(expected)",
+                sourceLocation: sourceLocation
             )
+        #endif
+    }
+
+    /// As it is, reduced, and halved once more to save memory.
+    @Test(arguments: [UTType.jpeg, .heic], PhotoFixture.GainMap.writable)
+    func gainMapIsStoredAsItCame(type: UTType, gainMap: PhotoFixture.GainMap) async throws {
+        let sizes = [
+            (cap: 4096, largestPeakByteCount: 500_000_000, width: 300), (200, 500_000_000, 200),
+            (200, 580_000, 149),
+        ]
+        let allNotes = [
+            ["33": 1.5, "48": 0.7], ["33": 1.2, "48": 0.005], ["33": 0.5, "48": 0.7],
+            ["33": 0.5, "48": 0.005],
+        ]
+        for notes in allNotes {
+            var fixture = try PhotoFixture(image: Self.picture(), type: type, gainMap: gainMap)
             fixture.properties = PhotoFixture.place
-            fixture.properties[kCGImagePropertyMakerAppleDictionary] = ["33": first, "48": second]
+            fixture.properties[kCGImagePropertyMakerAppleDictionary] = notes
             let file = try fixture.data()
-            let original = try await original(of: file, cappedAt: cap)
-            try expectNothingPrivate(in: original)
-            let opened = try OpenedPhoto(original)
-            #expect(opened.hasLayer(gainMap.kind))
-            // The iOS simulator shows no photo brighter than white.
-            #if !targetEnvironment(simulator)
-                let expected = try OpenedPhoto(file).headroom()
-                #expect(expected > 1.5)
-                #expect(try abs(opened.headroom() - expected) < 0.01 * expected)
-            #endif
+            #expect(try OpenedPhoto(file).makerNotes.count == notes.count)
+            for (cap, largestPeakByteCount, width) in sizes {
+                let original = try await original(
+                    of: file, cappedAt: cap, largestPeakByteCount: largestPeakByteCount
+                )
+                try expectNothingPrivate(in: original)
+                #expect(try OpenedPhoto(original).width == width)
+                let label = "\(width) wide, \(notes)"
+                try expectSameGainMap(gainMap.kind, in: original, as: file, label)
+                if gainMap == .iso { try expectAsBright(original, as: file, label) }
+            }
         }
+    }
+
+    /// As it is, and reduced.
+    @Test(arguments: [UTType.jpeg, .heic], [(cap: 4096, width: 1600), (800, 800)])
+    func photoWithNotesIsAsBrightAsItsFile(
+        type: UTType, size: (cap: Int, width: Int)
+    ) async throws {
+        let file = try PhotoFixture(
+            image: PhotoFixture.scene(width: 1600, height: 1200), type: type,
+            properties: [kCGImagePropertyMakerAppleDictionary: ["33": 1.2, "48": 0.005]],
+            gainMap: .apple
+        ).data()
+        let original = try await original(of: file, cappedAt: size.cap)
+        #expect(try OpenedPhoto(original).width == size.width)
+        let label = "\(size.width) wide"
+        try expectSameGainMap(PhotoFixture.GainMap.apple.kind, in: original, as: file, label)
+        try expectAsBright(original, as: file, label)
+    }
+
+    /// In the map, in the maker's notes, in both or in neither.
+    @Test(arguments: [UTType.jpeg, .heic])
+    func whatAFileSaysOfItsBrightnessStays(type: UTType) async throws {
+        let kind = PhotoFixture.GainMap.apple.kind
+        for headroom in [nil, 2.5] {
+            for notes in [[:], ["33": 1.5, "48": 0.7]] {
+                var fixture = try PhotoFixture(
+                    image: Self.picture(), type: type, gainMap: .apple, headroom: headroom
+                )
+                if !notes.isEmpty {
+                    fixture.properties[kCGImagePropertyMakerAppleDictionary] = notes
+                }
+                let file = try fixture.data()
+                #expect(try OpenedPhoto(file).makerNotes.count == notes.count)
+                let photo = try await PhotoImporter().read(file)
+                let label = "in the map \(headroom ?? 0), notes \(notes)"
+                try expectSameGainMap(kind, in: photo.original, as: file, label)
+                // With notes as well, it is for the system to say which of the two holds.
+                if headroom != nil, notes.isEmpty {
+                    try expectAsBright(photo.original, as: file, label)
+                }
+
+                let thumbnail = try OpenedPhoto(photo.thumbnail)
+                #expect(!thumbnail.hasLayer(kind))
+                #expect(thumbnail.makerNotes.isEmpty)
+            }
+        }
+    }
+
+    /// Among the others is the identifier that ties a photo to its video.
+    @Test func onlyTheNotesOfTheGainMapStay() async throws {
+        let notes: [String: Any] = ["33": 1.5, "48": 0.7, "4": 1, "17": Self.secret]
+        let properties = [kCGImagePropertyMakerAppleDictionary: notes]
+        for gainMap in [nil] + PhotoFixture.GainMap.writable.map(Optional.some) {
+            let file = try PhotoFixture(
+                image: Self.picture(), type: .heic, properties: properties, gainMap: gainMap
+            ).data()
+            #expect(file.contains(Self.secret))
+            let original = try await original(of: file)
+            try expectNothingPrivate(in: original)
+            #expect(try OpenedPhoto(original).makerNotes.count == (gainMap == .apple ? 2 : 0))
+        }
+        // ImageIO would write a note that is not a number as 0, which says something else.
+        let map = try GainMap(
+            kind: PhotoFixture.GainMap.apple.kind,
+            info: PhotoFixture.info(for: .apple, width: 30, height: 20),
+            properties: [kCGImagePropertyMakerAppleDictionary: ["33": Double.nan, "48": 0.7]]
+        )
+        #expect(map?.notes == ["48": 0.7])
     }
 
     @Test func gainMapKeepsOnlyItsNumbers() throws {
@@ -399,24 +524,21 @@ extension PhotoTests {
         }
     }
 
-    /// A second note below zero would make the photo more than 8 times as bright as white, and is
-    /// held to that. With a first note of zero, ImageIO shows the file itself no brighter than
-    /// white.
-    @Test func outlyingNotesKeepTheGainMapWithinItsLimits() async throws {
-        let cases = [(1.5, 0.0, 8.0), (1.5, -0.0001, 8.0), (1.5, -1.0, 8.0), (0.0, 0.2, 1.0)]
-        for (first, second, expected) in cases {
+    /// Notes that no iPhone is known to write. They are not ours to correct.
+    @Test func outlyingNotesStayAsTheyCame() async throws {
+        let allNotes = [
+            ["33": 1.5, "48": 0], ["33": 1.5, "48": -0.0001], ["33": 1.5, "48": -1],
+            ["33": 0, "48": 0.2], ["33": 1.5], ["48": 0.7],
+        ]
+        for notes in allNotes {
             let file = try PhotoFixture(
-                image: PhotoFixture.quarters(width: 300, height: 200), type: .heic,
-                properties: [kCGImagePropertyMakerAppleDictionary: ["33": first, "48": second]],
-                gainMap: .apple
+                image: Self.picture(), type: .heic,
+                properties: [kCGImagePropertyMakerAppleDictionary: notes], gainMap: .apple
             ).data()
-            let original = try await OpenedPhoto(original(of: file))
-            #expect(original.hasLayer(kCGImageAuxiliaryDataTypeHDRGainMap))
-            // The iOS simulator shows no photo brighter than white.
-            #if !targetEnvironment(simulator)
-                let headroom = try Double(original.headroom())
-                #expect(abs(headroom - expected) < 0.001, "\(first) \(second)")
-            #endif
+            #expect(try OpenedPhoto(file).makerNotes.count == notes.count)
+            let original = try await original(of: file)
+            let kind = PhotoFixture.GainMap.apple.kind
+            try expectSameGainMap(kind, in: original, as: file, "\(notes)")
         }
     }
 

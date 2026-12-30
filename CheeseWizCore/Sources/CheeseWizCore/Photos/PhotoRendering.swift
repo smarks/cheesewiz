@@ -129,6 +129,9 @@ enum PhotoRendering {
         else { return nil }
         var properties = properties
         properties[kCGImageDestinationLossyCompressionQuality] = quality
+        if let notes = gainMap?.notes, !notes.isEmpty {
+            properties[kCGImagePropertyMakerAppleDictionary] = notes
+        }
         CGImageDestinationAddImage(destination, image, properties as CFDictionary)
         if let gainMap {
             CGImageDestinationAddAuxiliaryDataInfo(destination, gainMap.kind, gainMap.info)

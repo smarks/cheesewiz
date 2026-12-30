@@ -11,6 +11,9 @@ struct PhotoFixture {
     var type = UTType.jpeg
     var properties: [CFString: Any] = [:]
     var gainMap: GainMap?
+    /// How bright the iPhone's own kind of map says that the photo gets. Older ones leave that to
+    /// the maker's notes.
+    var headroom: Double?
 
     /// The two ways an HDR photo says how to brighten it: the iPhone's own, and the standard
     /// that iOS 18 writes.
@@ -41,7 +44,9 @@ struct PhotoFixture {
         )
         CGImageDestinationAddImage(destination, image, properties as CFDictionary)
         if let gainMap {
-            let map = try Self.info(for: gainMap, width: image.width / 2, height: image.height / 2)
+            let map = try Self.info(
+                for: gainMap, width: image.width / 2, height: image.height / 2, headroom: headroom
+            )
             CGImageDestinationAddAuxiliaryDataInfo(
                 destination, gainMap.kind, map as CFDictionary
             )
@@ -84,7 +89,7 @@ struct PhotoFixture {
     }
 
     static func info(
-        for gainMap: GainMap, width: Int, height: Int
+        for gainMap: GainMap, width: Int, height: Int, headroom: Double? = nil
     ) throws -> [CFString: Any] {
         // ImageIO takes an ISO gain map only with the prefixes it uses itself.
         let namespace = gainMap == .apple ? "HDRGainMap" : "HDRToneMap"
@@ -97,7 +102,10 @@ struct PhotoFixture {
         ])
         let body =
             switch gainMap {
-            case .apple: elements(["HDRGainMapVersion": "65536"])
+            case .apple:
+                headroom.map {
+                    elements(["HDRGainMapVersion": "131072", "HDRGainMapHeadroom": "\($0)"])
+                } ?? elements(["HDRGainMapVersion": "65536"])
             case .iso:
                 elements([
                     "Version": "1", "BaseHeadroom": "0", "AlternateHeadroom": "1.5",
@@ -167,14 +175,52 @@ struct PhotoFixture {
         }
     }
 
+    /// The same numbers in every run.
+    private struct Chance {
+        private var state: UInt64 = 1
+
+        mutating func byte() -> UInt8 {
+            state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return UInt8(truncatingIfNeeded: state >> 56)
+        }
+
+        /// From 0 to 1.
+        mutating func share() -> CGFloat { CGFloat(byte()) / 255 }
+    }
+
     /// As little as anything can be compressed.
     static func noise(width: Int, height: Int) throws -> CGImage {
         try drawn(width, height, CGColorSpace.sRGB, 8, .noneSkipLast) { context in
-            var state: UInt64 = 1
+            var chance = Chance()
             let pixels = context.data?.assumingMemoryBound(to: UInt8.self)
-            for index in 0..<(context.bytesPerRow * height) {
-                state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
-                pixels?[index] = UInt8(truncatingIfNeeded: state >> 56)
+            for index in 0..<(context.bytesPerRow * height) { pixels?[index] = chance.byte() }
+        }
+    }
+
+    /// Large and small shapes whose colors change gradually, more like a photo than noise is.
+    static func scene(width: Int, height: Int) throws -> CGImage {
+        try drawn(width, height, CGColorSpace.sRGB, 8, .noneSkipLast) { context in
+            var chance = Chance()
+            let space = try #require(context.colorSpace)
+            func gradient() throws -> CGGradient {
+                let colors = (0..<8).map { $0 % 4 == 3 ? 1 : chance.share() }
+                return try #require(
+                    CGGradient(
+                        colorSpace: space, colorComponents: colors, locations: [0, 1], count: 2
+                    )
+                )
+            }
+            try context.drawLinearGradient(
+                gradient(), start: .zero, end: CGPoint(x: 0, y: height), options: []
+            )
+            for _ in 0..<40 {
+                let center = CGPoint(
+                    x: chance.share() * CGFloat(width), y: chance.share() * CGFloat(height)
+                )
+                try context.drawRadialGradient(
+                    gradient(), startCenter: center, startRadius: 0, endCenter: center,
+                    endRadius: chance.share() * CGFloat(height) / 3, options: []
+                )
             }
         }
     }
@@ -197,7 +243,7 @@ struct PhotoFixture {
 
     private static func drawn(
         _ width: Int, _ height: Int, _ space: CFString, _ bitsPerComponent: Int,
-        _ alpha: CGImageAlphaInfo, _ draw: (CGContext) -> Void
+        _ alpha: CGImageAlphaInfo, _ draw: (CGContext) throws -> Void
     ) throws -> CGImage {
         let space = try #require(CGColorSpace(name: space))
         let context = try #require(
@@ -208,7 +254,7 @@ struct PhotoFixture {
         )
         // Without this a color's numbers are taken as sRGB, whatever space is drawn in.
         context.setFillColorSpace(space)
-        draw(context)
+        try draw(context)
         return try #require(context.makeImage())
     }
 
