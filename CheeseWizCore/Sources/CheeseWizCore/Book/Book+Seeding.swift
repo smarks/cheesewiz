@@ -9,8 +9,8 @@ extension Book {
     /// leaves a receipt for it. Whatever is removed or set aside is skipped. False when
     /// the book has received every version, and then nothing is written.
     ///
-    /// It is all or nothing. If anything fails, a photo's file that cannot be read among
-    /// them, every record this call made is taken out again and no receipt is left.
+    /// It is all or nothing. If anything fails, every record this call made is taken out
+    /// again and no receipt is left.
     @discardableResult
     public func seed(_ content: StarterContent, at date: Date = .now) throws -> Bool {
         let unseeded = try versionsWithoutReceipt(among: content.set.versions)
@@ -251,7 +251,7 @@ private final class SeedingRun {
     private func makePhoto(_ entry: StarterPhoto, on cheese: Cheese) throws -> Photo? {
         guard disposition(of: .starter(entry.key)) == .inBook else { return nil }
         let image = try content.photos.image(entry.file)
-        let thumbnail = try content.photos.thumbnail(image)
+        let thumbnail = try image.flatMap(content.photos.thumbnail)
         let photo = insert(try Photo(starterKey: entry.key, createdDate: date))
         photo.caption = entry.caption
         photo.thumbnail = thumbnail
@@ -261,7 +261,9 @@ private final class SeedingRun {
         photo.changesMade = entry.changes
         photo.sourceURL = entry.sourceURL
         photo.assign(to: .cheese(cheese))
-        try photo.attach(insert(PhotoOriginal(imageData: image, createdDate: date)))
+        if let image {
+            try photo.attach(insert(PhotoOriginal(imageData: image, createdDate: date)))
+        }
         return photo
     }
 }

@@ -64,7 +64,7 @@ struct SeedingTests {
                 Set(snapshot.values(tickedOn: cheese).compactMap(\.starterKey))
                     == Set(entry.values.map(\.key.text))
             )
-            #expect(try snapshot.defaultPhoto(of: cheese) == nil)
+            #expect(snapshot.pagePhotos(of: cheese).defaultPhoto == nil)
         }
         let regions = snapshot.values(ofKind: try testBook.kind("region"))
         #expect(regions.count == 38)

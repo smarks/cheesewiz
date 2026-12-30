@@ -66,28 +66,46 @@ private struct FieldOutline: ViewModifier {
     }
 }
 
-/// The wireframe's button: an outline with round ends, dashed while it is disabled.
+/// The wireframe's button: an outline with round ends, dashed while it is disabled, and
+/// filled while it is pressed or stands for what is chosen.
 struct PillButtonStyle: ButtonStyle {
+    /// Of a row of choices, the one that holds.
+    var isChosen = false
     @Environment(\.theme) private var theme
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
+        let isFilled = isChosen || configuration.isPressed
+        let ink = isFilled ? theme.colors.chipInk : theme.colors.ink
         configuration.label
-            .foregroundStyle(theme.colors.ink.opacity(isEnabled ? 1 : 0.6))
+            .foregroundStyle(ink.opacity(isEnabled ? 1 : 0.6))
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
-            .background(
-                configuration.isPressed ? theme.colors.chipFill : theme.colors.paper,
-                in: .capsule
-            )
+            .background(isFilled ? theme.colors.chipFill : theme.colors.paper, in: Pill())
             .overlay {
-                Capsule().strokeBorder(
-                    theme.colors.outline,
+                Pill().strokeBorder(
+                    isChosen ? theme.colors.accent : theme.colors.outline,
                     style: StrokeStyle(lineWidth: 1, dash: isEnabled ? [] : theme.shapes.dash)
                 )
             }
             .touchTarget()
     }
+}
+
+/// A capsule, but one whose ends stop growing with its height: around two lines of the
+/// largest text they would cut through the words.
+private struct Pill: InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let inner = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let radius = min(inner.height / 2, 22 - insetAmount)
+        // Continuous corners take more of the side than this leaves them, and its outline would
+        // stick out at the ends.
+        return Path(roundedRect: inner, cornerRadius: radius, style: .circular)
+    }
+
+    func inset(by amount: CGFloat) -> Pill { Pill(insetAmount: insetAmount + amount) }
 }
 
 /// A line across the page.

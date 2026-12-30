@@ -25,7 +25,7 @@
         }
 
         /// Fails if the image is blank: one color, or nothing but paper.
-        private func draw(
+        func draw(
             _ book: OpenBook,
             in appearance: NSAppearance.Name,
             named name: String

@@ -9,13 +9,13 @@ struct BundledStarterPhotosTests {
     private let content: StarterContent
 
     init() throws {
-        content = try StarterContent(set: .bundled(), photos: .bundled(thumbnail: { $0 }))
+        content = try StarterContent(set: .bundled(), photos: .bundled())
     }
 
     private var entries: [StarterPhoto] { content.photos.entries }
 
     private func imageSource(of entry: StarterPhoto) throws -> CGImageSource {
-        let data = try content.photos.image(entry.file)
+        let data = try #require(try content.photos.image(entry.file), "\(entry.file)")
         return try #require(CGImageSourceCreateWithData(data as CFData, nil), "\(entry.file)")
     }
 
@@ -39,12 +39,55 @@ struct BundledStarterPhotosTests {
         }
     }
 
+    /// Its shorter side is 512 pixels, or less where the picture is smaller.
+    @Test func everyPhotoGetsAThumbnailOfItsWholePicture() throws {
+        for entry in entries {
+            let image = try #require(try content.photos.image(entry.file), "\(entry.file)")
+            let data = try #require(try content.photos.thumbnail(image), "\(entry.file)")
+            let whole = try #require(CGImageSourceCreateImageAtIndex(imageSource(of: entry), 0, nil))
+            let source = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+            let small = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+            let shorter = min(whole.width, whole.height)
+            #expect(abs(min(small.width, small.height) - min(shorter, 512)) <= 1, "\(entry.file)")
+            let (shape, smallShape) = (
+                Double(whole.width) / Double(whole.height),
+                Double(small.width) / Double(small.height)
+            )
+            #expect(abs(shape / smallShape - 1) < 0.01, "\(entry.file)")
+        }
+    }
+
+    private struct UnreadableFile: Error {}
+
+    @Test func aPhotoThatCannotBeReadComesWithItsCreditAndStopsNothing() throws {
+        let photos = try StarterPhotos.bundled { file in
+            if file == "comte-1.jpg" { throw UnreadableFile() }
+            // Not a picture, so no thumbnail can be made of it.
+            if file == "edam-1.jpg" { return Data("Edam".utf8) }
+            return try BundledFile.data(named: file)
+        }
+        let testBook = try TestBook()
+        let book = testBook.book
+        #expect(try book.seed(StarterContent(set: .bundled(), photos: photos)))
+        try book.save()
+        #expect(try book.snapshot().cheeses.count == 40)
+
+        let saved = try testBook.saved(Photo.self)
+        #expect(saved.count == entries.count)
+        #expect(saved.filter { $0.thumbnail == nil }.compactMap(\.starterKey).sorted()
+            == ["photo.comte-1", "photo.edam-1"])
+        let comte = try #require(saved.first { $0.starterKey == "photo.comte-1" })
+        #expect(comte.original == nil)
+        #expect(comte.credit?.isEmpty == false)
+        #expect(try testBook.saved(PhotoOriginal.self).count == entries.count - 1)
+    }
+
     /// ImageIO reads a JPEG that was cut short without complaint, so its last two bytes,
     /// the mark that ends every JPEG, are looked at too.
     @Test func everyListedImageIsWhole() throws {
         for entry in entries {
-            let ending = try content.photos.image(entry.file).suffix(2)
-            #expect(Array(ending) == [0xFF, 0xD9], "\(entry.file)")
+            let image = try #require(try content.photos.image(entry.file), "\(entry.file)")
+            #expect(Array(image.suffix(2)) == [0xFF, 0xD9], "\(entry.file)")
         }
     }
 

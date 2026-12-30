@@ -120,14 +120,25 @@ func moment(_ seconds: TimeInterval) -> Date {
     Date(timeIntervalSinceReferenceDate: seconds)
 }
 
-/// A page's default picture as the app reads it: through a snapshot of the book the
-/// record is in.
+/// A day of the logs, such as "2026-10-03".
+func day(_ text: String) throws -> Day {
+    Day(of: try Date(text, strategy: .iso8601.year().month().day()), in: .gmt)
+}
+
+/// The photo a page names as its default, if its gallery shows that photo. Nil while none is
+/// named, where the app shows the first that was added: see `PagePhotos`.
 func defaultPhoto(of cheese: Cheese) throws -> Photo? {
-    try Book(context: try #require(cheese.modelContext)).snapshot().defaultPhoto(of: cheese)
+    let snapshot = try Book(context: try #require(cheese.modelContext)).snapshot()
+    return snapshot.gallery(of: cheese).first {
+        $0.recordIdentifier == cheese.defaultPhotoIdentifier
+    }
 }
 
 func defaultPhoto(of recipe: Recipe) throws -> Photo? {
-    try Book(context: try #require(recipe.modelContext)).snapshot().defaultPhoto(of: recipe)
+    let snapshot = try Book(context: try #require(recipe.modelContext)).snapshot()
+    return snapshot.gallery(of: recipe).first {
+        $0.recordIdentifier == recipe.defaultPhotoIdentifier
+    }
 }
 
 /// Runs the body with a new, empty folder, and removes the folder whether or not the body

@@ -1,6 +1,6 @@
 import Foundation
 
-/// One kind of attribute a cheese page has: Category, Region, Rennet, Milk, Texture, and
+/// One kind of attribute a cheese page has: Category, Region, Milk, Texture, Rennet, and
 /// the tags. The kinds are configuration, read from `AttributeKinds.json`; their values
 /// are `AttributeValue` records. A new kind is a new entry in that file.
 public struct AttributeKind: Decodable, Hashable, Identifiable, Sendable {

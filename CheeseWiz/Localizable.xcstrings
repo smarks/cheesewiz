@@ -1,6 +1,78 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "atlas.cheeses" : {
+      "comment" : "How many cheeses come from a region, shown after the region's name in the list beside the map of all cheeses, and read by VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheese"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheeses"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "atlas.empty" : {
+      "comment" : "Shown beside the map of all cheeses when it has no pins.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cheese to show has a region on the map."
+          }
+        }
+      }
+    },
+    "atlas.no.region" : {
+      "comment" : "Shown beside the map of all cheeses for the cheeses that have no region, and so no pin.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheese has no region"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheeses have no region"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "atlas.pin.numbers" : {
+      "comment" : "Shown beside the map of all cheeses, which has a list of regions next to it with the number of cheeses from each. It says what the numbers on the map's pins count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A number on a pin counts the regions there. Press the pin to go closer."
+          }
+        }
+      }
+    },
     "attribute.category" : {
       "comment" : "Label of the Category attribute on a cheese page. Used by CheeseWizCore.",
       "extractionState" : "manual",
@@ -73,6 +145,450 @@
         }
       }
     },
+    "batch.add" : {
+      "comment" : "Button that adds a batch made today and opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New batch"
+          }
+        }
+      }
+    },
+    "batch.aging" : {
+      "comment" : "Label of how long a batch has aged.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aging"
+          }
+        }
+      }
+    },
+    "batch.aging.days" : {
+      "comment" : "How long a batch has aged, while that is less than three months.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "batch.aging.months" : {
+      "comment" : "How long a batch has aged, from three months on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "batch.aging.not.made" : {
+      "comment" : "In place of how long a batch has aged, when its made-on date is after today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not made yet"
+          }
+        }
+      }
+    },
+    "batch.aging.opened" : {
+      "comment" : "How long a batch aged, such as “78 days”, and the date it was opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, opened %2$@"
+          }
+        }
+      }
+    },
+    "batch.aging.opened.before" : {
+      "comment" : "In place of how long a batch has aged, when its dates contradict each other.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The opened date is before the made-on date."
+          }
+        }
+      }
+    },
+    "batch.aging.today" : {
+      "comment" : "How long a batch has aged on the day it was made.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Less than a day"
+          }
+        }
+      }
+    },
+    "batch.delete" : {
+      "comment" : "Button at the foot of a batch. It asks before it does anything.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this batch…"
+          }
+        }
+      }
+    },
+    "batch.delete.message" : {
+      "comment" : "Under the question that asks whether to delete a batch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its journal, photos and verdict go with it. A batch cannot be brought back."
+          }
+        }
+      }
+    },
+    "batch.delete.title" : {
+      "comment" : "Asks before a batch is deleted. The argument is the date it was made.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the batch of %@?"
+          }
+        }
+      }
+    },
+    "batch.journal" : {
+      "comment" : "Heads the dated notes of a batch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal"
+          }
+        }
+      }
+    },
+    "batch.journal.add" : {
+      "comment" : "Button that adds a note dated today to a batch's journal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a note"
+          }
+        }
+      }
+    },
+    "batch.journal.delete" : {
+      "comment" : "Button with the picture of a trash can, for VoiceOver. The argument is a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the note of %@"
+          }
+        }
+      }
+    },
+    "batch.journal.delete.message" : {
+      "comment" : "Under the question that asks whether to delete a journal note.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its photos go with it. A note cannot be brought back."
+          }
+        }
+      }
+    },
+    "batch.journal.delete.title" : {
+      "comment" : "Asks before a journal note is deleted. The argument is its date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the note of %@?"
+          }
+        }
+      }
+    },
+    "batch.journal.note" : {
+      "comment" : "Name of the field of a journal note, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "batch.journal.prompt" : {
+      "comment" : "Shown in the field of a journal note while it is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you did or saw…"
+          }
+        }
+      }
+    },
+    "batch.list.none" : {
+      "comment" : "Shown on the screen of makes while there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No batches yet."
+          }
+        }
+      }
+    },
+    "batch.list.title" : {
+      "comment" : "Heads the list of the batches made of a cheese. The argument is the cheese's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makes · %@"
+          }
+        }
+      }
+    },
+    "batch.made.on" : {
+      "comment" : "Label of the date a batch was made.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made on"
+          }
+        }
+      }
+    },
+    "batch.milk" : {
+      "comment" : "Label of the field that says where a batch's milk came from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milk source"
+          }
+        }
+      }
+    },
+    "batch.milk.prompt" : {
+      "comment" : "Shown in the field for the milk source while it is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whose milk…"
+          }
+        }
+      }
+    },
+    "batch.opened" : {
+      "comment" : "Label of the date a batch was opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opened"
+          }
+        }
+      }
+    },
+    "batch.opened.clear" : {
+      "comment" : "Button that takes away the date a batch was opened, so that it is aging again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear date"
+          }
+        }
+      }
+    },
+    "batch.opened.today" : {
+      "comment" : "Button that sets the date a batch was opened to today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opened today"
+          }
+        }
+      }
+    },
+    "batch.recipe" : {
+      "comment" : "Label of the recipe that a batch followed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recipe"
+          }
+        }
+      }
+    },
+    "batch.recipe.deleted" : {
+      "comment" : "The recipe a batch followed, when that recipe is in the list called Deleted. The argument is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (in Deleted)"
+          }
+        }
+      }
+    },
+    "batch.recipe.none" : {
+      "comment" : "Choice for a batch that followed no recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "batch.recipe.none.to.follow" : {
+      "comment" : "In place of the choice of a recipe for a batch, when there is none to choose.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No make recipe in the book yet"
+          }
+        }
+      }
+    },
+    "batch.recipe.open" : {
+      "comment" : "Button that opens the recipe a batch followed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open recipe"
+          }
+        }
+      }
+    },
+    "batch.title" : {
+      "comment" : "Heads the screen of one batch. The argument is the date it was made.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batch of %@"
+          }
+        }
+      }
+    },
+    "batch.verdict" : {
+      "comment" : "Heads the part of a batch that says how it turned out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verdict"
+          }
+        }
+      }
+    },
+    "batch.verdict.prompt" : {
+      "comment" : "Shown in the field for the verdict on a batch while it is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How it turned out…"
+          }
+        }
+      }
+    },
+    "cancel" : {
+      "comment" : "Button that ends a question or a search, and changes nothing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
     "cheese.new" : {
       "comment" : "Button that makes a new cheese page.",
       "extractionState" : "manual",
@@ -93,6 +609,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unnamed cheese"
+          }
+        }
+      }
+    },
+    "contents.atlas" : {
+      "comment" : "Shows the cheeses of Contents as pins on a map of the world.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atlas"
           }
         }
       }
@@ -133,6 +661,30 @@
         }
       }
     },
+    "contents.count.shown" : {
+      "comment" : "How many cheeses Contents shows while it leaves some out, and how many the book has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "contents.deleted" : {
+      "comment" : "Button at the foot of Contents that opens the list of deleted cheeses and recipes. The argument is how many there are.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted · %lld"
+          }
+        }
+      }
+    },
     "contents.empty" : {
       "comment" : "Shown in Contents while the book has no cheeses.",
       "extractionState" : "manual",
@@ -145,6 +697,78 @@
         }
       }
     },
+    "contents.group.alphabetical" : {
+      "comment" : "Arranges Contents under the first letter of each name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A–Z"
+          }
+        }
+      }
+    },
+    "contents.group.by" : {
+      "comment" : "Stands before the ways to arrange Contents: A–Z, Category, Region and so on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group by"
+          }
+        }
+      }
+    },
+    "contents.group.tag" : {
+      "comment" : "Arranges Contents under the reader's tags.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag"
+          }
+        }
+      }
+    },
+    "contents.heading.no.value" : {
+      "comment" : "Heading in Contents over the cheeses with no value of a kind. The argument is the kind, such as “category”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No %@"
+          }
+        }
+      }
+    },
+    "contents.heading.other" : {
+      "comment" : "Last heading of Contents A–Z, over the names that begin with no letter and the cheeses with no name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other"
+          }
+        }
+      }
+    },
+    "contents.key.last.page" : {
+      "comment" : "At the foot of Contents, explains the entry in bold.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bold is the page you came from"
+          }
+        }
+      }
+    },
     "contents.last.page" : {
       "comment" : "Says, for VoiceOver, that a cheese in Contents is the page the reader came from.",
       "extractionState" : "manual",
@@ -153,6 +777,198 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "the page you came from"
+          }
+        }
+      }
+    },
+    "contents.layout" : {
+      "comment" : "Name of the choice between List and Atlas, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
+    "contents.list" : {
+      "comment" : "Shows the cheeses of Contents as a list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        }
+      }
+    },
+    "contents.made" : {
+      "comment" : "At the foot of Contents, explains the triangle beside a cheese; for VoiceOver, says it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "made"
+          }
+        }
+      }
+    },
+    "contents.none.made" : {
+      "comment" : "Shown in Contents when it is asked for the cheeses made, and there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cheese has been made yet."
+          }
+        }
+      }
+    },
+    "contents.none.tasted" : {
+      "comment" : "Shown in Contents when it is asked for the cheeses tasted, and there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cheese has been tasted yet."
+          }
+        }
+      }
+    },
+    "contents.none.untried" : {
+      "comment" : "Shown in Contents when it is asked for the cheeses not yet tried, and there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every cheese has been tasted or made."
+          }
+        }
+      }
+    },
+    "contents.recipe.dish" : {
+      "comment" : "Beside a recipe in Contents: it is a dish that uses cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dish"
+          }
+        }
+      }
+    },
+    "contents.recipe.make" : {
+      "comment" : "Beside a recipe in Contents: it is for making a cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "make"
+          }
+        }
+      }
+    },
+    "contents.recipe.unnamed" : {
+      "comment" : "Stands in for the name of a recipe that has none yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unnamed recipe"
+          }
+        }
+      }
+    },
+    "contents.recipes" : {
+      "comment" : "Heading over the recipes, in Contents and in Deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recipes"
+          }
+        }
+      }
+    },
+    "contents.show" : {
+      "comment" : "Stands before the choices of which cheeses Contents shows: All, Tasted, Made, Not yet tried.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        }
+      }
+    },
+    "contents.show.all" : {
+      "comment" : "Has Contents show every cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        }
+      }
+    },
+    "contents.show.made" : {
+      "comment" : "Has Contents show the cheeses with at least one make.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made"
+          }
+        }
+      }
+    },
+    "contents.show.tasted" : {
+      "comment" : "Has Contents show the cheeses with at least one tasting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasted"
+          }
+        }
+      }
+    },
+    "contents.show.untried" : {
+      "comment" : "Has Contents show the cheeses with neither a tasting nor a make.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not yet tried"
+          }
+        }
+      }
+    },
+    "contents.tasted" : {
+      "comment" : "At the foot of Contents, explains the dot beside a cheese; for VoiceOver, says it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tasted"
           }
         }
       }
@@ -205,18 +1021,6 @@
         }
       }
     },
-    "delete.cancel" : {
-      "comment" : "Button that keeps the cheese page.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel"
-          }
-        }
-      }
-    },
     "delete.confirm" : {
       "comment" : "Button that moves the cheese page to Deleted.",
       "extractionState" : "manual",
@@ -236,7 +1040,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Its tastings and makes go with it; its recipes stay in the book. This version cannot bring a page back from Deleted yet."
+            "value" : "Its tastings and makes go with it; its recipes stay in the book. You can restore it from Deleted, at the foot of Contents."
           }
         }
       }
@@ -253,6 +1057,186 @@
         }
       }
     },
+    "deleted.ask.all" : {
+      "comment" : "Asks before everything in Deleted is destroyed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete everything in this list permanently?"
+          }
+        }
+      }
+    },
+    "deleted.ask.page" : {
+      "comment" : "Asks before one cheese or recipe in Deleted is destroyed. The argument is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%@” permanently?"
+          }
+        }
+      }
+    },
+    "deleted.cheeses" : {
+      "comment" : "Heading over the cheeses in Deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheeses"
+          }
+        }
+      }
+    },
+    "deleted.confirm" : {
+      "comment" : "Button that destroys what the question is about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete permanently"
+          }
+        }
+      }
+    },
+    "deleted.destroy" : {
+      "comment" : "Button beside a cheese or a recipe in Deleted. It asks before it does anything.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete permanently…"
+          }
+        }
+      }
+    },
+    "deleted.destroy.all" : {
+      "comment" : "Button at the foot of Deleted. It asks before it does anything.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all permanently…"
+          }
+        }
+      }
+    },
+    "deleted.destroy.spoken" : {
+      "comment" : "The button Delete permanently, for VoiceOver, and for Voice Control, which needs the words on the button in it as they are. The argument is the name of the cheese or recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete permanently…, %@"
+          }
+        }
+      }
+    },
+    "deleted.none" : {
+      "comment" : "Shown in Deleted while it is empty, and beside the button that would open it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is in Deleted."
+          }
+        }
+      }
+    },
+    "deleted.restore" : {
+      "comment" : "Button that puts a deleted cheese or recipe back in the book.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore"
+          }
+        }
+      }
+    },
+    "deleted.restore.spoken" : {
+      "comment" : "The button Restore, for VoiceOver, and for Voice Control, which needs the words on the button in it as they are. The argument is the name of the cheese or recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore, %@"
+          }
+        }
+      }
+    },
+    "deleted.title" : {
+      "comment" : "The list of deleted cheeses and recipes, as its heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted"
+          }
+        }
+      }
+    },
+    "deleted.warning.all" : {
+      "comment" : "Under the question that asks whether to destroy everything in Deleted. A page is a cheese or a recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld page, with everything on it, will be deleted. This cannot be undone."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pages, with everything on them, will be deleted. This cannot be undone."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "deleted.warning.cheese" : {
+      "comment" : "Under the question that asks whether to destroy a deleted cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its photos, tastings and makes go with it. This cannot be undone."
+          }
+        }
+      }
+    },
+    "deleted.warning.recipe" : {
+      "comment" : "Under the question that asks whether to destroy a deleted recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its photos go with it. This cannot be undone."
+          }
+        }
+      }
+    },
     "editing.done" : {
       "comment" : "Button in the bar above the page that ends typing.",
       "extractionState" : "manual",
@@ -261,6 +1245,198 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done"
+          }
+        }
+      }
+    },
+    "list.separator" : {
+      "comment" : "Stands between the parts of a list in one line, such as the regions of a cheese. The parts may have commas in them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "; "
+          }
+        }
+      }
+    },
+    "log.date" : {
+      "comment" : "Name of the date of a tasting or of a journal note, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        }
+      }
+    },
+    "log.date.to.come" : {
+      "comment" : "Below a date in the logs that is after today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This date is still to come."
+          }
+        }
+      }
+    },
+    "log.delete.confirm" : {
+      "comment" : "Button that deletes a tasting, a batch or a journal note for good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "lookup.failed" : {
+      "comment" : "Why a region could not be looked up. The argument is a sentence from the system saying what went wrong.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple’s map service could not answer. %@"
+          }
+        }
+      }
+    },
+    "lookup.no.answer" : {
+      "comment" : "Why a region could not be looked up: the map service was reached, and had trouble of its own.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple’s map service could not answer. Try again later."
+          }
+        }
+      }
+    },
+    "lookup.not.found" : {
+      "comment" : "Why a region could not be looked up: the map service has no such place.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple’s map service could not find this place."
+          }
+        }
+      }
+    },
+    "lookup.offline" : {
+      "comment" : "Why a region could not be looked up: there is no connection, or it does not reach the map service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple’s map service could not be reached. Check the internet connection, then try again."
+          }
+        }
+      }
+    },
+    "lookup.too.many.requests" : {
+      "comment" : "Why a region could not be looked up: the map service turned the request away for now.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple’s map service has been asked too often. Wait a minute, then try again."
+          }
+        }
+      }
+    },
+    "map.close.together" : {
+      "comment" : "Shown under the map for regions so close to each other that they share one pin, which shows how many they are and not their names. The argument is a list of names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close together: %@"
+          }
+        }
+      }
+    },
+    "map.maps.not.opened" : {
+      "comment" : "Shown under the map after Show in Maps failed. Maps is Apple's app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maps did not open."
+          }
+        }
+      }
+    },
+    "map.of.regions" : {
+      "comment" : "Stands for the map on a cheese page, for VoiceOver. The argument is the name of the region pinned on it, or a list of names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map of %@"
+          }
+        }
+      }
+    },
+    "map.show.all" : {
+      "comment" : "Button on a map that has been moved or gone closer to some of its pins. It goes back to all of them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all regions"
+          }
+        }
+      }
+    },
+    "map.show.in.maps" : {
+      "comment" : "Button that opens Apple's Maps app at the regions of a cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Maps"
+          }
+        }
+      }
+    },
+    "map.too.far" : {
+      "comment" : "Shown beside a map for regions so far from the others that one map cannot show them all. The argument is one name or a list of names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too far from the others to show with them: %@"
+          }
+        }
+      }
+    },
+    "map.unplaced" : {
+      "comment" : "Shown under the map for regions that were not found on it. The argument is one name or a list of names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not found on the map: %@"
           }
         }
       }
@@ -373,14 +1549,1286 @@
         }
       }
     },
-    "quit.cancel" : {
-      "comment" : "Button that keeps the app open when a change could not be saved.",
+    "photos.add" : {
+      "comment" : "Label of the plus that opens the menu of ways to add photos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add photos"
+          }
+        }
+      }
+    },
+    "photos.add.to.photos" : {
+      "comment" : "Menu item that saves the chosen photos to Apple's Photos app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to the Photos app"
+          }
+        }
+      }
+    },
+    "photos.added.to.photos" : {
+      "comment" : "Shown, until it is dismissed, after photos were saved to Apple's Photos app. The second value is the name of the cheese or the recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld photo of %2$@ was added to the Photos app."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld photos of %2$@ were added to the Photos app."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "photos.adding" : {
+      "comment" : "On a page while photos are being added to it: how many are still to come.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Adding %lld photo…"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Adding %lld photos…"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "photos.cancel.adding" : {
+      "comment" : "Button beside “Adding 3 photos…” that lets go of those still to come.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "photos.caption" : {
+      "comment" : "What VoiceOver calls the field for a photo's caption.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caption"
+          }
+        }
+      }
+    },
+    "photos.caption.prompt" : {
+      "comment" : "Stands in the empty field for a photo's caption.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a caption"
+          }
+        }
+      }
+    },
+    "photos.choose.first" : {
+      "comment" : "In the bar of the photo gallery while no photo is chosen. It says why the buttons beside it are disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the photos to delete or export, or one to stand for the page."
+          }
+        }
+      }
+    },
+    "photos.choose.to.delete" : {
+      "comment" : "Under the thumbnails of a cheese page: why minus is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To delete a photo, press its thumbnail first."
+          }
+        }
+      }
+    },
+    "photos.choosing.done" : {
+      "comment" : "Button that ends the choosing of photos in the gallery.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "photos.chosen.is.default" : {
+      "comment" : "In the bar of the photo gallery: the one photo that is chosen has the star. It says why the star button is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 photo chosen. It is the one that stands for the page."
+          }
+        }
+      }
+    },
+    "photos.chosen.one" : {
+      "comment" : "In the bar of the photo gallery: one photo is chosen, and what the star button does with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 photo chosen. The star makes it stand for the page."
+          }
+        }
+      }
+    },
+    "photos.chosen.several" : {
+      "comment" : "In the bar of the photo gallery: how many photos are chosen, always two or more. It says why the star button is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld photos chosen. Only one can stand for the page."
+          }
+        }
+      }
+    },
+    "photos.close" : {
+      "comment" : "Button that closes the photo viewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "photos.credit" : {
+      "comment" : "Under the picture of a photo that came with the app: its author, then its license.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo: %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "photos.credit.by" : {
+      "comment" : "In the photo viewer: who took the photo. The license stands under it, as a link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo: %@"
+          }
+        }
+      }
+    },
+    "photos.default" : {
+      "comment" : "What VoiceOver says of the star on the photo that stands for the page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stands for the page"
+          }
+        }
+      }
+    },
+    "photos.delete" : {
+      "comment" : "Label of the minus that deletes the chosen photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete photo…"
+          }
+        }
+      }
+    },
+    "photos.delete.chosen" : {
+      "comment" : "Label of the minus button in the photo gallery. It asks before it deletes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete chosen photos…"
+          }
+        }
+      }
+    },
+    "photos.delete.confirm" : {
+      "comment" : "The button that deletes photos, in the question that asks first.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete photo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %lld photos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "photos.delete.message" : {
+      "comment" : "Under the question whether to delete a photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is deleted at once, and cannot be brought back."
+          }
+        }
+      }
+    },
+    "photos.delete.message.journal" : {
+      "comment" : "Under the question whether to delete a photo of a batch's journal: the day of the note it is on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It goes from the journal note of %@ too, and cannot be brought back."
+          }
+        }
+      }
+    },
+    "photos.delete.message.several" : {
+      "comment" : "Under the question whether to delete several photos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They are deleted at once, and cannot be brought back."
+          }
+        }
+      }
+    },
+    "photos.delete.message.several.logs" : {
+      "comment" : "Under the question whether to delete several photos, when some are on a tasting or on a note in a batch's journal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Those on a tasting or a journal note go from there too. None can be brought back."
+          }
+        }
+      }
+    },
+    "photos.delete.message.tasting" : {
+      "comment" : "Under the question whether to delete a photo of a tasting: the day of the tasting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It goes from the tasting of %@ too, and cannot be brought back."
+          }
+        }
+      }
+    },
+    "photos.delete.title" : {
+      "comment" : "The question before a photo with no caption is deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this photo?"
+          }
+        }
+      }
+    },
+    "photos.delete.title.named" : {
+      "comment" : "The question before a photo is deleted: its caption.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%@”?"
+          }
+        }
+      }
+    },
+    "photos.delete.title.several" : {
+      "comment" : "The question before several photos are deleted: how many, always two or more.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete %lld photos?"
+          }
+        }
+      }
+    },
+    "photos.discard" : {
+      "comment" : "In a row about a picture just taken that was not added and is saved nowhere else: the button that lets it go for good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        }
+      }
+    },
+    "photos.enlarge.map" : {
+      "comment" : "Label of the button that makes the map fill the place of the picture and the map.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlarge the map"
+          }
+        }
+      }
+    },
+    "photos.enlarge.picture" : {
+      "comment" : "Label of the button that makes the picture fill the place of the picture and the map.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlarge the picture"
+          }
+        }
+      }
+    },
+    "photos.export" : {
+      "comment" : "Button in the photo gallery that hands the chosen photos to the share sheet, or on iPhone to a menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export…"
+          }
+        }
+      }
+    },
+    "photos.exporting" : {
+      "comment" : "Shown while the full-size pictures of the chosen photos are made ready to be shared or saved. The second value is the name of the cheese or the recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Exporting %1$lld photo of %2$@…"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Exporting %1$lld photos of %2$@…"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "photos.file.name" : {
+      "comment" : "The name of the file of an exported photo that has no caption, without the ending. Later ones are numbered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo"
+          }
+        }
+      }
+    },
+    "photos.from.camera" : {
+      "comment" : "In the menu of ways to add photos: opens the camera.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take photo…"
+          }
+        }
+      }
+    },
+    "photos.from.files" : {
+      "comment" : "In the menu of ways to add photos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose files…"
+          }
+        }
+      }
+    },
+    "photos.from.journal" : {
+      "comment" : "Says of a photo in the gallery that it is on a note in a batch's journal: the day of the note.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal, %@"
+          }
+        }
+      }
+    },
+    "photos.from.photos" : {
+      "comment" : "In the menu of ways to add photos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose from Photos…"
+          }
+        }
+      }
+    },
+    "photos.from.tasting" : {
+      "comment" : "Says of a photo in the gallery that it is on a tasting: the day of the tasting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasting, %@"
+          }
+        }
+      }
+    },
+    "photos.left.out" : {
+      "comment" : "Shown, until it is dismissed, after an export in which some photos had no picture to export. The reason stands under it. The second value is the name of the cheese or the recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld photo of %2$@ was not exported."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld photos of %2$@ were not exported."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "photos.make.default" : {
+      "comment" : "Label of the star button in the photo gallery. The photo becomes the picture shown on the page, in lists and in the PDF.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make the chosen photo stand for the page"
+          }
+        }
+      }
+    },
+    "photos.next" : {
+      "comment" : "Label of the arrow in the photo viewer that goes to the next photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next photo"
+          }
+        }
+      }
+    },
+    "photos.no.access" : {
+      "comment" : "Shown, until it is dismissed, when the reader has not allowed the app to save to Apple's Photos app. The value is the name of the cheese or the recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No photo of %@ was exported. This app is not allowed to add to the Photos app."
+          }
+        }
+      }
+    },
+    "photos.no.access.reason" : {
+      "comment" : "What to do when the app may not save to Apple's Photos app. A button beside it opens Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow it under Photos in Settings, then export again."
+          }
+        }
+      }
+    },
+    "photos.no.caption" : {
+      "comment" : "What VoiceOver calls a photo with neither a caption nor a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo with no caption"
+          }
+        }
+      }
+    },
+    "photos.none.added" : {
+      "comment" : "Title of the row shown when the choice of files itself failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No photo was added."
+          }
+        }
+      }
+    },
+    "photos.open" : {
+      "comment" : "Action that opens a photo in the viewer, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "photos.open.hint" : {
+      "comment" : "What VoiceOver says pressing a photo does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the photo at its full size."
+          }
+        }
+      }
+    },
+    "photos.open.settings" : {
+      "comment" : "Button that opens the settings of this app in the system's Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "photos.order" : {
+      "comment" : "Button that opens the menu of orders for the photo gallery. The argument is the order it is in: name, date taken or location.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorted by: %@"
+          }
+        }
+      }
+    },
+    "photos.order.date" : {
+      "comment" : "An order of the photo gallery: by the day each photo was taken.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date taken"
+          }
+        }
+      }
+    },
+    "photos.order.name" : {
+      "comment" : "An order of the photo gallery: by caption.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "photos.order.place" : {
+      "comment" : "An order of the photo gallery: by where each photo was taken.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location"
+          }
+        }
+      }
+    },
+    "photos.place.coordinates" : {
+      "comment" : "Where a photo was taken, when its file names no place. The arguments are angles, such as 46.700°.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latitude %1$@, longitude %2$@"
+          }
+        }
+      }
+    },
+    "photos.position" : {
+      "comment" : "Between the arrows of the photo viewer: which photo of how many this is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "photos.previous" : {
+      "comment" : "Label of the arrow in the photo viewer that goes to the photo before.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous photo"
+          }
+        }
+      }
+    },
+    "photos.quit.anyway" : {
+      "comment" : "On the Mac, in the question before quitting with photos not yet added: the button that quits all the same.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit anyway"
+          }
+        }
+      }
+    },
+    "photos.quit.message" : {
+      "comment" : "On the Mac, under the question before quitting with photos not yet added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing more is added once you quit, and a photo you have just taken would be lost."
+          }
+        }
+      }
+    },
+    "photos.quit.title" : {
+      "comment" : "On the Mac, before quitting: how many photos are still being added, or were just taken and refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo is not in the book yet."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos are not in the book yet."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "photos.ready.to.share" : {
+      "comment" : "Files made ready while the reader went on to something else. Beside it is a button that opens the share sheet. The second value is the name of the cheese or the recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld photo of %2$@ is ready to share."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld photos of %2$@ are ready to share."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "photos.reason.canceled" : {
+      "comment" : "Why a picture just taken was not added, after Cancel was pressed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding it was canceled."
+          }
+        }
+      }
+    },
+    "photos.reason.damaged" : {
+      "comment" : "Why a file was not added as a photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is damaged, or part of it is missing."
+          }
+        }
+      }
+    },
+    "photos.reason.did.not.arrive" : {
+      "comment" : "Why a picture was not added that was dragged from another app, or sent from an iPhone or iPad.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It did not arrive from the app or the device it was sent from. Send it from there again."
+          }
+        }
+      }
+    },
+    "photos.reason.empty" : {
+      "comment" : "Why a file was not added as a photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is empty. It may not have finished downloading."
+          }
+        }
+      }
+    },
+    "photos.reason.no.camera" : {
+      "comment" : "Why no photo was added after “Take photo…”. A button beside it opens Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app is not allowed to use the camera. Allow it under Camera in Settings, then take the photo."
+          }
+        }
+      }
+    },
+    "photos.reason.not.a.picture" : {
+      "comment" : "Why a file was not added as a photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is not a kind of picture this app can read."
+          }
+        }
+      }
+    },
+    "photos.reason.not.converted" : {
+      "comment" : "Why a file was not added as a photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The picture was read, but could not be made ready to keep."
+          }
+        }
+      }
+    },
+    "photos.reason.not.handed.over" : {
+      "comment" : "Why a photo chosen from the Photos app was not added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Photos app did not hand it over. If it is kept in iCloud, it can be added when there is a connection."
+          }
+        }
+      }
+    },
+    "photos.reason.not.here" : {
+      "comment" : "Why a photo is shown small or was not exported: only its small picture is there.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The full-size picture is not on this device."
+          }
+        }
+      }
+    },
+    "photos.reason.original.unreadable" : {
+      "comment" : "Why a photo is shown small or was not exported: its full-size picture is there, and is damaged.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The full-size picture cannot be read."
+          }
+        }
+      }
+    },
+    "photos.reason.raw" : {
+      "comment" : "Why a file was not added as a photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is a RAW file. Export it as a JPEG, and add that."
+          }
+        }
+      }
+    },
+    "photos.reason.too.large" : {
+      "comment" : "Why a file was not added as a photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The picture is too large to open. A smaller copy of it can be added."
+          }
+        }
+      }
+    },
+    "photos.refused" : {
+      "comment" : "Title of the row for a file that could not be added: the file's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was not added."
+          }
+        }
+      }
+    },
+    "photos.refused.only.copy" : {
+      "comment" : "After a picture was taken with the camera and could not be added. The reason follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The new picture was not added, and it is saved nowhere else."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new pictures were not added, and they are saved nowhere else."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "photos.refused.several" : {
+      "comment" : "How many photos were not added for one reason, which follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo was not added."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos were not added."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "photos.select" : {
+      "comment" : "Button in the photo gallery on iPhone and iPad. After it a tap on a photo chooses it, for deleting, exporting and the like.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select"
+          }
+        }
+      }
+    },
+    "photos.share" : {
+      "comment" : "Menu item that opens the system's share sheet with the chosen photos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share…"
+          }
+        }
+      }
+    },
+    "photos.show.all" : {
+      "comment" : "The button beside the thumbnails that opens all the photos of a cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all"
+          }
+        }
+      }
+    },
+    "photos.show.all.spoken" : {
+      "comment" : "The same button for VoiceOver, with the number of photos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Show all photos, %lld photo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Show all photos, %lld photos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "photos.show.both" : {
+      "comment" : "Label of the button that brings an enlarged picture or map back to its size.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the picture and the map"
+          }
+        }
+      }
+    },
+    "photos.source" : {
+      "comment" : "Link in the photo viewer to the web page a photo that came with the app was taken from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source"
+          }
+        }
+      }
+    },
+    "photos.source.address" : {
+      "comment" : "The last line of the credit that goes with a shared photo that came with the app. The value is a web address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source: %@"
+          }
+        }
+      }
+    },
+    "photos.taken.on" : {
+      "comment" : "What VoiceOver calls a photo with no caption: the day it was taken.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo taken %@"
+          }
+        }
+      }
+    },
+    "photos.title" : {
+      "comment" : "Title of the photo gallery. The argument is the name of the cheese or the recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos of %@"
+          }
+        }
+      }
+    },
+    "photos.unnamed" : {
+      "comment" : "The name given to a photo from the Photos app that could not be read: its number among those chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo %lld"
+          }
+        }
+      }
+    },
+    "photos.unreadable" : {
+      "comment" : "In the place of a photo whose picture is missing or cannot be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This picture cannot be shown."
+          }
+        }
+      }
+    },
+    "picker.add" : {
+      "comment" : "Row in a picker that adds what was typed to the list. The first argument is the name typed, the second the attribute, such as Milk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add “%1$@” to %2$@"
+          }
+        }
+      }
+    },
+    "picker.add.without.pin" : {
+      "comment" : "Row in the picker of regions that adds what was typed, which the map will not show. The argument is the name typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add “%@” with no pin on the map"
+          }
+        }
+      }
+    },
+    "picker.done" : {
+      "comment" : "Button that closes a picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "picker.empty" : {
+      "comment" : "Shown in a picker whose list has nothing in it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This list is empty. Type a name to add to it."
+          }
+        }
+      }
+    },
+    "picker.map.looking" : {
+      "comment" : "Shown in the picker of regions until the map service has answered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking on the map…"
+          }
+        }
+      }
+    },
+    "picker.not.selected" : {
+      "comment" : "What VoiceOver says of a row of a picker that is not ticked, when an arrow key reaches it or the Return key takes its tick away. The argument is the name on the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, not selected"
+          }
+        }
+      }
+    },
+    "picker.return.chooses" : {
+      "comment" : "What VoiceOver adds to a row of a picker, or to a suggested tag, that the Return key would choose.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return chooses this"
+          }
+        }
+      }
+    },
+    "picker.search" : {
+      "comment" : "Prompt and name of the search field of a picker, which also takes the name of a new entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search or add"
+          }
+        }
+      }
+    },
+    "picker.search.clear" : {
+      "comment" : "Button that empties the search field of a picker, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear the search"
+          }
+        }
+      }
+    },
+    "picker.selected" : {
+      "comment" : "What VoiceOver says of a row of a picker that is ticked, when an arrow key reaches it or the Return key ticks it. The argument is the name on the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, selected"
+          }
+        }
+      }
+    },
+    "picker.unplaced" : {
+      "comment" : "Shown in the picker of regions when the place chosen could not be found. The first argument is the region, the second a sentence that says why.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” was added with no pin on the map. %2$@"
           }
         }
       }
@@ -393,6 +2841,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit without saving"
+          }
+        }
+      }
+    },
+    "rating.label" : {
+      "comment" : "Name of the five stars that set a rating, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rating"
+          }
+        }
+      }
+    },
+    "rating.none" : {
+      "comment" : "Value of the five stars while there is no rating, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not rated"
+          }
+        }
+      }
+    },
+    "rating.value" : {
+      "comment" : "Value of the five stars, for VoiceOver. The argument is a number of stars.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld out of 5"
           }
         }
       }
@@ -601,6 +3085,1350 @@
         }
       }
     },
+    "recipe.cheese.hint" : {
+      "comment" : "What pressing a cheese on a recipe's page does. Only VoiceOver reads it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens its page."
+          }
+        }
+      }
+    },
+    "recipe.cheeses" : {
+      "comment" : "Heading over the cheeses a recipe is on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheeses"
+          }
+        }
+      }
+    },
+    "recipe.cheeses.choose" : {
+      "comment" : "Button beside the cheeses of a recipe, and title of the list it opens.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose cheeses"
+          }
+        }
+      }
+    },
+    "recipe.cheeses.none.in.book" : {
+      "comment" : "In place of the button that chooses cheeses, when the book has none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The book has no cheese to choose."
+          }
+        }
+      }
+    },
+    "recipe.delete" : {
+      "comment" : "Button at the foot of a recipe. It asks before it does anything.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this recipe…"
+          }
+        }
+      }
+    },
+    "recipe.delete.message" : {
+      "comment" : "Under the question that asks whether to delete a recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It goes from every cheese it is on. It can be restored from Deleted."
+          }
+        }
+      }
+    },
+    "recipe.ingredients" : {
+      "comment" : "Heading over the ingredients of a recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingredients"
+          }
+        }
+      }
+    },
+    "recipe.ingredients.prompt" : {
+      "comment" : "In the empty field for the ingredients of a recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the ingredients"
+          }
+        }
+      }
+    },
+    "recipe.kind" : {
+      "comment" : "What the choice between Dish and Make is about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kind"
+          }
+        }
+      }
+    },
+    "recipe.kind.dish" : {
+      "comment" : "Choice of a recipe's kind: a dish that uses cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dish"
+          }
+        }
+      }
+    },
+    "recipe.kind.make" : {
+      "comment" : "Choice of a recipe's kind: it is for making a cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make"
+          }
+        }
+      }
+    },
+    "recipe.name.prompt" : {
+      "comment" : "In the empty field for the name of a recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name this recipe"
+          }
+        }
+      }
+    },
+    "recipe.photos.all" : {
+      "comment" : "Button under the photos of a recipe. It opens the screen with all of them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all photos"
+          }
+        }
+      }
+    },
+    "recipe.steps" : {
+      "comment" : "Heading over the steps of a recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps"
+          }
+        }
+      }
+    },
+    "recipe.steps.prompt" : {
+      "comment" : "In the empty field for the steps of a recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the steps"
+          }
+        }
+      }
+    },
+    "recipes.add" : {
+      "comment" : "The plus under the recipes of a cheese, which opens a menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a recipe"
+          }
+        }
+      }
+    },
+    "recipes.add.dish" : {
+      "comment" : "In the menu of the plus: makes a new recipe for a dish.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New dish recipe"
+          }
+        }
+      }
+    },
+    "recipes.add.link" : {
+      "comment" : "In the menu of the plus: lists the book's other recipes to choose from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link an existing recipe…"
+          }
+        }
+      }
+    },
+    "recipes.add.link.none" : {
+      "comment" : "In place of “Link an existing recipe…” when the cheese has every recipe there is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No other recipe to link"
+          }
+        }
+      }
+    },
+    "recipes.add.make" : {
+      "comment" : "In the menu of the plus: makes a new recipe for making a cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New make recipe"
+          }
+        }
+      }
+    },
+    "recipes.filter" : {
+      "comment" : "What the choice between All, Dishes and Makes is about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        }
+      }
+    },
+    "recipes.filter.all" : {
+      "comment" : "Shows all the recipes of a cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        }
+      }
+    },
+    "recipes.filter.dishes" : {
+      "comment" : "Shows only the recipes for dishes that use the cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dishes"
+          }
+        }
+      }
+    },
+    "recipes.filter.makes" : {
+      "comment" : "Shows only the recipes for making the cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makes"
+          }
+        }
+      }
+    },
+    "recipes.link.title" : {
+      "comment" : "Title of the list of recipes that a cheese does not have.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link recipes"
+          }
+        }
+      }
+    },
+    "recipes.none" : {
+      "comment" : "In place of the recipes of a cheese that has none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No recipes yet"
+          }
+        }
+      }
+    },
+    "recipes.none.dishes" : {
+      "comment" : "When only dishes are to be shown and the cheese has none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of this cheese’s recipes is a dish."
+          }
+        }
+      }
+    },
+    "recipes.none.makes" : {
+      "comment" : "When only makes are to be shown and the cheese has none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of this cheese’s recipes is a make."
+          }
+        }
+      }
+    },
+    "recipes.order" : {
+      "comment" : "Button that opens the ways to sort. The argument is the one in use.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorted by: %@"
+          }
+        }
+      }
+    },
+    "recipes.order.date" : {
+      "comment" : "A way to sort recipes, the latest first.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date added"
+          }
+        }
+      }
+    },
+    "recipes.order.kind" : {
+      "comment" : "A way to sort recipes, dishes before makes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kind"
+          }
+        }
+      }
+    },
+    "recipes.order.name" : {
+      "comment" : "A way to sort recipes, A to Z.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "recipes.picker.nothing" : {
+      "comment" : "In a list to choose from, when no name holds the text searched for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing found"
+          }
+        }
+      }
+    },
+    "recipes.picker.search" : {
+      "comment" : "In the empty search field of a list to choose from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        }
+      }
+    },
+    "recipes.remove" : {
+      "comment" : "The minus under the recipes of a cheese. It asks which of the two to do.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take off or delete the chosen recipe…"
+          }
+        }
+      }
+    },
+    "recipes.remove.choose.first" : {
+      "comment" : "Beside the minus, when it is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a recipe to take off this cheese or to delete."
+          }
+        }
+      }
+    },
+    "recipes.remove.chosen" : {
+      "comment" : "Beside the minus. The argument is the name of a recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is chosen."
+          }
+        }
+      }
+    },
+    "recipes.remove.message" : {
+      "comment" : "Under the question that asks whether to take a recipe off a cheese or to delete it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "It is on this cheese only. Taken off, it stays in the book, and Contents lists it. In Deleted it can be restored."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "It is on %lld cheeses. Taken off this one, it stays on the others. Moved to Deleted, it goes from all of them, and can be restored."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "recipes.remove.take.off" : {
+      "comment" : "Answer to the question that asks whether to take a recipe off a cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take it off this cheese"
+          }
+        }
+      }
+    },
+    "recipes.remove.title" : {
+      "comment" : "Title of a question. The argument is the name of a recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take “%@” off this cheese, or delete it?"
+          }
+        }
+      }
+    },
+    "recipes.select" : {
+      "comment" : "Button under the recipes of a cheese. Pressing a recipe then chooses it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select"
+          }
+        }
+      }
+    },
+    "recipes.select.done" : {
+      "comment" : "Button that ends the choosing of a recipe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "recipes.title" : {
+      "comment" : "Title of the recipes of a cheese. The argument is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recipes · %@"
+          }
+        }
+      }
+    },
+    "search.clear" : {
+      "comment" : "Button that empties the search field, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        }
+      }
+    },
+    "search.hint" : {
+      "comment" : "Fills the screen of an iPhone under the search field while the field is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search looks through names, descriptions, attributes, tags, recipes, tasting notes and journals."
+          }
+        }
+      }
+    },
+    "search.matched" : {
+      "comment" : "Under a cheese that was found. The argument lists the places a word was found in, such as “category; recipe Fondue”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "matched: %@"
+          }
+        }
+      }
+    },
+    "search.nothing" : {
+      "comment" : "Shown when a search finds no cheese. The argument is what was typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing in the book matches “%@”."
+          }
+        }
+      }
+    },
+    "search.place.description" : {
+      "comment" : "A place where search found a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "description"
+          }
+        }
+      }
+    },
+    "search.place.journal" : {
+      "comment" : "A place where search found a word: a note in the journal of a make. The argument is part of it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "journal “%@”"
+          }
+        }
+      }
+    },
+    "search.place.name" : {
+      "comment" : "A place where search found a word: the cheese's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "name"
+          }
+        }
+      }
+    },
+    "search.place.recipe" : {
+      "comment" : "A place where search found a word. The argument is the recipe's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "recipe %@"
+          }
+        }
+      }
+    },
+    "search.place.tasting" : {
+      "comment" : "A place where search found a word. The argument is part of the note.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tasting note “%@”"
+          }
+        }
+      }
+    },
+    "search.title" : {
+      "comment" : "The search field while it is empty, and the button that opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        }
+      }
+    },
+    "settings.about" : {
+      "comment" : "Heading in Settings over the app's name, version and license.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        }
+      }
+    },
+    "settings.about.license" : {
+      "comment" : "Link in Settings to the license of the source code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIT License for the code"
+          }
+        }
+      }
+    },
+    "settings.about.line" : {
+      "comment" : "What the app is, under its name in Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A notebook for the cheeses you taste and make."
+          }
+        }
+      }
+    },
+    "settings.about.source" : {
+      "comment" : "Link in Settings to the project's page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source code on GitHub"
+          }
+        }
+      }
+    },
+    "settings.about.version" : {
+      "comment" : "The arguments are the app's name, its version and its build number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, version %2$@ (%3$@)"
+          }
+        }
+      }
+    },
+    "settings.appearance" : {
+      "comment" : "Heading in Settings over the themes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        }
+      }
+    },
+    "settings.cloud" : {
+      "comment" : "Heading in Settings over where the book is kept.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        }
+      }
+    },
+    "settings.cloud.local" : {
+      "comment" : "Under the heading iCloud in Settings, while the app does not sync.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This book is on this device only."
+          }
+        }
+      }
+    },
+    "settings.cloud.measuring" : {
+      "comment" : "In Settings, until the size of the book has been read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measuring its size…"
+          }
+        }
+      }
+    },
+    "settings.cloud.size" : {
+      "comment" : "The argument is a size such as 24 MB.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It takes up %@."
+          }
+        }
+      }
+    },
+    "settings.cloud.unmeasured" : {
+      "comment" : "The argument is a sentence that says why.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its size could not be read. %@"
+          }
+        }
+      }
+    },
+    "settings.credits" : {
+      "comment" : "Row in Settings, and the title of the page it opens.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo credits"
+          }
+        }
+      }
+    },
+    "settings.credits.author" : {
+      "comment" : "The argument is who took the photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo by %@"
+          }
+        }
+      }
+    },
+    "settings.credits.no.picture" : {
+      "comment" : "In place of a small picture that could not be shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No picture"
+          }
+        }
+      }
+    },
+    "settings.credits.regions" : {
+      "comment" : "Link at the foot of the photo credits to OpenStreetMap's page about its license.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Region sizes from OpenStreetMap, © OpenStreetMap contributors"
+          }
+        }
+      }
+    },
+    "settings.credits.source" : {
+      "comment" : "Link to the page a photo came from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source"
+          }
+        }
+      }
+    },
+    "settings.credits.source.of" : {
+      "comment" : "The same link for VoiceOver. The argument is the cheese in the photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source of the photo of %@"
+          }
+        }
+      }
+    },
+    "settings.delete.confirm" : {
+      "comment" : "Button that deletes a value or a tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "settings.delete.title" : {
+      "comment" : "The argument is the value or tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%@”?"
+          }
+        }
+      }
+    },
+    "settings.delete.unused" : {
+      "comment" : "Under the question whether to delete a value or tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cheese uses it, not counting those in Deleted. One that comes back from there comes back without it."
+          }
+        }
+      }
+    },
+    "settings.delete.used" : {
+      "comment" : "Under the question whether to delete a value or tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheese uses it, and will no longer show it. This cannot be undone."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheeses use it, and will no longer show it. This cannot be undone."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings.list.add" : {
+      "comment" : "Button that adds the name typed beside it to a list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
+    "settings.list.add.empty" : {
+      "comment" : "Why the button Add is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a name to add it to the list."
+          }
+        }
+      }
+    },
+    "settings.list.add.present" : {
+      "comment" : "Why the button Add is disabled. The argument is the value or tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is in the list already."
+          }
+        }
+      }
+    },
+    "settings.list.add.prompt" : {
+      "comment" : "Prompt and name of the field that adds a value or tag to a list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New name"
+          }
+        }
+      }
+    },
+    "settings.list.add.region" : {
+      "comment" : "Under the field that adds a region in Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A region added here gets no pin on the map."
+          }
+        }
+      }
+    },
+    "settings.list.count" : {
+      "comment" : "How many entries a list has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld name"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld names"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings.list.empty" : {
+      "comment" : "Shown on a list with nothing in it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This list is empty."
+          }
+        }
+      }
+    },
+    "settings.lists" : {
+      "comment" : "Heading in Settings over the attributes and the tags.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lists"
+          }
+        }
+      }
+    },
+    "settings.lists.about" : {
+      "comment" : "Under the heading Lists in Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The names your cheeses are given. Rename, merge or delete them here."
+          }
+        }
+      }
+    },
+    "settings.merge.choose" : {
+      "comment" : "Heading of the list to choose from. The argument is the value or tag that goes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merge “%@” into"
+          }
+        }
+      }
+    },
+    "settings.merge.confirm" : {
+      "comment" : "Button that merges two values or tags.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merge"
+          }
+        }
+      }
+    },
+    "settings.merge.none" : {
+      "comment" : "In the list to choose from, when no other entry has the text typed in its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No other name in the list has this in it."
+          }
+        }
+      }
+    },
+    "settings.merge.pages" : {
+      "comment" : "Under the question whether to merge. The first argument is a count such as 3 cheeses, the second the value kept, the third the one that goes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ will show “%2$@”. “%3$@” leaves the list. This cannot be undone."
+          }
+        }
+      }
+    },
+    "settings.merge.search" : {
+      "comment" : "Prompt and name of the field that narrows the list to choose from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search the list"
+          }
+        }
+      }
+    },
+    "settings.merge.title" : {
+      "comment" : "The first argument is the value or tag that goes, the second the one kept.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merge “%1$@” into “%2$@”?"
+          }
+        }
+      }
+    },
+    "settings.merge.unused" : {
+      "comment" : "Under the question whether to merge, when no cheese has either. The argument is the value that goes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cheese uses either, not counting those in Deleted. “%@” leaves the list. This cannot be undone."
+          }
+        }
+      }
+    },
+    "settings.privacy" : {
+      "comment" : "Row in Settings, and the title of the page it opens.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy policy"
+          }
+        }
+      }
+    },
+    "settings.starters" : {
+      "comment" : "Row in Settings, and the title of the page it opens.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starter cheeses"
+          }
+        }
+      }
+    },
+    "settings.starters.about" : {
+      "comment" : "Over the list of starter cheeses that are missing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These came with the app and are not in the book now. One that is still in Deleted comes back as it was."
+          }
+        }
+      }
+    },
+    "settings.starters.none" : {
+      "comment" : "In place of the list, and why the button Restore all is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every starter cheese is in the book, so there is nothing to restore."
+          }
+        }
+      }
+    },
+    "settings.starters.restore" : {
+      "comment" : "Button beside a missing starter cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore"
+          }
+        }
+      }
+    },
+    "settings.starters.restore.all" : {
+      "comment" : "Button that brings back every missing starter cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore all"
+          }
+        }
+      }
+    },
+    "settings.starters.restore.named" : {
+      "comment" : "The button Restore for VoiceOver. The argument is the cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore %@"
+          }
+        }
+      }
+    },
+    "settings.theme.in.use" : {
+      "comment" : "Beside the theme that is in use.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In use"
+          }
+        }
+      }
+    },
+    "settings.theme.sample" : {
+      "comment" : "A cheese's name, on the small sample of a theme.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brie"
+          }
+        }
+      }
+    },
+    "settings.theme.sample.value" : {
+      "comment" : "A milk, on the small sample of a theme.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cow"
+          }
+        }
+      }
+    },
+    "settings.title" : {
+      "comment" : "The screen and window of settings, and the button that opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
+    "settings.unread" : {
+      "comment" : "In place of a page's content. The argument is a sentence that says why.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This could not be read. %@"
+          }
+        }
+      }
+    },
+    "settings.value.delete" : {
+      "comment" : "Button that asks whether to delete a value or tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete…"
+          }
+        }
+      }
+    },
+    "settings.value.merge" : {
+      "comment" : "Button that opens the list of values or tags to merge this one into.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merge…"
+          }
+        }
+      }
+    },
+    "settings.value.merge.alone" : {
+      "comment" : "Why the button Merge is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list has no other name to merge it into."
+          }
+        }
+      }
+    },
+    "settings.value.taken" : {
+      "comment" : "Under a name being typed that another value or tag has. The argument is the other.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is in the list already. You will be asked whether to merge the two."
+          }
+        }
+      }
+    },
+    "settings.value.unused" : {
+      "comment" : "On the page of a value or tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cheese uses it, not counting those in Deleted."
+          }
+        }
+      }
+    },
+    "settings.value.used" : {
+      "comment" : "On the page of a value or tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheese uses it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheeses use it."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "summary.counts" : {
       "comment" : "Beside a cheese's name: the number of tastings, then of makes.",
       "extractionState" : "manual",
@@ -681,6 +4509,246 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "tags.add" : {
+      "comment" : "Prompt and name of the field that adds a tag, and the name of the button that opens it, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a tag"
+          }
+        }
+      }
+    },
+    "tags.add.new" : {
+      "comment" : "Row under the tags field that makes a tag of what was typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add “%@” as a new tag"
+          }
+        }
+      }
+    },
+    "tags.existing" : {
+      "comment" : "Stands after the name of a tag suggested while the reader types.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "existing tag"
+          }
+        }
+      }
+    },
+    "tags.more" : {
+      "comment" : "Under the suggested tags, when there are more than are shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more tag matches. Type more to narrow them."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more tags match. Type more to narrow them."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tags.on.cheese" : {
+      "comment" : "Under the tags field, when the cheese has the tag being typed. The argument is the tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is on this cheese already."
+          }
+        }
+      }
+    },
+    "tags.on.cheese.now" : {
+      "comment" : "What VoiceOver says when tags have been added. The argument is the tag, or a list of them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this cheese now: %@"
+          }
+        }
+      }
+    },
+    "tags.open" : {
+      "comment" : "Button at the end of the tags of a cheese that opens a field to type one in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ tag"
+          }
+        }
+      }
+    },
+    "tags.open.contents" : {
+      "comment" : "What pressing a tag does, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Contents at this tag."
+          }
+        }
+      }
+    },
+    "tags.remove" : {
+      "comment" : "Button beside a tag that takes it off the cheese, for VoiceOver. The argument is the tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the tag %@"
+          }
+        }
+      }
+    },
+    "tasting.add" : {
+      "comment" : "Button that adds a tasting dated today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New tasting"
+          }
+        }
+      }
+    },
+    "tasting.bought" : {
+      "comment" : "Label of the field that says where a tasted cheese was bought.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bought"
+          }
+        }
+      }
+    },
+    "tasting.bought.prompt" : {
+      "comment" : "Shown in the field for where a tasted cheese was bought while it is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where…"
+          }
+        }
+      }
+    },
+    "tasting.delete" : {
+      "comment" : "Button with the picture of a trash can, for VoiceOver. The argument is a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the tasting of %@"
+          }
+        }
+      }
+    },
+    "tasting.delete.message" : {
+      "comment" : "Under the question that asks whether to delete a tasting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its notes and photos go with it. A tasting cannot be brought back."
+          }
+        }
+      }
+    },
+    "tasting.delete.title" : {
+      "comment" : "Asks before a tasting is deleted. The argument is its date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the tasting of %@?"
+          }
+        }
+      }
+    },
+    "tasting.none" : {
+      "comment" : "Shown on the screen of tastings while there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tastings yet."
+          }
+        }
+      }
+    },
+    "tasting.notes" : {
+      "comment" : "Name of the field for the notes on a tasting, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        }
+      }
+    },
+    "tasting.notes.prompt" : {
+      "comment" : "Shown in the field for the notes on a tasting while it is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How it tasted…"
+          }
+        }
+      }
+    },
+    "tasting.title" : {
+      "comment" : "Heads the list of a cheese's tastings. The argument is the cheese's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastings · %@"
           }
         }
       }

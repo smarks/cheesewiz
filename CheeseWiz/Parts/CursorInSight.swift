@@ -6,17 +6,62 @@ import SwiftUI
 /// the keyboard, or below the foot of a Mac's window. `pageColumn()` has this, and so has
 /// every field in it.
 struct CursorInSight: ViewModifier {
+    @Environment(\.keepsCursorInSight) private var isWanted
     @Environment(\.theme) private var theme
 
     func body(content: Content) -> some View {
         let changes = NotificationCenter.default.publisher(for: FieldEditor.textChange)
         content.onReceive(changes) { change in
-            guard let editor = change.object as? FieldEditor else { return }
+            guard isWanted, let editor = change.object as? FieldEditor else { return }
             // Afterwards, when the page knows the new text.
             Task { editor.scrollPageToCursor(margin: theme.spacing.sectionGap) }
         }
+        #if os(iOS)
+            .onReceive(
+                NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)
+            ) { change in
+                FieldWithCursor.shared.editor = change.object as? UITextView
+            }
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { _ in
+                if isWanted { FieldWithCursor.shared.holdStill() }
+            }
+        #endif
     }
 }
+
+extension EnvironmentValues {
+    /// False while the page keeps the field with the cursor in sight in a way of its own.
+    @Entry var keepsCursorInSight = true
+}
+
+#if os(iOS)
+    /// Keeps the line being typed where it is on the screen when something above it on the page
+    /// comes or goes, such as a photo and the row that says it is being added. The page would
+    /// otherwise push the line down, behind the keyboard if there is a lot.
+    @MainActor
+    private final class FieldWithCursor {
+        /// One for all pages, since one field at a time has the cursor.
+        static let shared = FieldWithCursor()
+
+        weak var editor: UITextView? {
+            didSet { topOnPage = editor?.topOnPage }
+        }
+        private var topOnPage: CGFloat?
+
+        func holdStill() {
+            guard let editor, editor.isFirstResponder, let page = editor.page else { return }
+            let (before, offset) = (topOnPage, page.contentOffset.y)
+            editor.window?.layoutIfNeeded()
+            topOnPage = editor.topOnPage
+            guard let before, let topOnPage, topOnPage != before else { return }
+            // From the offset before the layout: a page that gets shorter is scrolled back to
+            // its end by the layout itself, and that is not to be added to the field's way.
+            page.contentOffset.y = max(
+                offset + topOnPage - before, -page.adjustedContentInset.top
+            )
+        }
+    }
+#endif
 
 #if os(iOS)
     private typealias FieldEditor = UITextView
@@ -38,8 +83,13 @@ struct CursorInSight: ViewModifier {
             page.scrollRectToVisible(onPage, animated: false)
         }
 
+        /// How far down its page the field is, however far that is scrolled.
+        fileprivate var topOnPage: CGFloat? {
+            page.map { convert(bounds, to: $0).minY }
+        }
+
         /// The first view that scrolls of those this field is in.
-        private var page: UIScrollView? {
+        fileprivate var page: UIScrollView? {
             var ancestor = superview
             while let view = ancestor {
                 if let page = view as? UIScrollView { return page }

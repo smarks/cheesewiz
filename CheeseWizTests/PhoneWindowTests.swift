@@ -44,6 +44,33 @@
             }
         }
 
+        /// The Mac does not ask again, whatever the screen remembers, so this is not seen there.
+        @Test func aRecipeWithNoNameTakesTheCursorOnceAndNotOnTheWayBackFromItsPhotos() async throws {
+            let book = try TestOpenBook(cheeses: "Brie").book
+            let recipe = try #require(book.change { try $0.addRecipe(kind: .dish) })
+            book.open(.recipe(recipe))
+            let window = try window(showing: book)
+            defer { window.isHidden = true }
+            func fields() -> [UITextView] { window.all(UITextView.self) }
+            func fieldWithCursor() -> UITextView? { fields().first { $0.isFirstResponder } }
+            try await wait { fieldWithCursor() != nil }
+
+            // A space is no name. By the pause that saves it, the screen knows of the cursor.
+            fieldWithCursor()?.insertText(" ")
+            try await wait { recipe.name == " " && !book.hasUnsavedEdits }
+            window.endEditing(true)
+
+            book.open(.photosOfRecipe(recipe))
+            try await wait { fields().isEmpty }
+            // Until the move to the photos is over, the recipe does not count as left.
+            try await Task.sleep(for: .milliseconds(500))
+            book.screens.removeLast()
+            try await wait { !fields().isEmpty }
+            // Time to ask, which the screen would do as soon as it is there.
+            try await Task.sleep(for: .milliseconds(200))
+            #expect(fieldWithCursor() == nil)
+        }
+
         /// An iPad would otherwise open the one book in two windows. An iPhone never does,
         /// so this reads what the app says of itself.
         @Test func thereIsOneWindow() {
@@ -53,15 +80,7 @@
         }
 
         private func window(showing book: OpenBook) throws -> UIWindow {
-            let scenes = UIApplication.shared.connectedScenes
-            let window = try UIWindow(
-                windowScene: #require(scenes.compactMap { $0 as? UIWindowScene }.first)
-            )
-            window.rootViewController = UIHostingController(
-                rootView: BookRoot(opener: BookOpener { book })
-            )
-            window.makeKeyAndVisible()
-            return window
+            try .showing(BookRoot(opener: BookOpener { book }))
         }
 
         /// The description is a text view too, and comes after.

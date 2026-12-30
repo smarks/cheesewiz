@@ -9,15 +9,17 @@ The app will be written by Claude models. "Opus" and "Fable" below are two of th
 | Phase | What | Model | State |
 |---|---|---|---|
 | 0 | Scaffold | Opus | finished 2026-12-29 |
-| 1 | Data model, folding and removal | Fable; the probe needs the owner | in progress |
-| 2 | Cheese page, picker, tags, Contents, search | Opus | in progress |
-| 3 | Photos | Opus | not started |
-| 4 | Regions and maps | Opus | not started |
-| 5 | Recipes, tastings, makes | Opus | not started |
-| 6 | Share and PDF | Opus | not started |
-| 7 | Themes, starter content, settings | Opus; Fable for photo licensing | not started |
-| 8 | iCloud sync on | Fable; needs the owner | not started |
+| 1 | Data model, folding and removal | Fable; the probe needs the owner | in progress: the pass that folds doubles comes with sync |
+| 2 | Cheese page, picker, tags, Contents, search | Opus | in the first beta, in one column; the wide page and the Mac's menus are to come |
+| 3 | Photos | Opus | in the first beta |
+| 4 | Regions and maps | Opus | in the first beta |
+| 5 | Recipes, tastings, makes | Opus | in the first beta |
+| 6 | Share and PDF | Opus | in progress |
+| 7 | Themes, starter content, settings | Opus; Fable for photo licensing | in the first beta |
+| 8 | iCloud sync on | Fable; needs the owner | in progress |
 | 9 | Release | Opus; needs the owner | not started |
+
+**The first beta** (December 2026) is for iPhone and iPad, in one column, on the device it is used on: sync, sharing and PDF, the wide page and the Mac app come after it. A book made in it has to be carried over when sync arrives, which is not built or tested yet.
 
 A phase's reviewer is never on a weaker model than its writer. Fable takes the two phases where a mistake is expensive to find later: the data model, which CloudKit makes permanent, and sync itself. It also takes the photo-license check, where a wrong call ships in a paid app.
 
@@ -155,7 +157,7 @@ Finished when: unit tests check each PDF's page count and text; UI tests reach t
 
 ### 7 · Themes, starter content, settings (Opus; Fable for photo licensing)
 
-Notebook finished to the wireframe's look, including whether it gets the design's optional paper texture; Plain; the theme setting; Dynamic Type, Dark Mode and Increase Contrast in both themes. The forty starter cheeses with attributes, regions and descriptions. Starter photos chosen under the design's license rule, with the manifest, which is the repository's credits, and the Photo credits screen made from it. Seeding wired to first launch, the starter offer on an empty book, and the pass run at launch and on return to the foreground. Settings: Appearance, iCloud (for now, the size of the book on this device), Lists (rename, merge and delete; a rename onto a name already in the list offers the merge, and declining it cancels the rename), Starter cheeses, Photo credits, Privacy policy, About.
+Notebook finished to the wireframe's look, without a paper texture; Plain; the theme setting; Dynamic Type, Dark Mode and Increase Contrast in both themes. The forty starter cheeses with attributes, regions and descriptions. Starter photos chosen under the design's license rule, with the manifest, which is the repository's credits, and the Photo credits screen made from it. Seeding wired to first launch, the starter offer on an empty book, and the pass run at launch and on return to the foreground. Settings: Appearance, iCloud (for now, the size of the book on this device), Lists (rename, merge and delete; a rename onto a name already in the list offers the merge, and declining it cancels the rename), Starter cheeses, Photo credits, Privacy policy, About.
 
 Finished when: a first launch shows forty cheeses, all but two with photos, and every photo's credit; the manifest test fails on any photo lacking an author, a license from the accepted list, a license link, a source URL, or a note of what was changed; UI tests run the cheese page at the largest text size and in Dark Mode, in both themes.
 

@@ -1,11 +1,11 @@
 import Foundation
 
 /// A name typed for a value or a tag, made ready to keep and to compare.
-struct TypedName {
+public struct TypedName {
     /// What is kept: the name as typed, on one line, without the spaces around it.
-    let text: String
+    public let text: String
     /// What two names are compared by.
-    let folded: String
+    public let folded: String
 
     init(_ typed: String) throws {
         guard let name = TypedName(showing: typed) else { throw BookError.emptyName }
@@ -14,7 +14,7 @@ struct TypedName {
 
     /// Nil for a name that shows nothing, which could be neither read nor picked. For a
     /// reading, where such a name is simply the name of no value.
-    init?(showing typed: String) {
+    public init?(showing typed: String) {
         // By character, so that a return and a line feed typed as one break give one space.
         let onOneLine = typed.map { $0.unicodeScalars.allSatisfy(Self.breaksLine) ? " " : $0 }
         text = String(onOneLine).trimmingCharacters(in: .whitespacesAndNewlines)

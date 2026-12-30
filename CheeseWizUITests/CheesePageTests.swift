@@ -78,14 +78,23 @@ final class CheesePageTests: BookTestCase {
         /// `MacWindowTests` has the ways to leave the app on the Mac.
         @MainActor
         func testLeavingTheAppSavesWhatIsBeingTyped() {
-            launch(.newOnDisk)
+            launch(.newOnDisk, savesAtPauses: false)
             press(button("new-cheese-button"))
             type("Gouda", into: nameField)
-            XCUIDevice.shared.press(.home)
-            XCTAssertTrue(comesTrue { app.state == .runningBackground })
-            app.terminate()
-            launch(.keptOnDisk)
+            leaveAndEndTheApp()
+            launch(.keptOnDisk, savesAtPauses: false)
             expect(nameField, toRead: "Gouda")
+
+            // And on a screen over the page.
+            scrollIntoReach(button("tasting-count"))
+            press(button("tasting-count"))
+            press(button("add-tasting"))
+            type("Market", into: element("tasting-bought"))
+            leaveAndEndTheApp()
+            launch(.keptOnDisk)
+            scrollIntoReach(button("tasting-count"))
+            press(button("tasting-count"))
+            expect(element("tasting-bought"), toRead: "Market")
         }
     #endif
 
@@ -93,7 +102,7 @@ final class CheesePageTests: BookTestCase {
     /// whichever way the phone is held.
     @MainActor
     func testAFailedSaveIsShownAndCanBeAnsweredInTheLargestText() {
-        launch(.fullDisk, inLargestText: true)
+        launch(.fullDisk, inLargestText: true, animates: true)
         press(nameField)
         type("s\n", into: nameField)
         expectRoomForTheTroubleAndThePage(named: "Trouble upright")
@@ -132,14 +141,14 @@ final class CheesePageTests: BookTestCase {
     func testDeleteAsksFirstAndThenTurnsToTheNextPage() {
         launch(.cheeses)
         expect(nameField, toRead: "Brie de Meaux")
-        scrollClearOfBar(button("delete-cheese"))
+        scrollIntoReach(button("delete-cheese"))
         press(button("delete-cheese"))
         expect(element("Move “Brie de Meaux” to Deleted?"), toRead: "Move “Brie de Meaux” to Deleted?")
         keepScreenshot(named: "Delete asks")
         press(app.buttons["Cancel"].firstMatch)
         expect(position, toRead: "page 1 of 4 · first page")
 
-        scrollClearOfBar(button("delete-cheese"))
+        scrollIntoReach(button("delete-cheese"))
         press(button("delete-cheese"))
         press(app.buttons["Move to Deleted"].firstMatch)
         expect(nameField, toRead: "Comté")
@@ -161,7 +170,12 @@ final class CheesePageTests: BookTestCase {
         )
         XCTAssertEqual(
             entries.map { $0.value as? String ?? "" },
-            ["", "the page you came from", "", ""]
+            [
+                "Île-de-France; tasted",
+                "Jura, France; tasted; made; the page you came from",
+                "Campania; Lazio; Puglia; tasted; made",
+                "Occitanie",
+            ]
         )
         keepScreenshot(named: "Contents")
 

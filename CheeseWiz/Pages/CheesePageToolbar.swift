@@ -4,33 +4,44 @@ import SwiftUI
 /// The bar above a cheese page. The arrows are in the bar at its foot.
 struct CheesePageToolbar: ToolbarContent {
     let book: OpenBook
+    let search: Search
     let focus: FocusState<CheesePageField?>.Binding
+    @Environment(\.hasRoomForSearchBox) private var hasRoomForWords
+    @Environment(\.theme) private var theme
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
+            contentsButton.accessibilityIdentifier("contents-button")
+        }
+        #if os(macOS)
+            // The bar has no title, which would hold the rest at its right end.
+            if #available(macOS 26, *) {
+                ToolbarSpacer(.flexible, placement: .primaryAction)
+            } else {
+                ToolbarItem(placement: .primaryAction) { Spacer() }
+            }
+        #endif
+        SearchBarItem(book: book, search: search) { focus.wrappedValue = nil }
+        ToolbarItem(placement: .primaryAction) { NewCheeseButton(book: book) }
+        #if os(iOS)
+            ToolbarItem(placement: .primaryAction) { SettingsButton(book: book) }
+            EditingDone(focus: focus)
+        #endif
+    }
+
+    /// On an iPhone its word makes room for Done while something is typed, or iOS would put
+    /// Done in a menu.
+    @ViewBuilder private var contentsButton: some View {
+        if hasRoomForWords || focus.wrappedValue == nil {
             WordedBarButton(
                 title: .contentsTitle,
                 systemImage: "list.bullet",
                 action: book.openContents
             )
-            .accessibilityIdentifier("contents-button")
+        } else {
+            Button(.contentsTitle, systemImage: "list.bullet", action: book.openContents)
+                .tint(theme.colors.ink)
         }
-        ToolbarItem(placement: .primaryAction) { NewCheeseButton(book: book) }
-        #if os(iOS)
-            // The description takes Return as a new line, so typing needs another way to
-            // end. It is up here because with a keyboard of its own attached, an iPad puts
-            // a button of the keyboard's over the arrows.
-            if focus.wrappedValue != nil {
-                if #available(iOS 26, *) {
-                    // Or the two share one capsule and look like one button.
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(.editingDone) { focus.wrappedValue = nil }
-                        .accessibilityIdentifier("editing-done")
-                }
-            }
-        #endif
     }
 }
 

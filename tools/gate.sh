@@ -63,6 +63,14 @@ run_simulator_tests() {
         trap 'xcrun simctl shutdown '"$simulator" EXIT
     fi
     xcrun simctl bootstatus "$simulator" -b > /dev/null
+    # A simulator that has seen a hardware keyboard folds the one on the screen away, and
+    # typing then has the whole screen.
+    xcrun simctl spawn "$simulator" defaults write com.apple.keyboard.preferences \
+        AutomaticMinimizationEnabled -bool false
+    # At the first tap on a key, a new iPhone's keyboard is covered by a word on sliding
+    # from key to key, until someone presses Continue.
+    xcrun simctl spawn "$simulator" defaults write com.apple.keyboard.preferences \
+        DidShowContinuousPathIntroduction -bool true
     run_tests "$step" "platform=iOS Simulator,id=$simulator" "$@"
 }
 
@@ -75,12 +83,16 @@ run_tests() {
         old_results=$(mktemp -d /tmp/cheesewiz-results.XXXXXX)
         mv "$results" "$old_results/"
     fi
+    # A test that stands still fails after seven minutes. The longest takes a minute and a
+    # half on a busy Mac.
     xcodebuild test -quiet \
         -project CheeseWiz.xcodeproj \
         -scheme CheeseWiz \
         -destination "$destination" \
         -derivedDataPath "build/DerivedData/$step" \
         -resultBundlePath "$results" \
+        -test-timeouts-enabled YES \
+        -default-test-execution-time-allowance 420 \
         "$@"
     # xcodebuild succeeds when no test matched, so the count is checked too. A skipped
     # test is a check that did not run, and fails the step.
@@ -105,7 +117,13 @@ step_ipad() {
     run_simulator_tests ipad "$ipad_name" -only-testing:CheeseWizUITests/LaunchTests
 }
 
-step_mac() { run_tests mac "platform=macOS,arch=$(uname -m)" -only-testing:CheeseWizTests; }
+step_mac() {
+    # Turns the display on and keeps it on until the step ends. While it is off, windows are
+    # not drawn, and tests that wait for one stand still.
+    caffeinate -d -u &
+    trap 'kill '"$!" EXIT
+    run_tests mac "platform=macOS,arch=$(uname -m)" -only-testing:CheeseWizTests
+}
 
 # Driving the Mac's own interface needs Automation Mode. Where macOS wants a password for
 # it, xcodebuild would wait at a dialog, so this fails at once and says why.

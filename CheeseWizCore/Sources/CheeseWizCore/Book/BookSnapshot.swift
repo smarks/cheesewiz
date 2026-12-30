@@ -120,6 +120,15 @@ public struct BookSnapshot {
             .map(\.cheese)
     }
 
+    // MARK: A page and its copies
+
+    /// The page that shows what is on this cheese: the cheese itself, or the keeper it is
+    /// folded into. A tasting, a batch or a photo can be on a folded copy, and this is
+    /// the page it is read on. Nil for a cheese that is not in the book.
+    public func page(showing cheese: Cheese) -> Cheese? {
+        cheeseStates.keeper(of: cheese)
+    }
+
     // MARK: Starter cheeses
 
     /// The starter cheeses that are not in the book and that Settings → Starter cheeses
@@ -202,7 +211,7 @@ public struct BookSnapshot {
 
     /// The tastings a cheese's page lists, newest first.
     public func tastings(of cheese: Cheese) -> [Tasting] {
-        LogOrder.newestFirst(cheese.tastings ?? [], dated: \.date)
+        LogOrder.newestFirst(cheese.tastings ?? [], dated: \.day)
     }
 
     /// The page's summary rating: the mean of its rated tastings, to the half star. Nil
@@ -213,12 +222,12 @@ public struct BookSnapshot {
 
     /// The batches a cheese's page lists, the latest made first.
     public func batches(of cheese: Cheese) -> [Batch] {
-        LogOrder.newestFirst(cheese.batches ?? [], dated: \.madeOn)
+        LogOrder.newestFirst(cheese.batches ?? [], dated: \.dayMade)
     }
 
     /// A batch's journal, from its first day on.
     public func journalEntries(of batch: Batch) -> [JournalEntry] {
-        LogOrder.newestFirst(batch.journalEntries ?? [], dated: \.date).reversed()
+        LogOrder.newestFirst(batch.journalEntries ?? [], dated: \.day).reversed()
     }
 
     // MARK: Photos
@@ -244,41 +253,6 @@ public struct BookSnapshot {
     /// The photos shown with one journal entry.
     public func photos(of entry: JournalEntry) -> [Photo] {
         (entry.photos ?? []).filter(ledger.shows)
-    }
-
-    /// The default picture of each of these cheeses that has one, by the cheese's record
-    /// identifier. A cheese has none when it chose none, and when the photo it chose is
-    /// gone, is no longer in its gallery, or was removed.
-    ///
-    /// The photos are fetched by their identifiers in one read, and each is asked for its
-    /// page, so a row of search results costs the same whatever the cheeses have logged.
-    public func defaultPhotos(of cheeses: [Cheese]) throws -> [UUID: Photo] {
-        var choosers: [UUID: [Cheese]] = [:]
-        for cheese in cheeses {
-            if let chosen = cheese.defaultPhotoIdentifier { choosers[chosen, default: []].append(cheese) }
-        }
-        guard !choosers.isEmpty else { return [:] }
-        let chosen = Array(choosers.keys)
-        let photos = try context.fetch(
-            FetchDescriptor<Photo>(predicate: #Predicate { chosen.contains($0.recordIdentifier) })
-        )
-        var defaults: [UUID: Photo] = [:]
-        for photo in photos where ledger.shows(photo) {
-            for cheese in choosers[photo.recordIdentifier] ?? [] where photo.isInGallery(of: cheese) {
-                defaults[cheese.recordIdentifier] = photo
-            }
-        }
-        return defaults
-    }
-
-    public func defaultPhoto(of cheese: Cheese) throws -> Photo? {
-        try defaultPhotos(of: [cheese])[cheese.recordIdentifier]
-    }
-
-    /// A recipe's default picture, chosen from the recipe's own photos.
-    public func defaultPhoto(of recipe: Recipe) -> Photo? {
-        guard let chosen = recipe.defaultPhotoIdentifier else { return nil }
-        return gallery(of: recipe).first { $0.recordIdentifier == chosen }
     }
 }
 

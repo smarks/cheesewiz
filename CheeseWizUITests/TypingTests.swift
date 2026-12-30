@@ -70,22 +70,29 @@
             (descriptionField.value as? String)?.contains("\(words)\n") == true
         }
 
+        /// As much of it as is on the screen. A keyboard that is folded away exists too.
+        @MainActor private var heightOfKeyboard: CGFloat {
+            let keyboard = app.keyboards.firstMatch
+            guard keyboard.exists else { return 0 }
+            return keyboard.frame.intersection(app.frame).height
+        }
+
         // MARK: Typing
 
         @MainActor
         private func openDescriptionOfANewCheese(inLargestText: Bool = false) {
-            launch(.empty, inLargestText: inLargestText)
+            launch(.empty, inLargestText: inLargestText, animates: true)
             press(button("first-cheese-button"))
             type("Gouda\n", into: nameField)
             waitUntilTypingEnds(in: nameField)
-            scrollClearOfBar(rowBelow)
+            scrollIntoReach(rowBelow)
             gapBelow = rowBelow.frame.minY - descriptionField.frame.maxY
             // An empty description has room for two.
             lineHeight = descriptionField.frame.height / 2
             press(descriptionField)
             XCTAssertTrue(
-                comesTrue { app.keyboards.firstMatch.exists },
-                "no keyboard on the screen: is a hardware keyboard connected?"
+                comesTrue { heightOfKeyboard > 100 },
+                "no keyboard on the screen: has this simulator seen a hardware keyboard?"
             )
         }
 

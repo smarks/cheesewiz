@@ -7,7 +7,8 @@ struct CheesePage: View {
     let cheese: Cheese
 
     @FocusState private var focus: CheesePageField?
-    @State private var isAskingToDelete = false
+    @State private var question: Question?
+    @State private var search = Search()
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -15,35 +16,39 @@ struct CheesePage: View {
             page.pageColumn()
         }
         .scrollDismissesKeyboard(.interactively)
+        .modifier(TagTypingInSight(book: book, isTyping: focus == .tags))
         .barAtFoot { PageBar(book: book, cheese: cheese) }
-        .toolbar { CheesePageToolbar(book: book, focus: $focus) }
+        .searching(with: search, in: book)
+        .toolbar { CheesePageToolbar(book: book, search: search, focus: $focus) }
         .putCursor(in: .name, of: $focus, when: book.cheeseAwaitingName == cheese)
-        .onChange(of: focus) {
-            if focus != nil { book.fieldTookCursor() }
-            book.saveEdits()
+        .onChange(of: focus) { _, field in
+            if field != nil { book.fieldTookCursor() }
+            switch field {
+            case nil, .tags: book.saveRecords()
+            case .name, .description: book.saveEdits()
+            }
         }
-        .alert(
-            Text(.deleteTitle(cheese.displayName)),
-            isPresented: $isAskingToDelete
-        ) {
-            Button(.deleteConfirm, role: .destructive) { book.delete(cheese) }
-            Button(.deleteCancel, role: .cancel) {}
-        } message: {
-            Text(.deleteMessage)
-        }
+        .endsTyping(in: $focus, whenAScreenOpensIn: book)
+        .asks($question)
     }
 
     @ViewBuilder private var page: some View {
         let values = CheeseValues(of: cheese, in: book)
         VStack(alignment: .leading, spacing: theme.spacing.sectionGap) {
             CheeseHeading(book: book, cheese: cheese, focus: $focus)
-            MediaArea(regions: values.regions)
+            MediaArea(book: book, cheese: cheese)
             DescriptionField(book: book, cheese: cheese, focus: $focus)
-            AttributeList(rows: values.rows)
+            AttributeList(book: book, cheese: cheese, rows: values.rows, focus: $focus)
             LogCounts(book: book, cheese: cheese)
             PageRule()
             Button(role: .destructive) {
-                isAskingToDelete = true
+                question = Question(
+                    title: .deleteTitle(cheese.displayName),
+                    message: .deleteMessage,
+                    confirm: .deleteConfirm
+                ) {
+                    book.delete(cheese)
+                }
             } label: {
                 Text(.pageDelete).touchTarget()
             }
@@ -57,4 +62,5 @@ struct CheesePage: View {
 enum CheesePageField {
     case name
     case description
+    case tags
 }

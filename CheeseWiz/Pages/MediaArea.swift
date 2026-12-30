@@ -1,48 +1,353 @@
 import CheeseWizCore
 import SwiftUI
 
-/// The thumbnails, the default picture and the map. Phases 3 and 4 of docs/plan.md bring
-/// the pictures and the map; until then dashed frames hold their places.
+/// The photos and the map of a cheese's page: the picture of the photo that is chosen, or of
+/// the default, three thumbnails to choose from, and a pin for each region. Where there is
+/// room the three stand side by side, as on the Mac, and otherwise one under the other.
 struct MediaArea: View {
-    let regions: [String]
+    let book: OpenBook
+    let cheese: Cheese
+
+    /// The photo whose thumbnail was pressed, by its record identifier.
+    @State private var choice: UUID?
+    @State private var enlarged: MediaPart?
+    /// The size of both parts together, which either fills when it is enlarged.
+    @State private var size = CGSize.zero
+    @State private var width: CGFloat = 0
+    @State private var deletion: PhotoDeletion?
+    @State private var source: PhotoSource?
+    @State private var viewing: PhotoViewing?
+    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(spacing: 8) {
-            picture.aspectRatio(2.6, contentMode: .fit)
-            HStack(spacing: 6) {
-                // Three of the wireframe's six places; the controls for photos take the rest.
-                HStack(spacing: 6) { thumbnails }.frame(maxWidth: .infinity)
-                Text(.pagePhotosNone).quietText().frame(maxWidth: .infinity)
+        let photos = book.snapshot.pagePhotos(of: cheese)
+        // A photo that new ones have pushed out of the three is no longer the one chosen:
+        // minus would delete what no thumbnail shows as chosen.
+        let chosen = photos.all.prefix(Thumbnails.count).first { $0.recordIdentifier == choice }
+        let shown = chosen ?? photos.defaultPhoto
+        let parts = parts(photos: photos.all, chosen: chosen, shown: shown)
+            .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
+        VStack(alignment: .leading, spacing: theme.spacing.gap) {
+            switch enlarged {
+            case .picture:
+                picture(shown, contentMode: .fit).frame(height: size.height)
+                CreditLine(photo: shown)
+                importRows
+            case .map:
+                map.frame(height: size.height)
+                importRows
+            case nil: parts
             }
-            map.frame(minHeight: 90)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
+        .background(alignment: .top) {
+            // The device was turned meanwhile: what both would take is measured out of sight.
+            if enlarged != nil, size.width != width {
+                parts.fixedSize(horizontal: false, vertical: true).hidden()
+            }
+        }
+        .takesPhotosFromDevices(for: .cheese(cheese), in: book)
+        .addsPhotos(from: $source, to: .cheese(cheese), in: book)
+        .deletesPhotos($deletion, in: book) { choice = nil }
+        .viewsPhotos($viewing, of: photos.all, in: book)
+    }
+
+    private var importRows: some View {
+        PhotoImportRows(book: book, owner: .cheese(cheese))
+    }
+
+    private func view(_ photo: Photo) {
+        viewing = PhotoViewing(photo, among: book.snapshot.pagePhotos(of: cheese).all)
+    }
+
+    // MARK: The two arrangements
+
+    @ViewBuilder
+    private func parts(photos: [Photo], chosen: Photo?, shown: Photo?) -> some View {
+        let thumbnails = Thumbnails(photos: photos, choice: $choice, view: view)
+        let row = HStack(spacing: 6) { thumbnails }
+            .takesDroppedPhotos(for: .cheese(cheese), in: book)
+        let controls = PhotoControls(
+            book: book, cheese: cheese, photoCount: photos.count, chosen: chosen, source: $source
+        ) { deletion = PhotoDeletion([$0]) }
+
+        let sideBySide = VStack(alignment: .leading, spacing: theme.spacing.gap) {
+            HStack(alignment: .top, spacing: 10) {
+                VStack(alignment: .leading, spacing: theme.spacing.gap) {
+                    VStack(spacing: theme.spacing.gap) { thumbnails }
+                        .takesDroppedPhotos(for: .cheese(cheese), in: book)
+                    controls
+                }
+                .frame(width: columnWidth)
+                VStack(alignment: .leading, spacing: 4) {
+                    picture(shown).frame(height: 230)
+                    CreditLine(photo: shown)
+                }
+                HeightToFit(least: 270) { map }
+            }
+            MinusReason(hasPhotos: !photos.isEmpty, hasChoice: chosen != nil)
+            importRows
+        }
+        let stacked = VStack(alignment: .leading, spacing: theme.spacing.gap) {
+            picture(shown).aspectRatio(2, contentMode: .fit)
+            CreditLine(photo: shown)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    row
+                    controls.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: theme.spacing.gap) {
+                    row
+                    controls
+                }
+            }
+            MinusReason(hasPhotos: !photos.isEmpty, hasChoice: chosen != nil)
+            importRows
+            HeightToFit(least: min(mapHeight, 360)) { map }
+        }
+        if typeSize.isAccessibilitySize {
+            stacked
+        } else {
+            ViewThatFits(in: .horizontal) {
+                sideBySide.frame(minWidth: 560, idealWidth: 560, maxWidth: .infinity)
+                stacked
+            }
         }
     }
 
-    private var thumbnails: some View {
-        ForEach(0..<3, id: \.self) { _ in
-            EmptyFrame { Spacer() }.frame(height: 48)
+    /// Room for plus and minus side by side, at the size a finger needs.
+    @ScaledMetric private var columnWidth: CGFloat = 98
+    @ScaledMetric private var mapHeight: CGFloat = 200
+
+    // MARK: The picture and the map
+
+    private func picture(_ photo: Photo?, contentMode: ContentMode = .fill) -> some View {
+        Group {
+            if let photo {
+                PhotoThumbnail(photo: photo, contentMode: contentMode)
+                    .id(photo.recordIdentifier)
+                    .contentShape(.rect)
+                    .onTapGesture(count: pressesToView) { view(photo) }
+                    .accessibilityAddTraits(.isImage)
+                    .accessibilityHint(Text(.photosOpenHint))
+                    .accessibilityAction { view(photo) }
+            } else {
+                EmptyFrame { Text(.pagePictureNone).quietText() }
+            }
         }
-        .accessibilityHidden(true)
+        .accessibilityIdentifier("page-picture")
+        .takesDroppedPhotos(for: .cheese(cheese), in: book)
+        .overlay(alignment: .topTrailing) {
+            // The last photo can go while its picture is enlarged.
+            if photo != nil || enlarged == .picture {
+                EnlargeButton(part: .picture, enlarged: $enlarged)
+            }
+        }
     }
 
-    private var picture: some View {
-        EmptyFrame { Text(.pagePictureNone).quietText() }
-            .accessibilityIdentifier("picture-area")
-    }
+    #if os(macOS)
+        private let pressesToView = 2
+    #else
+        private let pressesToView = 1
+    #endif
 
     private var map: some View {
-        EmptyFrame {
-            if regions.isEmpty {
-                Text(.pageMapNone).quietText()
-            } else {
-                Label {
-                    Text(regions.formatted(.list(type: .and)))
-                } icon: {
-                    Image(systemName: "mappin.circle.fill")
-                }
-                .quietText()
-            }
+        let regions = book.snapshot.values(tickedOn: cheese).filter { value in
+            book.kinds.kind(forKey: value.kindKey)?.geocodes == true
         }
-        .accessibilityIdentifier("map-area")
+        return RegionMap(
+            regions: regions.compactMap(MappedRegion.init),
+            unplaced: regions.filter { $0.place == nil }.map(\.name),
+            isStill: enlarged == nil
+        )
+        .overlay(alignment: .topTrailing) { EnlargeButton(part: .map, enlarged: $enlarged) }
+    }
+}
+
+/// Gives the map this height, or more where its words need it. A `RegionMap` that is too low
+/// for its map and its words scrolls, and takes the drags that are meant for the page.
+struct HeightToFit: Layout {
+    let least: CGFloat
+
+    func sizeThatFits(
+        proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+    ) -> CGSize {
+        let needed = subviews.map { map in
+            map.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        }
+        // The map answers with the height of all that scrolls, which is the height it has once
+        // that is enough. So this goes up in steps, each a little over a whole point: never
+        // short by the last digits of a sum, and the same again for a map that has it already.
+        let whole = ((needed.map(\.height).max() ?? 0) - 0.21).rounded(.up)
+        return CGSize(width: needed.map(\.width).max() ?? 0, height: max(least, whole + 0.2))
+    }
+
+    func placeSubviews(
+        in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+    ) {
+        for map in subviews { map.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size)) }
+    }
+}
+
+private enum MediaPart {
+    case picture
+    case map
+}
+
+/// Makes the picture or the map fill the media area, and small again.
+private struct EnlargeButton: View {
+    let part: MediaPart
+    @Binding var enlarged: MediaPart?
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Button {
+            enlarged = enlarged == nil ? part : nil
+        } label: {
+            Label(title, systemImage: symbolName)
+                .labelStyle(.iconOnly)
+                .font(theme.fonts.caption)
+                .foregroundStyle(theme.colors.ink)
+                .padding(7)
+                .background(theme.colors.paper, in: .circle)
+                .overlay { Circle().strokeBorder(theme.colors.outline) }
+                .touchTarget()
+        }
+        .buttonStyle(.plain)
+        // It lies on the picture, which text of any size would hide.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .padding(4)
+        .accessibilityIdentifier(part == .picture ? "enlarge-picture" : "enlarge-map")
+    }
+
+    private var title: LocalizedStringResource {
+        switch (part, enlarged) {
+        case (.picture, nil): .photosEnlargePicture
+        case (.map, nil): .photosEnlargeMap
+        default: .photosShowBoth
+        }
+    }
+
+    private var symbolName: String {
+        enlarged == nil
+            ? "arrow.up.left.and.arrow.down.right"  // not displayed
+            : "arrow.down.right.and.arrow.up.left"  // not displayed
+    }
+}
+
+/// The first three photos, to press for a look at one, with empty frames for those there are
+/// not. Pressing the one that is chosen goes back to the default picture. A double-click on
+/// the Mac opens the viewer.
+private struct Thumbnails: View {
+    let photos: [Photo]
+    @Binding var choice: UUID?
+    let view: (Photo) -> Void
+    @Environment(\.theme) private var theme
+
+    static let count = 3
+
+    var body: some View {
+        ForEach(photos.prefix(Self.count), id: \.recordIdentifier) { photo in
+            let isChosen = photo.recordIdentifier == choice
+            Button {
+                choice = isChosen ? nil : photo.recordIdentifier
+            } label: {
+                PhotoThumbnail(photo: photo)
+                    .frame(minWidth: leastWidth, maxWidth: .infinity)
+                    .frame(height: height)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: theme.shapes.cornerRadius)
+                            .strokeBorder(theme.colors.accent, lineWidth: isChosen ? 4 : 0)
+                    }
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .onDoubleClick {
+                // Its two clicks have chosen the photo and let it go again.
+                choice = photo.recordIdentifier
+                view(photo)
+            }
+            .accessibilityAddTraits(isChosen ? .isSelected : [])
+            .accessibilityIdentifier("page-thumbnail")
+        }
+        ForEach(photos.count..<max(photos.count, Self.count), id: \.self) { _ in
+            EmptyFrame { Spacer() }
+                .frame(minWidth: leastWidth, maxWidth: .infinity)
+                .frame(height: height)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private let height: CGFloat = 52
+    private let leastWidth: CGFloat = 48
+}
+
+/// Plus, minus and Show all.
+private struct PhotoControls: View {
+    let book: OpenBook
+    let cheese: Cheese
+    let photoCount: Int
+    let chosen: Photo?
+    @Binding var source: PhotoSource?
+    let askToDelete: (Photo) -> Void
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        FlowLayout(spacing: 4) {
+            AddPhotosMenu(source: $source)
+                .menuStyle(.button)
+            Button {
+                if let chosen { askToDelete(chosen) }
+            } label: {
+                ZStack {
+                    // As high as the plus beside it.
+                    Image(systemName: "plus").hidden()
+                    Label(.photosDelete, systemImage: "minus").labelStyle(.iconOnly)
+                }
+            }
+            .disabled(chosen == nil)
+            .accessibilityHint(chosen == nil ? Text(reason) : Text(verbatim: ""))
+            .accessibilityIdentifier("delete-photo")
+            Button {
+                book.open(.photosOfCheese(cheese))
+            } label: {
+                Text(.photosShowAll).font(theme.fonts.caption).lineLimit(1)
+            }
+            .disabled(photoCount == 0)
+            .accessibilityLabel(Text(.photosShowAllSpoken(photoCount)))
+            .accessibilityIdentifier("show-all-photos")
+        }
+        .buttonStyle(PillButtonStyle())
+    }
+
+    private var reason: LocalizedStringResource {
+        photoCount == 0 ? .pagePhotosNone : .photosChooseToDelete
+    }
+}
+
+/// Why minus is disabled, and with no photos Show all too.
+private struct MinusReason: View {
+    let hasPhotos: Bool
+    let hasChoice: Bool
+
+    var body: some View {
+        if !hasPhotos {
+            Text(.pagePhotosNone).quietText()
+        } else if !hasChoice {
+            Text(.photosChooseToDelete).quietText()
+        }
+    }
+}
+
+/// The credit of a photo that came with the app, under its picture.
+private struct CreditLine: View {
+    let photo: Photo?
+
+    var body: some View {
+        if let credit = photo?.starterCredit {
+            Text(verbatim: credit).quietText().accessibilityIdentifier("photo-credit")
+        }
     }
 }

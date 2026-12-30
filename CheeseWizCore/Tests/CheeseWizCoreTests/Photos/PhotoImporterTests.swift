@@ -278,9 +278,10 @@ extension PhotoTests {
     }
 
     /// Side by side in the simulator, fewer than these would keep each other waiting for good.
-    /// So it is first tried with something harmless: a test that hangs says nothing.
+    /// So it is first tried with something harmless: a test that hangs says nothing. None of
+    /// them may hold up the main thread either, where the reader types.
     @Test func manyImportsAtOnceAllComeToAnEnd() async throws {
-        let workers = Mutex((now: 0, most: 0))
+        let workers = Mutex((now: 0, most: 0, onMainThread: 0))
         await withTaskGroup { group in
             for _ in 0..<40 {
                 group.addTask {
@@ -288,6 +289,7 @@ extension PhotoTests {
                         workers.withLock {
                             $0.now += 1
                             $0.most = max($0.most, $0.now)
+                            if Thread.isMainThread { $0.onMainThread += 1 }
                         }
                         usleep(2000)
                         workers.withLock { $0.now -= 1 }
@@ -296,6 +298,7 @@ extension PhotoTests {
             }
         }
         try #require(workers.withLock { $0.most } == 1)
+        #expect(workers.withLock { $0.onMainThread } == 0)
 
         let file = try PhotoFixture(
             image: PhotoFixture.quarters(width: 1200, height: 900), type: .heic

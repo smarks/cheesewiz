@@ -73,7 +73,7 @@ Letters match the wireframe.
 - **Search box**, top right.
 - **Three thumbnails** down the left, with plus (add from camera, Photos or Files), minus (remove the selected thumbnail) and Show all (opens Photos). Clicking a thumbnail shows it in the image area; double-clicking opens the viewer.
 - **Default image** and **Region map**, side by side. Each has an expand control that makes it fill the whole media area, and collapses it again.
-- **Map**: a pin for every region picked below, framed to show them all. Show in Maps opens Apple Maps there.
+- **Map**: a pin for every region picked below, framed to show them all, each with the name of its region beside it. Pins too near each other to be told apart, or for their names to be read, are joined into one pin that shows how many regions it stands for; pressing it goes closer until they part, and Show all regions goes back. At the largest text sizes the names stand in a line under the map instead, and name the regions in sight. One map shows half the earth at the most: of regions spread wider than that it shows as many as fit, and names the others under it. Regions on one spot, whose pin never parts, are named there too. A map is made no taller than shows its regions from west to east, so a tall one can leave its page blank below it. Show in Maps opens Apple Maps there.
 - **Description**, free text, scrolling when long.
 - **Attributes**: Category, Region, Rennet, Milk, Texture. Each is a label and a field of chosen values that opens the picker.
 - **Tags**, beneath the attributes: a field you type into (see Tags field).
@@ -89,7 +89,7 @@ A page that reads like a book's table of contents: group headings, cheese names,
 - **Group by**: A–Z, Category, Region, Milk, Texture, Rennet, Tag. A cheese with two categories is listed under both; a cheese with none is listed under "No category". The same holds for the other groupings. Headings are in name order, with the one for no value last, and a heading with no cheese to show is left out. Under A–Z the headings are the first letters of the names, compared as page order compares them, so Époisses is under E; names that begin with no letter, and cheeses not yet named, share one heading at the end.
 - **Show**: All, Tasted, Made, Not yet tried. Tasted is at least one tasting, Made at least one batch, and Not yet tried neither.
 - **Marks**: a dot for tasted, a triangle for made; the page you came from is in bold.
-- **List or Atlas**: Atlas puts the same cheeses on a world map as pins; a pin lists the cheeses from that region.
+- **List or Atlas**: Atlas puts the same cheeses on a world map as pins; a pin lists the cheeses from that region. Regions close together share one pin, with the number of regions on it: pressing it goes closer until they part, and Show all regions goes back. Beside the map, or under it where there is no room beside, the same regions stand as a list, each with the number of its cheeses; choosing one there does what pressing its pin does, and brings the pin into sight.
 - **Recipes**, a section after the cheeses: every recipe, A to Z, with its kind and its cheeses. A recipe with no cheese is listed here and nowhere else.
 - **Deleted** at the foot, with a count. It lists deleted cheeses and recipes, each with Restore and Delete permanently.
 
@@ -160,12 +160,14 @@ A list of batches for this cheese. Each batch: made-on date, the recipe followed
 
 ### Settings
 
-- **Appearance**: theme.
+A screen opened from the page's toolbar on iPhone and iPad, and the app's Settings window on the Mac.
+
+- **Appearance**: theme, each shown by a small sample in its own colors and fonts. It applies at once in every window and is kept on this device.
 - **iCloud**: state, and the size of the book on this device.
-- **Lists**: the attribute vocabularies and the tags.
+- **Lists**: the attribute vocabularies and the tags, each value with how many cheeses use it. Merging and deleting ask first, and say how many cheeses the answer touches.
 - **Starter cheeses**: restore any that were deleted.
-- **Photo credits**.
-- **Privacy policy** and **About**.
+- **Photo credits**, with the credit for the region sizes below them.
+- **Privacy policy**, the text of [PRIVACY.md](../PRIVACY.md), and **About**.
 
 ### Rules that hold on every screen
 
@@ -178,7 +180,7 @@ A list of batches for this cheese. Each batch: made-on date, the recipe followed
 **Pages go to Deleted.** Deleting a cheese or a recipe moves it to Deleted, a list reached from the foot of Contents. A deleted cheese takes its photos, tastings and batches with it; its recipes stay in the book. A page in Deleted is out of the book: it is not in Contents, in search, in the page count or in the turning of pages.
 
 - **Restore** puts the page back as it was.
-- **Delete permanently**, for one page or for everything in Deleted, is the only action that destroys a page. It destroys the page, everything on it, and any copy folded into it. It asks first, and says that all of it will go from every device. Emptying Deleted destroys the pages its list showed when the user confirmed; a page that another device's deletion brings into Deleted in the meantime stays there. The `Removal` that put the page in Deleted stays, so a copy of the page that reaches the device later lands in Deleted and not in the book. A starter cheese deleted permanently can therefore show in Deleted again, when a device that seeds late brings its own copy: that copy is not destroyed unasked, because it may carry notes the user made on it.
+- **Delete permanently**, for one page or for everything in Deleted, is the only action that destroys a page. It destroys the page, everything on it, and any copy folded into it. It asks first, and says that it cannot be undone and, once the book syncs, that all of it will go from every device. Emptying Deleted destroys the pages its list showed when the user confirmed; a page that another device's deletion brings into Deleted in the meantime stays there. The `Removal` that put the page in Deleted stays, so a copy of the page that reaches the device later lands in Deleted and not in the book. A starter cheese deleted permanently can therefore show in Deleted again, when a device that seeds late brings its own copy: that copy is not destroyed unasked, because it may carry notes the user made on it.
 - Nothing leaves Deleted on a timer.
 - A cheese with copies folded into it is one entry in Deleted, as it was one page in the book.
 - While a page is in Deleted nothing is added to it, ticked on it or deleted from it, and no new link is made to it or from it; the same holds for a copy folded behind its keeper. There is one exception: a photo that a later starter version adds to a starter cheese is added to that cheese in Deleted too, so that Restore brings the cheese back as that version ships it. The page's own text can still change, by an edit that arrives from another device, and Restore brings the page back with that edit.
@@ -214,13 +216,14 @@ Notes on the model:
 - **No folded name is stored.** Names are folded in memory wherever page order, duplicates and search compare them. Two versions of the app may fold a name differently, and a stored folded name would then be rewritten by each in turn, through sync, without end.
 - **The default photo is held as that photo's record id**, not as a relationship, so that choosing one writes one record and two devices choosing at once end with one answer. An id that names no photo in the page's gallery reads as no default.
 - **Modified is when the page's own text last changed**: a cheese's name or description, or a recipe's name, kind, ingredients or steps. Attributes, photos, tastings, batches and links between pages are not counted.
+- **The date of a tasting, a batch or a journal entry is a day, not a moment.** It is the day the reader chose, or their own day when the entry was added, and it stays that day wherever the book is read: a batch made at nine in the evening in New York is not a day older in Paris. The field is a `Date` that holds noon GMT of the day, and it is read, compared and counted in GMT. Entries of one day are ordered by their created date. A photo's date is a moment.
 - **Span is the side, in meters, of the square that holds a region.** The map frames that square around the region's pin, so a region wider than it is tall is not cropped. Each shipped span is the smallest such square that holds the region's boundary in OpenStreetMap, rounded up to a kilometer. Brie, La Mancha and Northern India have no boundary on the map to measure, and ship with estimated spans of 120, 330 and 1,560 km.
 - **Full-size image data sits in its own model** so that grids and lists, which need only thumbnails, never load it.
 - **An imported photo is stored as a new HEIC file** of at most 4,096 pixels on the longer side, to limit the iCloud storage the book takes. Its picture is decoded, reduced if it is larger, and written again. Nothing of the old file is copied, so nothing private in it can come along. The cap is one configuration value.
 - **A stored original says only this about its photo**: orientation, date and time zone, camera and lens, exposure, color, artist and copyright, and what an HDR photo needs to be shown as one, which includes two numbers from the notes an iPhone adds for itself. Where the layer that brightens an HDR photo is itself in color, as some software writes it, ImageIO does not hand it over, and the photo is stored without HDR. The place and the caption are kept only in the `Photo` record. A date written into the caption fields without a time is stored as midnight of that day.
 - **Photos come in as** JPEG, HEIC and HEIF, AVIF, PNG, TIFF, WebP or GIF (its first picture). A RAW file is refused with a message of its own, which asks for a JPEG of it; the Photos picker hands over a JPEG by itself. Other formats are refused because there is no telling whether such a file is all there. A file that was cut short is refused as damaged. Damage in the middle of a file whose end is whole is noticed only when the picture cannot be decoded at all, which is the rule with a HEIC. Otherwise the photo comes in with the damage showing.
 - **A picture too large to decode safely is refused.** The limit is on the memory that reducing it is estimated to take, 500 MB, and is one configuration value. A JPEG, HEIC, TIFF or ordinary PNG is halved while it is read, as often as it takes to stay under the limit. A JPEG can be halved only three times, and a square one comes in up to about 3,190 megapixels; for the other three the number of pixels sets no limit. The last halving can leave a photo smaller than 4,096 pixels: a JPEG of 8,000 by 7,000 is stored at 3,999 by 3,499. An AVIF, WebP, GIF or interlaced PNG is first decoded whole. It always comes in up to about 15 megapixels, and larger depending on its shape and depth. A HEIC or AVIF of more than 20,000 pixels on a side is refused whatever it would take, because Apple's decoder can hang on a file that declares a false size.
-- **A photo taken with the in-app camera** carries a location only if location access is granted; the app works without it.
+- **A photo taken with the in-app camera** carries no location. The app never asks where the device is.
 
 ## iCloud sync
 
@@ -267,7 +270,7 @@ Seeding skips whatever is removed.
 - A later starter version adds only the keys new in that version. A book with receipts for none of several versions is seeded with all of them at once, and gets a receipt for each.
 - A cheese is seeded whole: its text, each of its attribute values, and its photos, the first listed for it being its default picture. A cheese that comes in a later version than a value it is ticked with is ticked with the value the book already holds, as the book shows it; a new copy of the value is made only when the book holds none.
 - A photo that a later version adds to a cheese the book already has goes to the copy of that cheese created first, the keeper once copies are folded. A cheese in Deleted is given it too. A cheese that is gone from the store is not, and neither is a copy that already holds that photo. A cheese that had no photo at all and names no default takes it as its default picture; one that names a default whose photo is not in the book, because it has not arrived or was deleted, keeps the one it names, because the two cannot be told apart.
-- Seeding is all or nothing. The receipt is made last, and if anything fails on the way, a photo's file that cannot be read for one, every record that seeding made is taken out again. A book is therefore never left with half the cheeses, and never with a receipt for cheeses it did not get.
+- Seeding is all or nothing. The receipt is made last, and if anything fails on the way, every record that seeding made is taken out again. A starter photo whose file cannot be read is no such failure: it comes with its caption and credit and no picture, and stops nothing. A book is therefore never left with half the cheeses, and never with a receipt for cheeses it did not get.
 
 **The pass** (fold, then apply rule 3) runs after seeding, at launch, on return to the foreground, and after each import where that event is available. Running it twice changes nothing.
 
@@ -292,13 +295,13 @@ The pickers start with working vocabularies (milk: cow, goat, sheep, buffalo; re
 - Source: Wikimedia Commons.
 - Licenses accepted: public domain, CC0, CC BY. Nothing marked non-commercial (the app is sold) and nothing marked no-derivatives (the app crops thumbnails).
 - CC BY-SA is common on Commons, but what share-alike asks of an app that bundles the photo is a legal question this document does not settle. Left out unless the owner rules it in.
-- One manifest file, [StarterPhotos.json](../CheeseWizCore/Sources/CheeseWizCore/Resources/StarterPhotos.json), lists every starter photo with its author, license, a link to the license, the source URL, and what was changed (resized, cropped); CC BY asks for each of those. It is this repository's credits. The in-app Photo credits screen, still to come, is made from it.
+- One manifest file, [StarterPhotos.json](../CheeseWizCore/Sources/CheeseWizCore/Resources/StarterPhotos.json), lists every starter photo with its author, license, a link to the license, the source URL, and what was changed (resized, cropped); CC BY asks for each of those. It is this repository's credits. The in-app Photo credits screen is made from it.
 
 ## Theme
 
 The look is one swappable value.
 
-- A `Theme` holds named colors (paper, ink, rule, outline, accent, chip fill, chip ink), fonts (title, heading, body, strong body, caption), shapes (corner radii, dash, photo frame), the spacing of a page (its width, margins and the gap between sections) and an optional paper texture.
+- A `Theme` holds named colors (paper, ink, rule, outline, accent, chip fill, chip ink), fonts (title, heading, body, strong body, caption), shapes (corner radii, dash, photo frame) and the spacing of a page (its width, margins and the gap between sections). The paper is one plain color: no theme has a paper texture in this version.
 - Views read the theme from the SwiftUI environment and use only its names. No view names a color or a font directly; a test fails the build if one does.
 - Two themes ship: **Notebook**, the default, and **Plain**, which uses system fonts and colors. Plain is there to prove the swap works and for anyone who prefers it.
 - A new theme is one new file and one line registering it.
@@ -331,7 +334,7 @@ Anyone can clone this repository and build the app at no cost, with Xcode and Xc
 
 - $0.99, paid up front. No in-app purchases, no subscription, no ads, no accounts.
 - Privacy label: no data collected. The app needs a privacy policy all the same, linked from the listing and from inside the app (Settings).
-- Permission prompts: camera, add to Photos, and (optional) location while using the app.
+- Permission prompts: camera, and add to Photos.
 
 ## Testing
 

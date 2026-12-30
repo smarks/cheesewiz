@@ -82,6 +82,7 @@ final class TestOpenBook {
             container: container,
             lastPageRead: lastPageRead,
             starterContent: starterFile?.content,
+            exportFolder: folder.url.appending(path: "Exports"),
             read: { records in
                 if disk.isUnreadable { throw DiskIsUnreadable() }
                 return try records.snapshot()
