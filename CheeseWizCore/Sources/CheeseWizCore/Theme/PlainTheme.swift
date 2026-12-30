@@ -9,6 +9,7 @@ extension Theme {
             paper: ThemeColor(system: .platformBackground),
             ink: ThemeColor(system: .primary),
             rule: ThemeColor(system: .platformSeparator),
+            outline: ThemeColor(system: .secondary),
             accent: ThemeColor(system: .accentColor),
             chipFill: ThemeColor(system: .platformFill),
             chipInk: ThemeColor(system: .primary)
@@ -17,9 +18,10 @@ extension Theme {
             title: ThemeFont(.largeTitle, weight: .bold),
             heading: ThemeFont(.headline, weight: .platformHeadline),
             body: ThemeFont(.body),
+            bodyStrong: ThemeFont(.body, weight: .bold),
             caption: ThemeFont(.caption)
         ),
-        shapes: Shapes(cornerRadius: 10, photoFrame: 0)
+        shapes: Shapes(cornerRadius: 10, chipCornerRadius: 12, photoFrame: 0)
     )
 }
 

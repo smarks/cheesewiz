@@ -1,0 +1,58 @@
+[
+  {
+    "name": "Brie de Meaux",
+    "about": "Soft cow's milk cheese from east of Paris, with a white rind that ripens it from the outside in.",
+    "values": {
+      "category": ["Bloomy rind"],
+      "region": ["Île-de-France"],
+      "rennet": ["Animal"],
+      "milk": ["Cow"],
+      "texture": ["Soft"]
+    },
+    "tastings": [5],
+    "batchCount": 0,
+    "recipes": {}
+  },
+  {
+    "name": "Comté",
+    "about": "Pressed, cooked cow's milk cheese from the Jura, aged 8 to 36 months.",
+    "values": {
+      "category": ["Pressed, cooked"],
+      "region": ["Jura, France"],
+      "rennet": ["Animal"],
+      "milk": ["Cow"],
+      "texture": ["Firm", "Dense"],
+      "tag": ["holiday board", "favorite"]
+    },
+    "tastings": [5, 4, null, 3],
+    "batchCount": 2,
+    "recipes": { "dish": ["Fondue", "Gougères"], "make": ["Alpine tomme"] }
+  },
+  {
+    "name": "Mozzarella di Bufala Campana",
+    "about": "",
+    "values": {
+      "category": ["Fresh", "Stretched curd"],
+      "region": ["Campania", "Lazio", "Puglia"],
+      "milk": ["Buffalo"],
+      "texture": ["Soft", "Springy", "Moist"],
+      "tag": ["summer", "tomatoes", "gift idea", "from the market"]
+    },
+    "tastings": [4, 5],
+    "batchCount": 1,
+    "recipes": { "dish": ["Caprese"] }
+  },
+  {
+    "name": "Roquefort",
+    "about": "Sheep's milk blue ripened in the Combalou caves.",
+    "values": {
+      "category": ["Blue"],
+      "region": ["Occitanie"],
+      "milk": ["Sheep"],
+      "texture": ["Crumbly"]
+    },
+    "tastings": [],
+    "batchCount": 0,
+    "recipes": {}
+  }
+]

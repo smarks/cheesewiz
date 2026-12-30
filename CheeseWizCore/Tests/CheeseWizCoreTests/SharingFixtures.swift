@@ -46,6 +46,7 @@ enum SharingFixtures {
             title: ThemeFont(.largeTitle, family: "Georgia", weight: .bold),
             heading: ThemeFont(.title3, family: "Avenir Next", weight: .semibold),
             body: ThemeFont(.body, family: "Georgia"),
+            bodyStrong: ThemeFont(.body, family: "Georgia", weight: .bold),
             caption: ThemeFont(.caption, family: "Avenir Next")
         )
     )

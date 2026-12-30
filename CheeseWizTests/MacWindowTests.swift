@@ -1,0 +1,313 @@
+#if os(macOS)
+    import AppKit
+    import CheeseWizCore
+    import SwiftData
+    import SwiftUI
+    import Testing
+
+    @testable import CheeseWiz
+
+    /// The app's own window content in a window, with real events. It stands in for UI tests,
+    /// which a Mac runs only when its owner has allowed them.
+    @MainActor
+    struct MacWindowTests {
+        // MARK: The keys
+
+        @Test func theFirstKeyPressedDoesNotReplaceTheName() async throws {
+            let test = try TestOpenBook(cheeses: "Brie", "Comté")
+            let brie = try #require(test.book.lastPage)
+            let window = try await window(showing: test.book)
+            defer { window.close() }
+            try press("x", in: window)
+            #expect(brie.name == "Brie")
+
+            // The same key does reach a field that has been clicked.
+            let field = try #require(window.contentView?.all(NSTextField.self).first)
+            window.makeFirstResponder(field)
+            field.currentEditor()?.selectedRange = NSRange(location: 4, length: 0)
+            try press("x", in: window)
+            #expect(brie.name == "Briex")
+        }
+
+        /// `TypingTests` has the same for iPhone, with its keyboard.
+        @Test func theLineBeingTypedStaysAboveTheFootOfALowWindow() async throws {
+            let window = try await window(
+                showing: TestOpenBook(cheeses: "Brie").book,
+                height: 480
+            )
+            defer { window.close() }
+            let page = try #require(window.contentView?.all(NSScrollView.self).first)
+            let description = try #require(window.contentView?.all(NSTextView.self).last)
+            window.makeFirstResponder(description)
+            for line in 1...10 {
+                description.insertText(
+                    "Line \(line)\n",
+                    replacementRange: description.selectedRange()
+                )
+                try await wait {
+                    // Of no height when it is out of sight.
+                    let cursor = window.convertFromScreen(
+                        description.firstRect(
+                            forCharacterRange: description.selectedRange(),
+                            actualRange: nil
+                        )
+                    )
+                    return cursor.height > 0 && cursor.minY >= page.contentInsets.bottom
+                }
+            }
+        }
+
+        // MARK: Undo
+
+        /// The name has an undo manager of its own, which can go on to the window's when it
+        /// has nothing left. That is how Undo comes to change the description while the
+        /// cursor is still in the name.
+        @Test func theBookKeepsWhatUndoAndRedoShow() async throws {
+            let test = try TestOpenBook(cheeses: "Brie")
+            let cheese = try #require(test.book.lastPage)
+            cheese.changeAbout(to: "Soft")
+            let window = try await window(showing: test.book)
+            defer { window.close() }
+            let name = try #require(window.contentView?.all(NSTextField.self).first)
+            let description = try #require(window.contentView?.all(NSTextView.self).last)
+            func expectBoth(_ expected: [String], after step: Comment) {
+                #expect([name.stringValue, description.string] == expected, step)
+                #expect([cheese.name, cheese.about] == expected, step)
+            }
+
+            let ofWindow = try #require(window.undoManager)
+            try typeOver(description, in: window)
+            ofWindow.undo()
+            expectBoth(["Brie", "Soft"], after: "undo in the description")
+            ofWindow.redo()
+            expectBoth(["Brie", "x"], after: "redo in the description")
+
+            let ofName = try #require(typeOver(name, in: window).undoManager)
+            ofName.undo()
+            expectBoth(["Brie", "x"], after: "undo in the name")
+            ofWindow.undo()
+            expectBoth(["Brie", "Soft"], after: "undo in the description from the name")
+            ofWindow.redo()
+            expectBoth(["Brie", "x"], after: "redo in the description from the name")
+            ofName.redo()
+            expectBoth(["x", "x"], after: "redo in the name")
+        }
+
+        @discardableResult
+        private func typeOver(_ field: NSView, in window: NSWindow) throws -> NSTextView {
+            window.makeFirstResponder(field)
+            let editor = try #require(window.firstResponder as? NSTextView)
+            editor.selectAll(nil)
+            editor.insertText("x", replacementRange: editor.selectedRange())
+            return editor
+        }
+
+        // MARK: The one window
+
+        /// Command-N is for a new cheese, and the book has no use for a second window.
+        @Test func noMenuMakesAnotherWindow() {
+            func items(of menu: NSMenu?) -> [NSMenuItem] {
+                (menu?.items ?? []).flatMap { [$0] + items(of: $0.submenu) }
+            }
+            let all = items(of: NSApp.mainMenu)
+            #expect(all.contains { $0.keyEquivalent == "q" })
+            #expect(!all.contains { $0.keyEquivalent == "n" })
+        }
+
+        /// The app these tests run in has its own window. A Cancel after that was closed has
+        /// to bring it back, and SwiftUI lets only the window say how.
+        @Test func theAppCanShowItsWindowAgain() async throws {
+            func shown() -> NSWindow? {
+                NSApp.windows.first {
+                    $0.identifier?.rawValue == CheeseWizApp.windowIdentifier && $0.isVisible
+                }
+            }
+            let delegate = try #require(NSApp.delegate as? NSObject)
+            let saveGuard = try #require(
+                delegate.forwardingTarget(
+                    for: #selector(NSApplicationDelegate.applicationDidResignActive)
+                ) as? SaveGuard
+            )
+            // The app quits when no window is left, and the other tests with it.
+            let other = window(of: BookOpener { try TestOpenBook().book })
+            defer { if shown() != nil { other.close() } }
+            try await wait { shown() != nil }
+            shown()?.close()
+            try #require(shown() == nil)
+            saveGuard.showWindow()
+            try await wait { shown() != nil }
+        }
+
+        // MARK: What VoiceOver is told
+
+        /// The tests below ask for elements in a way of their own, whose measure has to be
+        /// that of a click.
+        @Test func anElementIsWhereItsFieldIs() async throws {
+            let window = try await window(showing: TestOpenBook(cheeses: "Brie").book)
+            defer { window.close() }
+            let field = try #require(window.contentView?.all(NSTextField.self).first)
+            let element = try #require(
+                SpokenElement.all().first { $0.identifier == "cheese-name" })
+            let onScreen = window.convertToScreen(field.convert(field.bounds, to: nil))
+            let top = try #require(NSScreen.screens.first).frame.maxY
+            #expect(element.frame.midX == onScreen.midX)
+            #expect(element.frame.midY == top - onScreen.midY)
+        }
+
+        @Test func everyFieldSaysWhatItIsFor() async throws {
+            let window = try await window(showing: TestOpenBook(cheeses: "Brie").book)
+            defer { window.close() }
+            let fields = SpokenElement.all().filter {
+                [kAXTextFieldRole, kAXTextAreaRole].contains($0.role)
+            }
+            #expect(fields.map(\.label) == ["Name", "Description"])
+        }
+
+        /// UI tests read the value of an element as VoiceOver does.
+        @Test func aLineReadAsOneElementHasAValue() async throws {
+            let window = try await window(showing: FixtureBook.cheeses.open())
+            defer { window.close() }
+            let elements = SpokenElement.all()
+            let milk = try #require(elements.first { $0.identifier == "values-milk" })
+            #expect(milk.label == "Milk")
+            #expect(milk.value == "Cow")
+            let summary = try #require(elements.first { $0.identifier == "summary" })
+            #expect(summary.value == "Rated 5 out of 5, 1 tasting, 0 makes")
+        }
+
+        @Test func aTroubleIsToldEachTimeItHappens() async throws {
+            let test = try TestOpenBook(cheeses: "Brie")
+            var told: [String] = []
+            let window = try await window(showing: test.book, announcer: Announcer { told.append($0) })
+            defer { window.close() }
+            test.disk.isFull = true
+            test.book.addCheese()
+            try await wait { told.count == 1 }
+            try test.book.dealWith(#require(test.book.troubles.first))
+            try await wait { told.count == 2 }
+            #expect(told.allSatisfy { $0.hasPrefix("Your last change is not saved.") })
+        }
+
+        /// Both of its arrows are disabled, and have nothing else to say why.
+        @Test func aPageWithNoNumberSaysWhy() async throws {
+            let test = try TestOpenBook(cheeses: "Brie")
+            test.disk.isUnreadable = true
+            test.book.addCheese()
+            let window = try await window(showing: test.book)
+            defer { window.close() }
+            let position = SpokenElement.all().first { $0.identifier == "page-position" }
+            #expect(
+                position?.value == "This page has no number until the book can be read again."
+            )
+        }
+
+        /// `BookOpenerTests` has the error that a damaged store comes with.
+        @Test func aBookThatWillNotOpenSaysWhyInWords() async throws {
+            let window = window(of: BookOpener { throw SwiftDataError.loadIssueModelContainer })
+            defer { window.close() }
+            let reason = String(localized: .reasonStoreUnreadable)
+            try await wait { SpokenElement.all().contains { $0.value == reason } }
+        }
+
+        // MARK: Leaving
+
+        /// And so asks for whatever a quit asks for.
+        @Test func closingTheWindowQuits() {
+            #expect(NSApp.delegate?.applicationShouldTerminateAfterLastWindowClosed?(NSApp) == true)
+        }
+
+        @Test func aQuitThatWouldLoseAChangeIsStoppedUnlessTheReaderInsists() throws {
+            let test = try TestOpenBook(cheeses: "Brie")
+            var answers: [UnsavedChangeAlert.Answer] = [.tryAgain, .goBack, .leaveUnsaved]
+            let saveGuard = SaveGuard(opener: BookOpener { test.book }) { trouble in
+                #expect(trouble.error is DiskIsFull)
+                return answers.removeFirst()
+            }
+            var windowsShown = 0
+            saveGuard.showWindow = { windowsShown += 1 }
+            test.disk.isFull = true
+            try test.book.rename(#require(test.book.lastPage), to: "Feta")
+            #expect(saveGuard.applicationShouldTerminate(NSApp) == .terminateCancel)
+            #expect(windowsShown == 1)
+            #expect(test.book.troubles.map(\.kind) == [.saving])
+            #expect(answers == [.leaveUnsaved])
+            #expect(saveGuard.applicationShouldTerminate(NSApp) == .terminateNow)
+
+            test.disk.isFull = false
+            #expect(saveGuard.applicationShouldTerminate(NSApp) == .terminateNow)
+            #expect(try test.savedNames() == ["Feta"])
+        }
+
+        /// The app these tests run in, asked as the Mac asks it.
+        @Test func theAppItselfSavesWhenItIsLeftAndWhenItQuits() throws {
+            guard case .open(let book) = BookOpener.atLaunch.state else {
+                Issue.record("the app has no book open")
+                return
+            }
+            book.addCheese()
+            let cheese = try #require(book.lastPage)
+            book.rename(cheese, to: "Left")
+            #expect(book.hasUnsavedEdits)
+            NotificationCenter.default.post(
+                name: NSApplication.didResignActiveNotification,
+                object: NSApp
+            )
+            #expect(!book.hasUnsavedEdits)
+
+            book.rename(cheese, to: "Quit")
+            #expect(NSApp.delegate?.applicationShouldTerminate?(NSApp) == .terminateNow)
+            #expect(!book.hasUnsavedEdits)
+            book.delete(cheese)
+        }
+
+        // MARK: Working a window
+
+        private func window(
+            showing book: OpenBook,
+            height: CGFloat = 860,
+            announcer: Announcer = Announcer { _ in }
+        ) async throws -> NSWindow {
+            let opener = BookOpener { book }
+            let window = window(of: opener, height: height, announcer: announcer)
+            try await wait { window.contentView?.all(NSTextField.self).isEmpty == false }
+            return window
+        }
+
+        private func window(
+            of opener: BookOpener,
+            height: CGFloat = 860,
+            announcer: Announcer = Announcer { _ in }
+        ) -> NSWindow {
+            let window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 640, height: height),
+                styleMask: [.titled, .closable],
+                backing: .buffered,
+                defer: false
+            )
+            window.isReleasedWhenClosed = false
+            window.contentView = NSHostingView(
+                rootView: BookRoot(opener: opener).environment(\.announcer, announcer)
+            )
+            window.makeKeyAndOrderFront(nil)
+            return window
+        }
+
+        private func press(_ key: String, in window: NSWindow) throws {
+            for type in [NSEvent.EventType.keyDown, .keyUp] {
+                let event = NSEvent.keyEvent(
+                    with: type,
+                    location: .zero,
+                    modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: window.windowNumber,
+                    context: nil,
+                    characters: key,
+                    charactersIgnoringModifiers: key,
+                    isARepeat: false,
+                    keyCode: 7
+                )
+                try window.sendEvent(#require(event))
+            }
+        }
+    }
+#endif

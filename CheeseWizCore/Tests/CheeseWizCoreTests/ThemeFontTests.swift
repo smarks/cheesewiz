@@ -81,9 +81,13 @@ struct ThemeFontTests {
             title: ThemeFont(.title, family: "Missing Title"),
             heading: ThemeFont(.headline, family: "Missing Heading"),
             body: ThemeFont(.body, family: "Missing Body"),
+            bodyStrong: ThemeFont(.body, family: "Missing Strong"),
             caption: ThemeFont(.caption, family: "Missing Caption")
         )
-        let missing = ["Missing Title", "Missing Heading", "Missing Body", "Missing Caption"]
+        let missing = [
+            "Missing Title", "Missing Heading", "Missing Body", "Missing Strong",
+            "Missing Caption",
+        ]
         #expect(fonts.missingFamilies == missing)
     }
 

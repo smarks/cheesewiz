@@ -108,8 +108,10 @@ extension BookSnapshot {
     }
 
     private static func letterHeading(of cheese: Cheese) -> ContentsHeading {
-        guard let first = NameFolding.fold(cheese.name).first, first.isLetter else { return .none }
-        return .letter(String(first).uppercased())
+        guard let letter = NameOrder.firstLetter(ofFolded: NameFolding.fold(cheese.name)) else {
+            return .none
+        }
+        return .letter(String(letter).uppercased())
     }
 
     /// The groups as they fill. Cheeses come in page order, so the rows of each group are

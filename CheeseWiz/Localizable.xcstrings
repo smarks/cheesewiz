@@ -73,26 +73,614 @@
         }
       }
     },
-    "placeholder.body" : {
-      "comment" : "Text of the page shown until the app has cheese pages.",
+    "cheese.new" : {
+      "comment" : "Button that makes a new cheese page.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The pages are blank for now. Cheeses come next."
+            "value" : "New cheese"
           }
         }
       }
     },
-    "placeholder.title" : {
-      "comment" : "Title of the page shown until the app has cheese pages.",
+    "cheese.unnamed" : {
+      "comment" : "Stands in for the name of a cheese that has none yet.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A book of cheeses"
+            "value" : "Unnamed cheese"
+          }
+        }
+      }
+    },
+    "contents.back" : {
+      "comment" : "Button that leads from Contents back to a cheese page. The argument is the cheese's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to %@"
+          }
+        }
+      }
+    },
+    "contents.count" : {
+      "comment" : "How many cheeses the book has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheese"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheeses"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contents.empty" : {
+      "comment" : "Shown in Contents while the book has no cheeses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The book is empty. A new cheese makes its first page."
+          }
+        }
+      }
+    },
+    "contents.last.page" : {
+      "comment" : "Says, for VoiceOver, that a cheese in Contents is the page the reader came from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the page you came from"
+          }
+        }
+      }
+    },
+    "contents.title" : {
+      "comment" : "The book's table of contents, as a heading and as the button that opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contents"
+          }
+        }
+      }
+    },
+    "count.makes" : {
+      "comment" : "How many batches of the cheese were made, at the foot of its page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makes · %lld"
+          }
+        }
+      }
+    },
+    "count.recipes" : {
+      "comment" : "How many recipes the cheese has, at the foot of its page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recipes · %lld"
+          }
+        }
+      }
+    },
+    "count.tastings" : {
+      "comment" : "How many tastings the cheese has, at the foot of its page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastings · %lld"
+          }
+        }
+      }
+    },
+    "delete.cancel" : {
+      "comment" : "Button that keeps the cheese page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "delete.confirm" : {
+      "comment" : "Button that moves the cheese page to Deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Deleted"
+          }
+        }
+      }
+    },
+    "delete.message" : {
+      "comment" : "Under the question that asks whether to move a cheese page to Deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its tastings and makes go with it; its recipes stay in the book. This version cannot bring a page back from Deleted yet."
+          }
+        }
+      }
+    },
+    "delete.title" : {
+      "comment" : "Asks before a cheese page is deleted. The argument is the cheese's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move “%@” to Deleted?"
+          }
+        }
+      }
+    },
+    "editing.done" : {
+      "comment" : "Button in the bar above the page that ends typing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "page.delete" : {
+      "comment" : "Button at the foot of a cheese page. It asks before it does anything.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this cheese…"
+          }
+        }
+      }
+    },
+    "page.description.label" : {
+      "comment" : "Name of the description field, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description"
+          }
+        }
+      }
+    },
+    "page.description.prompt" : {
+      "comment" : "Shown in the description field while it is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description…"
+          }
+        }
+      }
+    },
+    "page.map.none" : {
+      "comment" : "Shown where the map goes while the cheese has no region.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No region yet"
+          }
+        }
+      }
+    },
+    "page.name.label" : {
+      "comment" : "Name of the name field, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "page.name.prompt" : {
+      "comment" : "Shown in the name field while it is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name this cheese"
+          }
+        }
+      }
+    },
+    "page.photos.none" : {
+      "comment" : "Shown beside the empty thumbnails.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No photos yet"
+          }
+        }
+      }
+    },
+    "page.picture.none" : {
+      "comment" : "Shown where the default picture goes while there is none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No picture yet"
+          }
+        }
+      }
+    },
+    "page.values.none" : {
+      "comment" : "Shown for an attribute, or the tags, with no value on this cheese. Some values have “None” in their own names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None yet"
+          }
+        }
+      }
+    },
+    "quit.cancel" : {
+      "comment" : "Button that keeps the app open when a change could not be saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "quit.without.saving" : {
+      "comment" : "Button that quits the app although the last change could not be saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit without saving"
+          }
+        }
+      }
+    },
+    "reason.another.book" : {
+      "comment" : "Why a change was refused: what it was about is no longer in the book.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is not in this book."
+          }
+        }
+      }
+    },
+    "reason.batches.follow.recipe" : {
+      "comment" : "Why a recipe cannot become a dish. The argument is the number of makes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld make follows this recipe, so it cannot become a dish."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld makes follow this recipe, so it cannot become a dish."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "reason.destroyed" : {
+      "comment" : "Why a change was refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It was deleted permanently."
+          }
+        }
+      }
+    },
+    "reason.empty.name" : {
+      "comment" : "Why a name for a value or a tag was refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A name needs at least one character that shows."
+          }
+        }
+      }
+    },
+    "reason.file.missing" : {
+      "comment" : "Why the starter cheeses could not be added: the app itself is damaged.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A file that comes with the app is missing. Installing the app again may put it back."
+          }
+        }
+      }
+    },
+    "reason.folded" : {
+      "comment" : "Why a change was refused: two copies met through iCloud, and the book shows one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is a second copy, and the book keeps the first."
+          }
+        }
+      }
+    },
+    "reason.kind.has.no.places" : {
+      "comment" : "Why a place on the map was refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only a region has a place on the map."
+          }
+        }
+      }
+    },
+    "reason.not.a.make.recipe" : {
+      "comment" : "Why a recipe could not be chosen for a make.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A make follows a make recipe, not a dish."
+          }
+        }
+      }
+    },
+    "reason.not.arrived" : {
+      "comment" : "Why a change was refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has not arrived from your other device yet."
+          }
+        }
+      }
+    },
+    "reason.not.in.deleted" : {
+      "comment" : "Why something could not be restored or deleted permanently.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is not in Deleted."
+          }
+        }
+      }
+    },
+    "reason.not.of.one.kind" : {
+      "comment" : "Why two values, such as a milk and a region, could not be merged.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only two values of the same kind can be merged."
+          }
+        }
+      }
+    },
+    "reason.photo.not.in.gallery" : {
+      "comment" : "Why a photo could not be made the default picture.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The default picture has to be one of the page’s own photos."
+          }
+        }
+      }
+    },
+    "reason.place.out.of.range" : {
+      "comment" : "Why a place on the map was refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is not a place on the globe."
+          }
+        }
+      }
+    },
+    "reason.removed" : {
+      "comment" : "Why a change was refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has been deleted."
+          }
+        }
+      }
+    },
+    "reason.set.aside" : {
+      "comment" : "Why a change was refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A newer version of the app has put it aside."
+          }
+        }
+      }
+    },
+    "reason.store.unreadable" : {
+      "comment" : "Why the book could not be opened or read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file that holds the book could not be read. It may be damaged."
+          }
+        }
+      }
+    },
+    "summary.counts" : {
+      "comment" : "Beside a cheese's name: the number of tastings, then of makes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld · %2$lld"
+          }
+        }
+      }
+    },
+    "summary.empty" : {
+      "comment" : "Beside the name of a cheese with no tastings and no makes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not tasted or made yet"
+          }
+        }
+      }
+    },
+    "summary.makes" : {
+      "comment" : "The number of makes, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld make"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld makes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "summary.rating" : {
+      "comment" : "A rating shown as stars, for VoiceOver. The argument is a number such as 4.5.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rated %@ out of 5"
+          }
+        }
+      }
+    },
+    "summary.tastings" : {
+      "comment" : "The number of tastings, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tasting"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tastings"
+                }
+              }
+            }
           }
         }
       }
@@ -117,6 +705,222 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plain"
+          }
+        }
+      }
+    },
+    "trouble.changing" : {
+      "comment" : "Heads a row about a change that the book refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That change was not made."
+          }
+        }
+      }
+    },
+    "trouble.dismiss" : {
+      "comment" : "Button that takes away a row about something that went wrong.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        }
+      }
+    },
+    "trouble.reading" : {
+      "comment" : "Heads a row shown when the book could not be read again after a change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The book could not be read again, so this may be out of date."
+          }
+        }
+      }
+    },
+    "trouble.retry" : {
+      "comment" : "Button that tries again to save, read, open or fill the book.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        }
+      }
+    },
+    "trouble.saving" : {
+      "comment" : "Heads a row shown while the last change could not be saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last change is not saved. It will be lost if the app closes."
+          }
+        }
+      }
+    },
+    "trouble.seeding" : {
+      "comment" : "Heads a row shown when the starter cheeses could not be put in the book.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The starter cheeses could not be added."
+          }
+        }
+      }
+    },
+    "turn.first.page" : {
+      "comment" : "Why the arrow to the previous page is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "first page"
+          }
+        }
+      }
+    },
+    "turn.last.page" : {
+      "comment" : "Why the arrow to the next page is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "last page"
+          }
+        }
+      }
+    },
+    "turn.next" : {
+      "comment" : "Arrow that turns to the next page, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next page"
+          }
+        }
+      }
+    },
+    "turn.no.page.open" : {
+      "comment" : "Why the page cannot be turned from Contents.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no page open"
+          }
+        }
+      }
+    },
+    "turn.not.numbered" : {
+      "comment" : "Why both arrows are disabled on a new page, in place of its number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This page has no number until the book can be read again."
+          }
+        }
+      }
+    },
+    "turn.only.page" : {
+      "comment" : "Why both arrows are disabled in a book of one page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "only page"
+          }
+        }
+      }
+    },
+    "turn.position" : {
+      "comment" : "The page's number and the number of pages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "page %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "turn.position.at.end" : {
+      "comment" : "The page's number, the number of pages, and why an arrow is disabled, such as “first page”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "page %1$lld of %2$lld · %3$@"
+          }
+        }
+      }
+    },
+    "turn.previous" : {
+      "comment" : "Arrow that turns to the previous page, for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous page"
+          }
+        }
+      }
+    },
+    "unreadable.body" : {
+      "comment" : "Under the heading that says the book could not be opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing in it was changed or deleted."
+          }
+        }
+      }
+    },
+    "unreadable.title" : {
+      "comment" : "Heading shown in place of the book when it will not open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The book could not be opened"
+          }
+        }
+      }
+    },
+    "window.book" : {
+      "comment" : "The Mac app's one window, as its Window menu lists it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Book"
           }
         }
       }

@@ -58,12 +58,28 @@ struct ThemeTests {
             ("chip ink on chip fill", colors.chipInk, colors.chipFill),
         ]
         for (name, text, background) in pairs {
-            let ratio = contrastRatio(
-                text.color(for: appearance.scheme, contrast: appearance.contrast),
-                background.color(for: appearance.scheme, contrast: appearance.contrast)
-            )
+            let ratio = contrastRatio(text, background, in: appearance)
             #expect(ratio >= required, "\(name) is \(ratio) to 1")
         }
+    }
+
+    /// WCAG 2.1 asks 3 to 1 of what shows where a control is.
+    @Test(arguments: Appearance.all)
+    func notebookFieldsAndButtonsStandOut(in appearance: Appearance) {
+        let colors = Theme.notebook.colors
+        let ratio = contrastRatio(colors.outline, colors.paper, in: appearance)
+        #expect(ratio >= 3, "outline on paper is \(ratio) to 1")
+    }
+
+    private func contrastRatio(
+        _ first: ThemeColor,
+        _ second: ThemeColor,
+        in appearance: Appearance
+    ) -> Double {
+        contrastRatio(
+            first.color(for: appearance.scheme, contrast: appearance.contrast),
+            second.color(for: appearance.scheme, contrast: appearance.contrast)
+        )
     }
 
     private func contrastRatio(_ first: Color, _ second: Color) -> Double {
