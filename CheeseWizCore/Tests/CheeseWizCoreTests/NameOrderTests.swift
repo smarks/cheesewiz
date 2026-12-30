@@ -13,6 +13,20 @@ struct NameOrderTests {
         ])
     }
 
+    /// Contents lists them last, and a new cheese is the last page until it has a name.
+    @Test func namesThatBeginWithNoLetterComeLastAsInContents() throws {
+        let testBook = try TestBook()
+        for name in ["", "Zamorano", "1924 Bleu", "Brie", "   "] {
+            testBook.book.addCheese(named: name)
+        }
+        let snapshot = try testBook.book.snapshot()
+        let names = snapshot.cheeses.map(\.name)
+        #expect(names.prefix(2) == ["Brie", "Zamorano"])
+        #expect(Set(names.suffix(3)) == ["", "   ", "1924 Bleu"])
+        let listed = try snapshot.contents(groupedBy: .alphabetical).flatMap(\.rows)
+        #expect(listed.map(\.cheese.recordIdentifier) == snapshot.cheeses.map(\.recordIdentifier))
+    }
+
     @Test func recordsOfOneNameAreOrderedByIdentifier() throws {
         let identifiers = [
             "FFFFFFFF-0000-4000-8000-000000000000", "0A000000-0000-4000-8000-000000000000",

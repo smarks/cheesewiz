@@ -24,6 +24,12 @@ extension Theme {
                 lightHighContrast: 0x7A6E52,
                 darkHighContrast: 0xA8997A
             ),
+            outline: ThemeColor(
+                light: 0x92876B,
+                dark: 0x7D715A,
+                lightHighContrast: 0x7A6E52,
+                darkHighContrast: 0xA8997A
+            ),
             accent: ThemeColor(
                 light: 0x8A5A0C,
                 dark: 0xE0A33A,
@@ -47,8 +53,9 @@ extension Theme {
             title: ThemeFont(.largeTitle, design: .serif, weight: .semibold),
             heading: ThemeFont(.title3, design: .serif, weight: .semibold),
             body: ThemeFont(.body),
+            bodyStrong: ThemeFont(.body, weight: .bold),
             caption: ThemeFont(.caption)
         ),
-        shapes: Shapes(cornerRadius: 8, photoFrame: 4)
+        shapes: Shapes(cornerRadius: 8, chipCornerRadius: 12, photoFrame: 4)
     )
 }

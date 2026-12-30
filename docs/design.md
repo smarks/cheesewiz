@@ -29,7 +29,8 @@ Design choices made while working the mockup up, open to change:
 
 - **The table of contents is a Contents page, and the app is treated as a book.** Each cheese is a page; Contents lists them, and every recipe. Navigation is search, Contents, and turning pages.
 - **The app reopens on the page last read**; with none yet, on page 1; with an empty book, on Contents.
-- **Page order is A to Z by name.** Contents can regroup its listing, but the previous and next arrows always turn alphabetically, so "page 9 of 40" has one meaning.
+- **Page order is A to Z by name.** Contents can regroup its listing, but the previous and next arrows always turn alphabetically, so "page 9 of 40" has one meaning. Names that begin with no letter come last, as they do in Contents, so a new cheese is the last page until it has a name.
+- **The app has one window**, because it has one book, open at one page: no New Window on the Mac, no second window on iPad. Closing the Mac's window saves and quits the app, and its Dock icon opens it again.
 - **One picker serves all five attributes**, and attribute values are records, not code. A sixth attribute later (rind, age) is a line of configuration, not a schema change.
 - **Tags are typed, not picked, and are stored the way attribute values are.** A tag is an attribute value of kind `tag`, so tags get search, Contents grouping, list management and duplicate folding with no second mechanism.
 - **A recipe can belong to several cheeses** (fondue takes Comté and Gruyère), **or to none**; Contents lists every recipe, so none drops out of view.
@@ -294,7 +295,7 @@ The pickers start with working vocabularies (milk: cow, goat, sheep, buffalo; re
 
 The look is one swappable value.
 
-- A `Theme` holds named colors (paper, ink, rule, accent, chip fill, chip ink), fonts (title, heading, body, caption), shapes (corner radius, photo frame) and an optional paper texture.
+- A `Theme` holds named colors (paper, ink, rule, outline, accent, chip fill, chip ink), fonts (title, heading, body, strong body, caption), shapes (corner radii, dash, photo frame), the spacing of a page (its width, margins and the gap between sections) and an optional paper texture.
 - Views read the theme from the SwiftUI environment and use only its names. No view names a color or a font directly; a test fails the build if one does.
 - Two themes ship: **Notebook**, the default, and **Plain**, which uses system fonts and colors. Plain is there to prove the swap works and for anyone who prefers it.
 - A new theme is one new file and one line registering it.

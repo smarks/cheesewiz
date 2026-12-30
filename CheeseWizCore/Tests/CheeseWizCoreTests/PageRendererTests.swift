@@ -437,6 +437,7 @@ struct PageRendererTests {
             title: Fixtures.themeWithItsOwnFonts.fonts.titleDescription,
             heading: Fixtures.themeWithItsOwnFonts.fonts.headingDescription,
             body: Fixtures.themeWithItsOwnFonts.fonts.bodyDescription,
+            bodyStrong: Fixtures.themeWithItsOwnFonts.fonts.bodyStrongDescription,
             caption: ThemeFont(.caption, family: "No Such Family")
         )
         let cheese = SharedCheese(name: "Edam", about: "Text.")

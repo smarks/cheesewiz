@@ -2,7 +2,7 @@
 
 A cheese notebook for iPhone, iPad and Mac: one page per cheese with photos, a region map, attributes, tags, recipes, and logs of what you tasted and made, synced across your own devices through iCloud.
 
-**Status: early.** The app builds and runs on all three, and shows one placeholder page. The [build plan](docs/plan.md) says what comes next.
+**Status: early.** The app builds and runs on all three. It opens on a book of forty cheeses, with pages to name, describe, turn, add and delete, and not much else. The [build plan](docs/plan.md) says what comes next.
 
 - [Design](docs/design.md)
 - [Build plan](docs/plan.md)
@@ -20,7 +20,7 @@ xcodegen generate
 open CheeseWiz.xcodeproj
 ```
 
-Choose My Mac or a simulator beside the run button, and run. Nothing needs setting up for either.
+Choose My Mac or a simulator beside the run button, and run. Nothing needs setting up for either. To try things without touching the book the app keeps, add `-fixtureBook cheeses` to the scheme's launch arguments. It opens a small book kept in memory only; a release build does not have it.
 
 To run it on your own iPhone or iPad:
 

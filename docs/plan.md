@@ -9,8 +9,8 @@ The app will be written by Claude models. "Opus" and "Fable" below are two of th
 | Phase | What | Model | State |
 |---|---|---|---|
 | 0 | Scaffold | Opus | finished 2026-12-29 |
-| 1 | Data model, folding and removal | Fable; the probe needs the owner | not started |
-| 2 | Cheese page, picker, tags, Contents, search | Opus | not started |
+| 1 | Data model, folding and removal | Fable; the probe needs the owner | in progress |
+| 2 | Cheese page, picker, tags, Contents, search | Opus | in progress |
 | 3 | Photos | Opus | not started |
 | 4 | Regions and maps | Opus | not started |
 | 5 | Recipes, tastings, makes | Opus | not started |
@@ -37,7 +37,7 @@ Taken from [Deleks](https://github.com/smarks/deleks), whose `project.yml` is wo
 - **One app, three platforms**: iPhone and iPad from the iOS destination, Mac as a native macOS destination (not Catalyst).
 - **Minimum** iOS 18, iPadOS 18, macOS 15. Bundle id `com.origamisoftware.cheesewiz`.
 - **Configuration**: `Config/Defaults.xcconfig` is tracked; `Config/Local.xcconfig` is not, and overrides team, bundle id prefix, Mac signing identity, display name, iCloud container and the sync switch. Sync is off by default.
-- **Text**: every displayed string in the String Catalog, used through the symbol Xcode generates from its key (`Text(.placeholderTitle)`), so a missing key does not compile. `CheeseWizCore` cannot see those symbols and names a key directly; `StringCatalogTests` checks that each one exists. US spelling.
+- **Text**: every displayed string in the String Catalog, used through the symbol Xcode generates from its key (`Text(.contentsTitle)`), so a missing key does not compile. `CheeseWizCore` cannot see those symbols and names a key directly; `StringCatalogTests` checks that each one exists. US spelling.
 - **Look**: views use theme names only; no raw colors or fonts outside `CheeseWizCore/Sources/CheeseWizCore/Theme/`. `SourceRulesTests` checks this and the text rule. In the app target it flags every string literal except accessibility identifiers, symbol names and preview names; one that is not displayed, such as a settings key, ends its line with `// not displayed`.
 - **The store**: the app target reaches the book only through `Book`, which is made from a container and saves. No file in it names a model context, a query or a fetch, makes a container of its own, or uses Core Data; `SourceRulesTests` checks this, and `SourceRules.swift` lists what it looks for. A screen that held a context could fetch a page out of Deleted or destroy one that stands.
 - **App icon**: drawn by `tools/icon/DrawIcon.swift` in the Notebook theme's colors, so it is changed there and not in the images. The script's first lines say how to run it.
