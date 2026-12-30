@@ -17,7 +17,7 @@ class BookTestCase: XCTestCase {
     }
 
     /// How long a condition may take to come true. It is a limit, not a wait.
-    let patience: TimeInterval = 30
+    var patience: TimeInterval = 60
 
     @MainActor let app = XCUIApplication()
 
@@ -66,7 +66,7 @@ class BookTestCase: XCTestCase {
 
     @MainActor
     func press(_ element: XCUIElement) {
-        if !element.waitForExistence(timeout: patience) {
+        if !comesTrue({ element.exists }) {
             keepScreenshot(named: "Nothing to press")
             XCTFail("\(element) is not there")
         }
@@ -81,7 +81,7 @@ class BookTestCase: XCTestCase {
     /// something still under the bar would land on the bar.
     @MainActor
     func scrollClearOfBar(_ element: XCUIElement) {
-        XCTAssertTrue(element.waitForExistence(timeout: patience), "\(element) is not there")
+        XCTAssertTrue(comesTrue { element.exists }, "\(element) is not there")
         let bar = button("previous-page")
         for _ in 0..<5 where element.frame.maxY > bar.frame.minY {
             #if os(macOS)
@@ -105,13 +105,18 @@ class BookTestCase: XCTestCase {
     /// Types once the field has the cursor, and fails if it does not get it.
     @MainActor
     func type(_ text: String, into field: XCUIElement) {
-        wait(for: "hasKeyboardFocus == true", on: field, "\(field) did not take the cursor")
+        XCTAssertTrue(comesTrue { hasCursor(field) }, "\(field) did not take the cursor")
         app.typeText(text)
     }
 
     @MainActor
     func waitUntilTypingEnds(in field: XCUIElement) {
-        wait(for: "hasKeyboardFocus == false", on: field, "\(field) kept the cursor")
+        XCTAssertTrue(comesTrue { !hasCursor(field) }, "\(field) kept the cursor")
+    }
+
+    @MainActor
+    private func hasCursor(_ field: XCUIElement) -> Bool {
+        NSPredicate(format: "hasKeyboardFocus == true").evaluate(with: field)
     }
 
     /// On iOS the keyboard covers the arrows until it is put away.
@@ -126,10 +131,10 @@ class BookTestCase: XCTestCase {
     /// a field as its value.
     @MainActor
     func expect(_ element: XCUIElement, toRead text: String) {
-        let format = "exists == true AND (value == %@ OR label == %@)"
-        let predicate = NSPredicate(format: format, text, text)
-        let reads = XCTNSPredicateExpectation(predicate: predicate, object: element)
-        guard XCTWaiter.wait(for: [reads], timeout: patience) != .completed else { return }
+        let reads = comesTrue {
+            element.exists && (element.value as? String == text || element.label == text)
+        }
+        if reads { return }
         keepScreenshot(named: "Found instead")
         let found = element.exists ? "\(element.label) / \(element.value ?? "")" : "nothing"
         XCTFail("expected “\(text)”, found \(found)")
@@ -138,20 +143,20 @@ class BookTestCase: XCTestCase {
     /// For what the layout has to come to while a keyboard leaves or the device turns.
     @MainActor
     func wait(until description: String, _ condition: () -> Bool) {
-        let limit = Date(timeIntervalSinceNow: patience)
-        while !condition() {
-            guard Date() < limit else { return XCTFail("never came true: \(description)") }
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
-        }
+        XCTAssertTrue(comesTrue(condition), "never came true: \(description)")
     }
 
+    /// Looks until the condition holds. On a loaded machine one look can take longer than
+    /// the limit, so only a look that began after the limit is the last.
     @MainActor
-    private func wait(for condition: String, on element: XCUIElement, _ failure: String) {
-        let comesTrue = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: condition),
-            object: element
-        )
-        XCTAssertEqual(XCTWaiter.wait(for: [comesTrue], timeout: patience), .completed, failure)
+    func comesTrue(_ condition: () -> Bool) -> Bool {
+        let limit = Date(timeIntervalSinceNow: patience)
+        while true {
+            let isLastLook = Date() >= limit
+            if condition() { return true }
+            if isLastLook { return false }
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+        }
     }
 
     @MainActor

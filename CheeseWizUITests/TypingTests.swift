@@ -84,7 +84,7 @@
             lineHeight = descriptionField.frame.height / 2
             press(descriptionField)
             XCTAssertTrue(
-                app.keyboards.firstMatch.waitForExistence(timeout: patience),
+                comesTrue { app.keyboards.firstMatch.exists },
                 "no keyboard on the screen: is a hardware keyboard connected?"
             )
         }

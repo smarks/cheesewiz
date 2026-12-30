@@ -82,7 +82,7 @@ final class CheesePageTests: BookTestCase {
             press(button("new-cheese-button"))
             type("Gouda", into: nameField)
             XCUIDevice.shared.press(.home)
-            XCTAssertTrue(app.wait(for: .runningBackground, timeout: patience))
+            XCTAssertTrue(comesTrue { app.state == .runningBackground })
             app.terminate()
             launch(.keptOnDisk)
             expect(nameField, toRead: "Gouda")
@@ -107,7 +107,7 @@ final class CheesePageTests: BookTestCase {
     @MainActor
     private func expectRoomForTheTroubleAndThePage(named name: String) {
         let trouble = element("trouble")
-        XCTAssertTrue(trouble.waitForExistence(timeout: patience), "no trouble is shown")
+        XCTAssertTrue(comesTrue { trouble.exists }, "no trouble is shown")
         // The bar lies over the page, and stays when the page has no room above it.
         wait(until: "the page has room") {
             nameField.frame.midY < button("next-page").frame.minY
