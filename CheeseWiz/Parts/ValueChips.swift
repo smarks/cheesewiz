@@ -1,44 +1,54 @@
 import CheeseWizCore
 import SwiftUI
 
-/// The values of one kind that a cheese has, as chips. VoiceOver reads the kind and its
-/// values as one element.
+/// The names of values, as chips on as many lines as they need.
 struct ValueChips: View {
-    let kind: AttributeKind
     let names: [String]
-    var alignment: HorizontalAlignment = .leading
+    let alignment: HorizontalAlignment
 
     var body: some View {
-        FlowLayout(alignment: alignment) {
+        ChipLines(alignment: alignment) {
             if names.isEmpty {
-                Text(.pageValuesNone).quietText().padding(.vertical, Chip.verticalPadding)
+                Text(.pageValuesNone).quietText().padding(.vertical, chipPadding)
             }
-            ForEach(names, id: \.self) { Chip(name: $0) }
+            ForEach(names, id: \.self) { name in
+                Text(name).padding(.vertical, chipPadding).padding(.horizontal, 10).chip()
+            }
         }
-        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
-        .accessibilityElement(children: .ignore)
-        // On the Mac an element with no role has no value.
-        .accessibilityAddTraits(.isStaticText)
-        .accessibilityLabel(Text(kind.label))
-        .accessibilityValue(
-            names.isEmpty ? Text(.pageValuesNone) : Text(names.formatted(.list(type: .and)))
-        )
-        .accessibilityIdentifier("values-\(kind.key)")
+    }
+
+    private let chipPadding: CGFloat = 3
+}
+
+/// Chips across the whole width, on as many lines as they need, kept to one edge.
+struct ChipLines<Chips: View>: View {
+    let alignment: HorizontalAlignment
+    @ViewBuilder let chips: Chips
+
+    var body: some View {
+        FlowLayout(alignment: alignment) { chips }
+            .frame(
+                maxWidth: .infinity,
+                alignment: Alignment(horizontal: alignment, vertical: .center)
+            )
     }
 }
 
-private struct Chip: View {
-    let name: String
+extension View {
+    /// The look of a chosen value.
+    func chip() -> some View { modifier(ChipLook()) }
+}
+
+private struct ChipLook: ViewModifier {
     @Environment(\.theme) private var theme
 
-    static let verticalPadding: CGFloat = 3
-
-    var body: some View {
-        Text(name)
+    func body(content: Content) -> some View {
+        content
             .font(theme.fonts.caption)
             .foregroundStyle(theme.colors.chipInk)
-            .padding(.horizontal, 10)
-            .padding(.vertical, Self.verticalPadding)
-            .background(theme.colors.chipFill, in: .rect(cornerRadius: theme.shapes.chipCornerRadius))
+            .background(
+                theme.colors.chipFill,
+                in: .rect(cornerRadius: theme.shapes.chipCornerRadius)
+            )
     }
 }

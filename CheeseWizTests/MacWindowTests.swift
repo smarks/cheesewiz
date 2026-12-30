@@ -18,14 +18,18 @@
             let brie = try #require(test.book.lastPage)
             let window = try await window(showing: test.book)
             defer { window.close() }
-            try press("x", in: window)
+            try window.press("x")
+            #expect(brie.name == "Brie")
+            // Nor after a menu has been open.
+            window.letItsPageAnswer()
+            try window.press("x")
             #expect(brie.name == "Brie")
 
             // The same key does reach a field that has been clicked.
             let field = try #require(window.contentView?.all(NSTextField.self).first)
             window.makeFirstResponder(field)
             field.currentEditor()?.selectedRange = NSRange(location: 4, length: 0)
-            try press("x", in: window)
+            try window.press("x")
             #expect(brie.name == "Briex")
         }
 
@@ -160,7 +164,7 @@
             let fields = SpokenElement.all().filter {
                 [kAXTextFieldRole, kAXTextAreaRole].contains($0.role)
             }
-            #expect(fields.map(\.label) == ["Name", "Description"])
+            #expect(fields.map(\.label) == ["Name", "Description", "Add a tag", "Search"])
         }
 
         /// UI tests read the value of an element as VoiceOver does.
@@ -238,6 +242,30 @@
             #expect(try test.savedNames() == ["Feta"])
         }
 
+        @Test func aQuitThatWouldLosePhotosIsStoppedUnlessTheReaderInsists() throws {
+            let test = try TestOpenBook(cheeses: "Brie")
+            let brie = try #require(test.book.lastPage)
+            var asked: [Int] = []
+            var answers = [false, true]
+            let saveGuard = SaveGuard(
+                opener: BookOpener { test.book },
+                leavesPhotos: { count in
+                    asked.append(count)
+                    return answers.removeFirst()
+                },
+                ask: { _ in .goBack }
+            )
+            #expect(saveGuard.applicationShouldTerminate(NSApp) == .terminateNow)
+            let imports = test.book.photoImports
+            imports.add([.neverComing(), .neverComing()], to: .cheese(brie), in: test.book)
+            #expect(saveGuard.applicationShouldTerminate(NSApp) == .terminateCancel)
+            #expect(saveGuard.applicationShouldTerminate(NSApp) == .terminateNow)
+            #expect(asked == [2, 2])
+            imports.cancel(for: .cheese(brie))
+            #expect(saveGuard.applicationShouldTerminate(NSApp) == .terminateNow)
+            #expect(asked.count == 2)
+        }
+
         /// The app these tests run in, asked as the Mac asks it.
         @Test func theAppItselfSavesWhenItIsLeftAndWhenItQuits() throws {
             guard case .open(let book) = BookOpener.atLaunch.state else {
@@ -278,36 +306,10 @@
             height: CGFloat = 860,
             announcer: Announcer = Announcer { _ in }
         ) -> NSWindow {
-            let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 640, height: height),
-                styleMask: [.titled, .closable],
-                backing: .buffered,
-                defer: false
+            .showing(
+                BookRoot(opener: opener).environment(\.announcer, announcer),
+                height: height
             )
-            window.isReleasedWhenClosed = false
-            window.contentView = NSHostingView(
-                rootView: BookRoot(opener: opener).environment(\.announcer, announcer)
-            )
-            window.makeKeyAndOrderFront(nil)
-            return window
-        }
-
-        private func press(_ key: String, in window: NSWindow) throws {
-            for type in [NSEvent.EventType.keyDown, .keyUp] {
-                let event = NSEvent.keyEvent(
-                    with: type,
-                    location: .zero,
-                    modifierFlags: [],
-                    timestamp: ProcessInfo.processInfo.systemUptime,
-                    windowNumber: window.windowNumber,
-                    context: nil,
-                    characters: key,
-                    charactersIgnoringModifiers: key,
-                    isARepeat: false,
-                    keyCode: 7
-                )
-                try window.sendEvent(#require(event))
-            }
         }
     }
 #endif

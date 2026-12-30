@@ -66,16 +66,14 @@ public struct SearchIndex {
     private let container: ModelContainer
 
     public init(_ snapshot: BookSnapshot) throws {
-        let context = snapshot.context
-        container = context.container
+        container = snapshot.context.container
+        try Self.fetchLogs(in: snapshot.context)
         var recipeTexts: [ObjectIdentifier: FoldedText] = [:]
         for recipe in snapshot.recipes {
             let text = [recipe.name, recipe.ingredients, recipe.steps].joined(separator: "\n")
             recipeTexts[ObjectIdentifier(recipe)] = FoldedText(folding: text)
         }
         var valueTexts: [ObjectIdentifier: FoldedText] = [:]
-        let tastings = try Self.logs(Tasting.self, in: context, on: \.cheese, dated: \.date)
-        let entries = try Self.logs(JournalEntry.self, in: context, on: \.cheese, dated: \.date)
 
         pages = snapshot.cheeses.map { cheese in
             var places: [(SearchMatch, FoldedText)] = [(.name, FoldedText(folding: cheese.name))]
@@ -89,31 +87,28 @@ public struct SearchIndex {
             for recipe in snapshot.recipes(of: cheese) {
                 if let text = recipeTexts[ObjectIdentifier(recipe)] { places.append((.recipe(recipe), text)) }
             }
-            for tasting in tastings[ObjectIdentifier(cheese)] ?? [] {
+            for tasting in snapshot.tastings(of: cheese) {
                 places.append((.tasting(tasting), FoldedText(folding: tasting.notes)))
             }
-            for entry in entries[ObjectIdentifier(cheese)] ?? [] {
+            // The journals are read together, whichever batch each is of.
+            let entries = snapshot.batches(of: cheese).flatMap(snapshot.journalEntries)
+            for entry in LogOrder.newestFirst(entries, dated: \.day) {
                 places.append((.journalEntry(entry), FoldedText(folding: entry.text)))
             }
             return Page(cheese: cheese, places: places)
         }
     }
 
-    /// The logs of one kind by the cheese each belongs to, newest first, read in one
-    /// fetch. Asking each cheese for its logs would be a read apiece.
-    private static func logs<Log: BookRecord>(
-        _ model: Log.Type,
-        in context: ModelContext,
-        on cheese: KeyPath<Log, Cheese?>,
-        dated date: KeyPath<Log, Date>
-    ) throws -> [ObjectIdentifier: [Log]] {
-        var ofCheeses: [ObjectIdentifier: [Log]] = [:]
-        for log in LogOrder.newestFirst(try context.fetch(FetchDescriptor<Log>()), dated: date) {
-            if let page = log[keyPath: cheese] {
-                ofCheeses[ObjectIdentifier(page), default: []].append(log)
-            }
-        }
-        return ofCheeses
+    /// Brings what the snapshot is about to be asked for into memory in a few reads. Left to
+    /// itself, each cheese would read its own from the store, which with 1,000 cheeses takes
+    /// longer than all the rest.
+    private static func fetchLogs(in context: ModelContext) throws {
+        var cheeses = FetchDescriptor<Cheese>()
+        cheeses.relationshipKeyPathsForPrefetching = [\.tastings, \.batches, \.recipes]
+        _ = try context.fetch(cheeses)
+        var batches = FetchDescriptor<Batch>()
+        batches.relationshipKeyPathsForPrefetching = [\.journalEntries]
+        _ = try context.fetch(batches)
     }
 
     /// The cheeses a query finds. A query is its words, with case and accents ignored;

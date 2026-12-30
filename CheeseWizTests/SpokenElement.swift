@@ -15,15 +15,16 @@
         /// Measured from the top left corner of the first screen.
         let frame: CGRect
 
-        /// Every element in the app's windows, the front window's first.
+        /// Every element in the app's windows, the front window's first, or those of one window:
+        /// tests that run at the same time have windows of their own.
         @MainActor
-        static func all() -> [SpokenElement] {
+        static func all(in window: NSWindow? = nil) -> [SpokenElement] {
             askFromOutside()
             // The app is no part of its windows, though something in one may name it as a
             // child.
             var met: Met = [ObjectIdentifier(NSApp): NSApp]
             return NSApp.windows
-                .filter(\.isVisible)
+                .filter { $0.isVisible && (window == nil || $0 === window) }
                 .sorted { $0.orderedIndex < $1.orderedIndex }
                 .flatMap { elements(from: $0, met: &met) }
         }

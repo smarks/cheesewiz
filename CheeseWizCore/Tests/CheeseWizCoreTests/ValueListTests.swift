@@ -272,6 +272,23 @@ struct ValueListTests {
         #expect([jura.latitude, jura.longitude, jura.spanMeters] == [nil, nil, nil])
     }
 
+    /// A place that it has already stays.
+    @Test func aRegionWithoutAPlaceTakesThatOfTheOneMergedIntoIt() throws {
+        let region = try testBook.kind("region")
+        let alps = try RegionPlace(latitude: 46, longitude: 7, spanMeters: 300_000)
+        let jura = try RegionPlace(latitude: 46.7, longitude: 5.9, spanMeters: 90_000)
+        let kept = try book.value(ofKind: region, named: "Franche-Comté")
+        let pinned = try book.value(ofKind: region, named: "Jura")
+        try book.setPlace(jura, of: pinned)
+        try book.merge(pinned, into: kept)
+        #expect(kept.place == jura)
+
+        let other = try book.value(ofKind: region, named: "Alps")
+        try book.setPlace(alps, of: other)
+        try book.merge(other, into: kept)
+        #expect(kept.place == jura)
+    }
+
     @Test func aValueWithoutAllThreeOfItsNumbersHasNoPlace() throws {
         let jura = try book.value(ofKind: testBook.kind("region"), named: "Jura")
         jura.latitude = 46.7

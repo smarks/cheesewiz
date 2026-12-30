@@ -43,6 +43,7 @@ extension OpenBook {
     static func atLaunch(
         arguments: [String] = ProcessInfo.processInfo.arguments,
         applicationSupport: URL = .applicationSupportDirectory,
+        exportFolder: URL = PhotoExports.folder,
         defaults: UserDefaults = .standard
     ) throws -> OpenBook {
         #if DEBUG
@@ -50,11 +51,12 @@ extension OpenBook {
                 return try fixture.open()
             }
         #endif
+        PhotoExports.remove(exportFolder)
         return try OpenBook(
             container: container(in: applicationSupport.appending(path: "Book")),  // not displayed
             lastPageRead: LastPageRead(defaults: defaults),
-            // Without photos until phase 3 of docs/plan.md brings them.
-            starterContent: { try StarterContent(set: .bundled(), photos: .none) }
+            starterContent: { try StarterContent(set: .bundled(), photos: .bundled()) },
+            exportFolder: exportFolder
         )
     }
 

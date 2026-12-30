@@ -135,9 +135,9 @@ struct SearchTests {
 
     @Test func theNewestLogThatHoldsTheWordIsTheOneReported() throws {
         let cheese = book.addCheese()
-        let older = try book.addTasting(to: cheese, on: moment(1_000))
-        let newer = try book.addTasting(to: cheese, on: moment(2_000))
-        let newest = try book.addTasting(to: cheese, on: moment(3_000))
+        let older = try book.addTasting(to: cheese, on: day("2026-10-01"))
+        let newer = try book.addTasting(to: cheese, on: day("2026-10-02"))
+        let newest = try book.addTasting(to: cheese, on: day("2026-10-03"))
         older.notes = "grassy"
         newer.notes = "Grassy again"
         newest.notes = "sharp"
@@ -233,7 +233,7 @@ struct SearchTests {
 
     @Test func aLogThatHasNotArrivedIsNotRead() throws {
         let cheese = book.addCheese()
-        let tasting = testBook.insert(Tasting(date: .now, recordIdentifier: UnsetValue.identifier))
+        let tasting = testBook.insert(Tasting(day: .today,recordIdentifier: UnsetValue.identifier))
         tasting.notes = "halfway"
         tasting.cheese = cheese
         #expect(try search("halfway").isEmpty)
@@ -462,13 +462,13 @@ struct SearchTests {
     @Test func aTastingIsNamedBeforeAJournalEntryAndTheNewestEntryBeforeAnOlderOne() throws {
         let cheese = book.addCheese(named: "Tomme")
         let batch = try testBook.addBatch(to: cheese)
-        let older = try book.addJournalEntry(to: batch, on: moment(1_000))
+        let older = try book.addJournalEntry(to: batch, on: day("2026-10-01"))
         older.text = "smoky cellar"
-        let newest = try book.addJournalEntry(to: batch, on: moment(3_000))
+        let newest = try book.addJournalEntry(to: batch, on: day("2026-10-03"))
         newest.text = "Cellar turned, smoky"
-        let middle = try book.addJournalEntry(to: batch, on: moment(2_000))
+        let middle = try book.addJournalEntry(to: batch, on: day("2026-10-02"))
         middle.text = "cellar"
-        let tasting = try book.addTasting(to: cheese, on: moment(500))
+        let tasting = try book.addTasting(to: cheese, on: day("2026-09-30"))
         tasting.notes = "smoky"
 
         #expect(try search("cellar").map(\.matches) == [[.journalEntry(newest)]])

@@ -15,7 +15,8 @@
 			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
-				<!-- Information that only the app itself can read: the page last read. -->
+				<!-- Information that only the app itself can read: the page last read, and
+				     the theme chosen. -->
 				<string>CA92.1</string>
 			</array>
 		</dict>

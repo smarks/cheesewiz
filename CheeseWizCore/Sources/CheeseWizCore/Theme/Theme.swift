@@ -82,6 +82,8 @@ public struct Theme: Identifiable, Sendable {
         public let pageMargin = CGSize(width: 18, height: 12)
         /// Between one section of a page and the next.
         public let sectionGap: CGFloat = 14
+        /// Between things that belong together, and around text on a background of its own.
+        public let gap: CGFloat = 8
     }
 }
 

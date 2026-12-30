@@ -128,7 +128,7 @@ enum Page {
 }
 
 /// The four kinds of record a photo can belong to.
-enum PhotoOwner {
+public enum PhotoOwner {
     case cheese(Cheese)
     case recipe(Recipe)
     case tasting(Tasting)

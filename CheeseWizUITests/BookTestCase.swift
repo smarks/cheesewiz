@@ -12,6 +12,9 @@ class BookTestCase: XCTestCase {
         case fullDisk
         case newOnDisk
         case keptOnDisk
+        case recipes
+        case regions
+        case photos
         /// Not a name the app knows, so that no book can be opened.
         case noSuchBook
     }
@@ -25,9 +28,20 @@ class BookTestCase: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// The Mac has no text sizes, and ignores the request.
+    /// The Mac has no text sizes, and ignores the request for the largest. Typing is saved
+    /// whenever it pauses, unless a test has something else to see saving.
+    ///
+    /// Before each press XCTest waits until as many animations have ended as have begun. Of
+    /// one that is cut short, such as the fade of a button that leaves the bar as it is
+    /// pressed, iOS now and then tells the beginning twice and the end once. XCTest then
+    /// waits a minute before every press, though the app is at rest. Without animations
+    /// there is nothing to count, so a test has them only where it is about a movement: of
+    /// the keyboard, of the page under what is typed, of a swipe or of the turned device.
     @MainActor
-    func launch(_ fixture: Fixture, inLargestText: Bool = false) {
+    func launch(
+        _ fixture: Fixture, inLargestText: Bool = false, savesAtPauses: Bool = true,
+        animates: Bool = false
+    ) {
         #if os(iOS)
             // A test that turned the device and then failed leaves it turned, even for the
             // next run.
@@ -38,6 +52,8 @@ class BookTestCase: XCTestCase {
             // Without this the Mac may reopen the windows of an earlier run.
             "-ApplePersistenceIgnoreState", "YES",
         ]
+        if !savesAtPauses { app.launchArguments.append("-endlessTypingPause") }
+        if !animates { app.launchArguments.append("-withoutAnimations") }
         if inLargestText {
             app.launchArguments += [
                 "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
@@ -51,6 +67,9 @@ class BookTestCase: XCTestCase {
     @MainActor var nameField: XCUIElement { element("cheese-name") }
     @MainActor var descriptionField: XCUIElement { element("cheese-description") }
     @MainActor var position: XCUIElement { element("page-position") }
+    @MainActor var tagNames: [String] {
+        app.buttons.matching(identifier: "tag").allElementsBoundByIndex.map(\.label)
+    }
 
     @MainActor
     func element(_ identifier: String) -> XCUIElement {
@@ -77,21 +96,89 @@ class BookTestCase: XCTestCase {
         #endif
     }
 
-    /// Scrolls the page until this part of it is above the bar at the foot. A press on
-    /// something still under the bar would land on the bar.
+    /// Scrolls a screen up or down until all of this part of it is in sight: clear of the bar
+    /// above, of the keyboard, and of the bar at the foot of a cheese's page. What lies under
+    /// that bar counts as hittable, and a press on it would land on the bar.
+    ///
+    /// It moves by no more than it has to, where a swipe would throw it by most of a screen.
     @MainActor
-    func scrollClearOfBar(_ element: XCUIElement) {
-        XCTAssertTrue(comesTrue { element.exists }, "\(element) is not there")
-        let bar = button("previous-page")
-        for _ in 0..<5 where element.frame.maxY > bar.frame.minY {
+    func scrollIntoReach(_ element: XCUIElement) {
+        wait(until: "\(element) is there") { element.exists }
+        let window = app.windows.firstMatch
+        for _ in 0..<20 {
+            let (frame, top) = (element.frame, window.frame.minY + 100)
+            let foot = footOfSight
+            let distance =
+                if frame.maxY > foot { frame.maxY - foot + 20 } else if frame.minY < top {
+                    frame.minY - top - 20
+                } else { CGFloat(0) }
+            guard distance != 0 else {
+                XCTAssertTrue(element.isHittable, "\(element) is covered")
+                return
+            }
+            let longest = window.frame.height / 3
+            let step = max(-longest, min(distance, longest))
             #if os(macOS)
-                app.windows.firstMatch.scroll(byDeltaX: 0, deltaY: -200)
+                window.scroll(byDeltaX: 0, deltaY: -step)
             #else
-                app.swipeUp()
+                // In the page's margin, where a finger presses nothing.
+                let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
+                start.press(
+                    forDuration: 0, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -step)),
+                    withVelocity: .slow, thenHoldForDuration: 0.2
+                )
             #endif
         }
-        XCTAssertLessThanOrEqual(element.frame.maxY, bar.frame.minY, "the page did not scroll")
+        keepScreenshot(named: "Out of reach")
+        XCTFail("\(element) was not reached")
     }
+
+    /// Where what can be pressed ends: at the bar at the foot, if the screen has one, or at
+    /// the keyboard over it.
+    @MainActor private var footOfSight: CGFloat {
+        var foot = app.windows.firstMatch.frame.maxY
+        let bar = button("previous-page")
+        if bar.exists { foot = min(foot, bar.frame.minY) }
+        #if os(iOS)
+            let keyboard = app.keyboards.firstMatch
+            // The words it suggests stand above its own frame.
+            if keyboard.exists { foot = min(foot, keyboard.frame.minY - 60) }
+        #endif
+        return foot
+    }
+
+    @MainActor
+    func choose(_ option: String, in menu: XCUIElement) {
+        press(menu)
+        press(itemOfOpenMenu(option))
+    }
+
+    @MainActor
+    func itemOfOpenMenu(_ title: String) -> XCUIElement {
+        #if os(macOS)
+            app.menuItems[title].firstMatch
+        #else
+            app.buttons[title].firstMatch
+        #endif
+    }
+
+    @MainActor
+    func goBack() {
+        #if os(iOS)
+            press(app.navigationBars.buttons["BackButton"].firstMatch)
+        #else
+            press(app.toolbars.buttons["Back"].firstMatch)
+        #endif
+    }
+
+    #if os(iOS)
+        @MainActor
+        func leaveAndEndTheApp() {
+            XCUIDevice.shared.press(.home)
+            wait(until: "the app is left") { app.state == .runningBackground }
+            app.terminate()
+        }
+    #endif
 
     @MainActor
     func doublePress(_ element: XCUIElement) {

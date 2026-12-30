@@ -7,7 +7,7 @@ struct BookRoot: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: screens) {
             Group {
                 switch opener.state {
                 case .open(let book): OpenBookView(book: book)
@@ -16,15 +16,43 @@ struct BookRoot: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .navigationDestination(for: Screen.self) { screen in
+                if let book { OpenScreenView(book: book, screen: screen) }
+            }
             // Behind the keyboard too, which lets what is under its edges show.
             .background { Rectangle().fill(theme.colors.paper).ignoresSafeArea() }
-            #if os(macOS)
-                .background { OpeningFocus() }
-            #endif
         }
+        #if os(macOS)
+            // Behind the screens too, or the first field of one that opens gets the keys.
+            .background { OpeningFocus() }
+        #endif
         .font(theme.fonts.body)
         .foregroundStyle(theme.colors.ink)
         .tint(theme.colors.accent)
+    }
+
+    private var book: OpenBook? {
+        if case .open(let book) = opener.state { book } else { nil }
+    }
+
+    private var screens: Binding<[Screen]> {
+        Binding { book?.screens ?? [] } set: { book?.screens = $0 }
+    }
+}
+
+/// A screen on top of the place, under the same rows of trouble and on the same paper.
+private struct OpenScreenView: View {
+    let book: OpenBook
+    let screen: Screen
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TroubleList(book: book)
+            ScreenView(book: book, screen: screen)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background { Rectangle().fill(theme.colors.paper).ignoresSafeArea() }
     }
 }
 
@@ -48,7 +76,11 @@ private struct OpenBookView: View {
         #if os(iOS)
             .toolbarBackground(theme.colors.paper, for: .navigationBar)
             .onChange(of: scenePhase) {
-                if scenePhase != .active { book.saveEdits() }
+                switch scenePhase {
+                case .background: book.saveEdits()
+                case .inactive: book.saveRecords()
+                default: break
+                }
             }
         #else
             .toolbarBackground(theme.colors.paper, for: .windowToolbar)

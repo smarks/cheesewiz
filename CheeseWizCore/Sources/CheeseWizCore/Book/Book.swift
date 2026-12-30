@@ -71,25 +71,25 @@ public struct Book {
     }
 
     @discardableResult
-    public func addTasting(to cheese: Cheese, on date: Date = .now) throws -> Tasting {
+    public func addTasting(to cheese: Cheese, on day: Day = .today) throws -> Tasting {
         try requireInBook(cheese, RemovalLedger(in: context))
-        let tasting = inserted(Tasting(date: date))
+        let tasting = inserted(Tasting(day: day))
         tasting.cheese = cheese
         return tasting
     }
 
     @discardableResult
-    public func addBatch(to cheese: Cheese, madeOn date: Date = .now) throws -> Batch {
+    public func addBatch(to cheese: Cheese, madeOn day: Day = .today) throws -> Batch {
         try requireInBook(cheese, RemovalLedger(in: context))
-        let batch = inserted(Batch(madeOn: date))
+        let batch = inserted(Batch(madeOn: day))
         batch.cheese = cheese
         return batch
     }
 
     @discardableResult
-    public func addJournalEntry(to batch: Batch, on date: Date = .now) throws -> JournalEntry {
+    public func addJournalEntry(to batch: Batch, on day: Day = .today) throws -> JournalEntry {
         try requireInBook(pageOf: batch, RemovalLedger(in: context))
-        let entry = inserted(JournalEntry(date: date))
+        let entry = inserted(JournalEntry(day: day))
         entry.batch = batch
         return entry
     }
@@ -131,21 +131,14 @@ public struct Book {
         batch.recipe = recipe
     }
 
-    /// Changes a recipe's kind. A make recipe that batches follow cannot become a dish:
-    /// each of those batches would be left following a recipe that makes no cheese.
+    /// Changes a recipe's kind, unless batches follow it as what it is.
     public func changeKind(
         of recipe: Recipe,
         to kind: RecipeKind,
         at date: Date = .now
     ) throws {
         try requireHere(recipe)
-        // Nothing to change, and so nothing to refuse: a dish that a batch from another
-        // device follows is not turned away for staying a dish.
-        guard recipe.kind != kind else { return }
-        let followers = (recipe.batches ?? []).filter(\.isPresent).count
-        guard kind != .dish || followers == 0 else {
-            throw BookError.batchesFollowRecipe(followers)
-        }
+        if let problem = recipe.problem(withChangingKindTo: kind) { throw problem }
         recipe.changeKind(to: kind, at: date)
     }
 
@@ -215,7 +208,7 @@ public struct Book {
     /// reader keeps. The merged value is hidden behind the kept one, which from then on
     /// shows on every page where either showed just before, and on no other. It is the
     /// fold the pass makes of two duplicates, made by hand; nothing is moved and nothing
-    /// destroyed.
+    /// destroyed. A region without a place takes the one of the region merged into it.
     ///
     /// A starter value unticked on a starter cheese is recorded as removed there, and
     /// one such record hides the whole merged value on that cheese. Where the other of
@@ -251,6 +244,7 @@ public struct Book {
             record(.restore, about: target, ledger, at: date)
         }
         mergedFamily[0].mergedIntoIdentifier = keptFamily[0].recordIdentifier
+        if keptFamily[0].place == nil { keptFamily[0].place = mergedFamily[0].place }
     }
 
     /// Sets where the map pins a region, or with nil takes the pin away. The place is

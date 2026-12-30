@@ -121,5 +121,5 @@ public struct RegionPlace: Hashable, Sendable {
     private static let latitudes = -90.0...90.0
     private static let longitudes = -180.0...180.0
     /// The way round the earth at the equator.
-    private static let longestSpanMeters = 40_075_017.0
+    static let longestSpanMeters = 40_075_017.0
 }

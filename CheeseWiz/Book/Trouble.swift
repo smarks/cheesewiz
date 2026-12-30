@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 
 /// Something that went wrong with the open book. It is shown until it is dealt with.
-struct Trouble: Identifiable {
+struct Trouble: Identifiable, Error {
     enum Kind {
         /// The last change is in the book but not yet on disk.
         case saving

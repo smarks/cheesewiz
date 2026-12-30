@@ -36,6 +36,9 @@ targets:
     supportedDestinations: [iOS, macOS]
     sources:
       - CheeseWiz
+      # Settings shows it, and the App Store listing links to it.
+      - path: PRIVACY.md
+        buildPhase: resources
     dependencies:
       - package: CheeseWizCore
     settings:
@@ -45,6 +48,11 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: $(APP_DISPLAY_NAME)
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.food-and-drink
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        # What iOS shows when it asks: the first time a photo is taken here, and the first time
+        # photos are exported to the Photos app. Not for iOS alone, since Xcode warns of a Mac
+        # app that has them empty.
+        INFOPLIST_KEY_NSCameraUsageDescription: The photos you take here are added to your book.
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: The photos you choose to export are saved to your Photos library.
         "INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphone*]": YES
         "INFOPLIST_FILE[sdk=iphone*]": Config/iOS-Info.plist
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight

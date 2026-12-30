@@ -7,7 +7,8 @@ public final class Tasting: BookRecord {
     public private(set) var recordIdentifier: UUID = UnsetValue.identifier
     public private(set) var createdDate: Date = UnsetValue.date
 
-    public var date: Date = UnsetValue.date
+    /// What is stored of `day`.
+    private var date: Date = UnsetValue.date
     /// The stars of `rating`. Stored as a number, which CloudKit keeps as it is.
     private var ratingStars: Int?
     public var whereBought: String = ""
@@ -20,10 +21,15 @@ public final class Tasting: BookRecord {
     @Relationship(deleteRule: .cascade, inverse: \Photo.tasting)
     private(set) var photos: [Photo]? = []
 
-    init(date: Date, recordIdentifier: UUID = UUID(), createdDate: Date = .now) {
+    init(day: Day, recordIdentifier: UUID = UUID(), createdDate: Date = .now) {
         self.recordIdentifier = recordIdentifier
         self.createdDate = createdDate
-        self.date = date
+        date = day.stored
+    }
+
+    public var day: Day {
+        get { Day(stored: date) }
+        set { date = newValue.stored }
     }
 
     /// Nil for a tasting that was not rated.

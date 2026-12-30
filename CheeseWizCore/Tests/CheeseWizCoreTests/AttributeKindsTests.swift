@@ -6,7 +6,7 @@ import Testing
 struct AttributeKindsTests {
     @Test func theBundledKindsAreTheFiveAttributesAndTagsInPageOrder() throws {
         let kinds = try AttributeKinds.bundled()
-        #expect(kinds.all.map(\.key) == ["category", "region", "rennet", "milk", "texture", "tag"])
+        #expect(kinds.all.map(\.key) == ["category", "region", "milk", "texture", "rennet", "tag"])
     }
 
     @Test func onlyRegionLooksPlacesUpAndOnlyTagsAreTyped() throws {

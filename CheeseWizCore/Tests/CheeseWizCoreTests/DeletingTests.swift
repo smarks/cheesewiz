@@ -177,7 +177,7 @@ struct DeletingTests {
         let unfolded = try testBook.starterCheese("cheese.comte", named: "Comté", created: 3)
         try fill(keeper)
         _ = try testBook.addPhoto(to: .tasting(try testBook.addTasting(to: keeper)))
-        let copyTasting = testBook.insert(Tasting(date: .now))
+        let copyTasting = testBook.insert(Tasting(day: .today))
         copyTasting.cheese = copy
         _ = try testBook.starterPhoto("photo.comte-1", on: copy)
         let other = try testBook.starterCheese("cheese.brie", named: "Brie", created: 4)
@@ -506,11 +506,11 @@ struct DeletingTests {
     private func cheeseOutOfTheBook(_ absence: Absence) throws -> Cheese {
         let home = absence == .anotherContext ? try TestBook() : testBook
         func dressed(_ cheese: Cheese) -> Cheese {
-            let tasting = home.insert(Tasting(date: .now))
+            let tasting = home.insert(Tasting(day: .today))
             tasting.cheese = cheese
-            let batch = home.insert(Batch(madeOn: .now))
+            let batch = home.insert(Batch(madeOn: .today))
             batch.cheese = cheese
-            let entry = home.insert(JournalEntry(date: .now))
+            let entry = home.insert(JournalEntry(day: .today))
             entry.batch = batch
             home.insert(Photo()).assign(to: .cheese(cheese))
             home.insert(Photo()).assign(to: .tasting(tasting))
@@ -700,7 +700,7 @@ struct DeletingTests {
         #expect(shown.deletedCheeses == [keeper])
         let late = try testBook.starterCheese(created: 3)
         late.mergedIntoIdentifier = keeper.recordIdentifier
-        let tasting = testBook.insert(Tasting(date: .now))
+        let tasting = testBook.insert(Tasting(day: .today))
         tasting.cheese = late
 
         try book.emptyDeleted(listedIn: shown)
@@ -833,18 +833,18 @@ struct DeletingTests {
         let cheese = book.addCheese()
         let photo = testBook.insert(Photo(recordIdentifier: UnsetValue.identifier))
         photo.assign(to: .cheese(cheese))
-        let tasting = testBook.insert(Tasting(date: .now, createdDate: UnsetValue.date))
+        let tasting = testBook.insert(Tasting(day: .today, createdDate: UnsetValue.date))
         tasting.cheese = cheese
         let ofTasting = testBook.insert(Photo())
         ofTasting.assign(to: .tasting(tasting))
-        let batch = testBook.insert(Batch(madeOn: .now, recordIdentifier: UnsetValue.identifier))
+        let batch = testBook.insert(Batch(madeOn: .today, recordIdentifier: UnsetValue.identifier))
         batch.cheese = cheese
-        let entry = testBook.insert(JournalEntry(date: .now))
+        let entry = testBook.insert(JournalEntry(day: .today))
         entry.batch = batch
         let ofEntry = testBook.insert(Photo())
         ofEntry.assign(to: .journalEntry(entry))
         let arrivedBatch = try book.addBatch(to: cheese)
-        let lateEntry = testBook.insert(JournalEntry(date: .now, recordIdentifier: UnsetValue.identifier))
+        let lateEntry = testBook.insert(JournalEntry(day: .today, recordIdentifier: UnsetValue.identifier))
         lateEntry.batch = arrivedBatch
         let ofLateEntry = testBook.insert(Photo())
         ofLateEntry.assign(to: .journalEntry(lateEntry))
@@ -878,7 +878,7 @@ struct DeletingTests {
     @Test func aStarterPhotoWhoseOwnerHasNotArrivedIsDeletedAndRecorded() throws {
         let unowned = testBook.insert(try Photo(starterKey: try StarterKey("photo.comte-1")))
         let ofTasting = testBook.insert(try Photo(starterKey: try StarterKey("photo.comte-2")))
-        ofTasting.assign(to: .tasting(testBook.insert(Tasting(date: .now))))
+        ofTasting.assign(to: .tasting(testBook.insert(Tasting(day: .today))))
         try book.delete(unowned, at: moment(40))
         try book.delete(ofTasting, at: moment(50))
         #expect(try testBook.datedRemovals() == [
@@ -994,9 +994,9 @@ struct DeletingTests {
         let cheese = book.addCheese()
         let deleted = try testBook.addBatch(to: cheese)
         try testBook.addJournalEntry(to: deleted).text = "curdling"
-        let late = testBook.insert(Batch(madeOn: .now, recordIdentifier: UnsetValue.identifier))
+        let late = testBook.insert(Batch(madeOn: .today, recordIdentifier: UnsetValue.identifier))
         late.cheese = cheese
-        let entry = testBook.insert(JournalEntry(date: .now))
+        let entry = testBook.insert(JournalEntry(day: .today))
         entry.batch = late
         entry.text = "curdling"
         let kept = try testBook.addJournalEntry(to: try testBook.addBatch(to: cheese))

@@ -33,8 +33,8 @@
                 }
             }
             for (daysAgo, stars) in tastings.enumerated() {
-                let date = Date.now.addingTimeInterval(-86_400 * Double(daysAgo))
-                try book.addTasting(to: cheese, on: date).rating = stars.flatMap(StarRating.init(rawValue:))
+                try book.addTasting(to: cheese, on: .today.advanced(by: -daysAgo)).rating =
+                    stars.flatMap(StarRating.init(rawValue:))
             }
             for _ in 0..<batchCount { try book.addBatch(to: cheese) }
             for kind in RecipeKind.allCases {

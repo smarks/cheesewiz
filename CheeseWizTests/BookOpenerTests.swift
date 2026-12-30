@@ -59,6 +59,19 @@ struct BookOpenerTests {
         #expect(book.troubles.isEmpty)
     }
 
+    /// Until then the app they were shared with may still be reading them.
+    @Test func photosExportedTheLastTimeAreRemovedAtLaunch() async throws {
+        let install = try NewInstall()
+        let first = try install.launch()
+        let photo = try #require(first.snapshot.cheeses.flatMap(first.snapshot.gallery).first)
+        let gallery = PhotoExports.Gallery(page: UUID(), name: "", visit: UUID())
+        await first.photoExports.share([photo], from: gallery).value
+        let file = try #require(first.photoExports.shares.first?.files.first)
+        #expect(FileManager.default.fileExists(atPath: file.path))
+        _ = try install.launch()
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+    }
+
     @Test func theFixtureIsOpenedOnlyWhenItsArgumentIsThere() throws {
         #expect(try FixtureBook(launchArguments: ["CheeseWiz"]) == nil)
         #expect(try FixtureBook(launchArguments: ["CheeseWiz", "-fixtureBook", "empty"]) == .empty)
@@ -76,6 +89,7 @@ struct BookOpenerTests {
 private final class NewInstall {
     let applicationSupport = URL.temporaryDirectory
         .appending(path: "CheeseWizTests-\(UUID().uuidString)")
+    var exportFolder: URL { applicationSupport.appending(path: "Exports") }
     private let defaults: UserDefaults
 
     init() throws {
@@ -86,6 +100,7 @@ private final class NewInstall {
         try OpenBook.atLaunch(
             arguments: ["CheeseWiz"],
             applicationSupport: applicationSupport,
+            exportFolder: exportFolder,
             defaults: defaults
         )
     }

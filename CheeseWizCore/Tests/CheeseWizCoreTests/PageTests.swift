@@ -59,6 +59,16 @@ struct PageTests {
         #expect(snapshot.cheeses.count == 3)
     }
 
+    @Test func thePageThatShowsACheeseIsItsKeepersAndNoneWhileItIsInDeleted() throws {
+        let copies = try starterCopies()
+        let deleted = book.addCheese(named: "Comté")
+        try book.delete(deleted)
+        let snapshot = try book.snapshot()
+        #expect(snapshot.page(showing: copies.keeper) === copies.keeper)
+        #expect(snapshot.page(showing: copies.copy) === copies.keeper)
+        #expect(snapshot.page(showing: deleted) == nil)
+    }
+
     // MARK: The page the app opens on
 
     @Test func anEmptyBookOpensOnContents() throws {
@@ -118,7 +128,7 @@ struct PageTests {
 
     // MARK: Default pictures
 
-    @Test func aRowsDefaultPictureIsFoundWhereverInTheGalleryItIs() throws {
+    @Test func aDefaultPictureIsFoundWhereverInTheGalleryItIs() throws {
         let own = book.addCheese(named: "Own")
         let ownPhoto = try testBook.addPhoto(to: .cheese(own))
         _ = try testBook.addPhoto(to: .cheese(own))
@@ -131,17 +141,12 @@ struct PageTests {
         let entryPhoto = try testBook.addPhoto(to: .journalEntry(entry))
         try book.setDefaultPhoto(entryPhoto, of: made)
         let plain = book.addCheese(named: "Plain")
-        _ = try testBook.addPhoto(to: .cheese(plain))
+        let plainPhoto = try testBook.addPhoto(to: .cheese(plain))
 
         let snapshot = try book.snapshot()
-        #expect(try snapshot.defaultPhotos(of: [own, tasted, made, plain]) == [
-            own.recordIdentifier: ownPhoto, tasted.recordIdentifier: tastingPhoto,
-            made.recordIdentifier: entryPhoto,
-        ])
-        #expect(try snapshot.defaultPhotos(of: [plain]) == [:])
-        #expect(try snapshot.defaultPhotos(of: []) == [:])
-        #expect(try snapshot.defaultPhoto(of: tasted) === tastingPhoto)
-        #expect(try snapshot.defaultPhoto(of: plain) == nil)
+        #expect(
+            [own, tasted, made, plain].map { snapshot.pagePhotos(of: $0).defaultPhoto }
+                == [ownPhoto, tastingPhoto, entryPhoto, plainPhoto])
     }
 
     /// A default is held as an identifier, so it can name a photo that has since gone,
@@ -155,18 +160,19 @@ struct PageTests {
 
         for stray in [ofBrie.recordIdentifier, ofRecipe.recordIdentifier, UUID()] {
             comte.defaultPhotoIdentifier = stray
-            #expect(try book.snapshot().defaultPhoto(of: comte) == nil)
+            #expect(try book.snapshot().pagePhotos(of: comte).defaultPhoto == nil)
         }
         // Two pages naming one photo: only the page whose gallery holds it shows it.
         brie.defaultPhotoIdentifier = ofBrie.recordIdentifier
         comte.defaultPhotoIdentifier = ofBrie.recordIdentifier
-        #expect(try book.snapshot().defaultPhotos(of: [comte, brie]) == [brie.recordIdentifier: ofBrie])
+        let snapshot = try book.snapshot()
+        #expect([comte, brie].map { snapshot.pagePhotos(of: $0).defaultPhoto } == [nil, ofBrie])
 
         let moving = try testBook.addPhoto(to: .cheese(comte))
         try book.setDefaultPhoto(moving, of: comte)
-        #expect(try book.snapshot().defaultPhoto(of: comte) === moving)
+        #expect(try book.snapshot().pagePhotos(of: comte).defaultPhoto === moving)
         try book.delete(moving)
-        #expect(try book.snapshot().defaultPhoto(of: comte) == nil)
+        #expect(try book.snapshot().pagePhotos(of: comte).defaultPhoto == nil)
     }
 
     @Test func aStarterPhotoThatWasRemovedOrSetAsideIsNoDefault() throws {
@@ -175,20 +181,20 @@ struct PageTests {
             let photo = testBook.insert(try Photo(starterKey: try StarterKey(key)))
             photo.assign(to: .cheese(comte))
             try book.setDefaultPhoto(photo, of: comte)
-            #expect(try book.snapshot().defaultPhoto(of: comte) === photo)
+            #expect(try book.snapshot().pagePhotos(of: comte).defaultPhoto === photo)
             testBook.insert(Removal(target: photo.removalTarget, action: action))
-            #expect(try book.snapshot().defaultPhoto(of: comte) == nil)
+            #expect(try book.snapshot().pagePhotos(of: comte).defaultPhoto == nil)
         }
     }
 
     @Test func aRecipesDefaultPictureIsOneOfItsOwnPhotos() throws {
         let recipe = try book.addRecipe(named: "Fondue", kind: .dish)
+        #expect(try book.snapshot().pagePhotos(of: recipe).defaultPhoto == nil)
         let photo = try testBook.addPhoto(to: .recipe(recipe))
-        #expect(try book.snapshot().defaultPhoto(of: recipe) == nil)
         try book.setDefaultPhoto(photo, of: recipe)
-        #expect(try book.snapshot().defaultPhoto(of: recipe) === photo)
+        #expect(try book.snapshot().pagePhotos(of: recipe).defaultPhoto === photo)
         recipe.defaultPhotoIdentifier = UUID()
-        #expect(try book.snapshot().defaultPhoto(of: recipe) == nil)
+        #expect(try book.snapshot().pagePhotos(of: recipe).defaultPhoto === photo)
     }
 
     @Test func aRecipesDefaultIsOnlyAPhotoItsOwnGalleryShows() throws {
@@ -200,11 +206,11 @@ struct PageTests {
         let photo = try testBook.addPhoto(to: .recipe(fondue))
         let other = try testBook.addPhoto(to: .recipe(fondue))
         try book.setDefaultPhoto(photo, of: fondue)
-        #expect(try book.snapshot().defaultPhoto(of: fondue) === photo)
+        #expect(try book.snapshot().pagePhotos(of: fondue).defaultPhoto === photo)
         #expect(Set(try book.snapshot().gallery(of: fondue).map(\.recordIdentifier))
             == [photo.recordIdentifier, other.recordIdentifier])
         testBook.setAside(photo.removalTarget)
-        #expect(try book.snapshot().defaultPhoto(of: fondue) == nil)
+        #expect(try book.snapshot().pagePhotos(of: fondue).defaultPhoto === other)
         #expect(try book.snapshot().gallery(of: fondue) == [other])
     }
 
@@ -228,9 +234,10 @@ struct PageTests {
 
     @Test func tastingsAndBatchesAreListedNewestFirstAndAJournalFromItsFirstDay() throws {
         let cheese = book.addCheese()
-        let tastings = try [2_000, 3_000, 1_000].map { try book.addTasting(to: cheese, on: moment($0)) }
-        let batches = try [2_000, 3_000, 1_000].map { try book.addBatch(to: cheese, madeOn: moment($0)) }
-        let entries = try [2_000, 3_000, 1_000].map { try book.addJournalEntry(to: batches[0], on: moment($0)) }
+        let days = try ["2026-10-02", "2026-10-03", "2026-10-01"].map(day)
+        let tastings = try days.map { try book.addTasting(to: cheese, on: $0) }
+        let batches = try days.map { try book.addBatch(to: cheese, madeOn: $0) }
+        let entries = try days.map { try book.addJournalEntry(to: batches[0], on: $0) }
         let snapshot = try book.snapshot()
         #expect(snapshot.tastings(of: cheese) == [tastings[1], tastings[0], tastings[2]])
         #expect(snapshot.batches(of: cheese) == [batches[1], batches[0], batches[2]])
@@ -280,9 +287,29 @@ struct PageTests {
         #expect(try book.snapshot().averageRating(of: cheese)?.halfStars == 10)
     }
 
-    @Test func ofTwoLogsWithOneDateTheOrderIsTheSameEachTime() throws {
+    @Test func theLogsOfOneDayKeepTheOrderTheyWereMadeIn() throws {
         let cheese = book.addCheese()
-        let same = try (0..<6).map { _ in try book.addTasting(to: cheese, on: moment(500)) }
+        let batch = try book.addBatch(to: cheese, madeOn: day("2026-10-01"))
+        let today = try day("2026-10-03")
+        for seconds in [300.0, 100, 400, 200] {
+            testBook.insert(Tasting(day: today, createdDate: moment(seconds))).cheese = cheese
+            testBook.insert(Batch(madeOn: today, createdDate: moment(seconds))).cheese = cheese
+            testBook.insert(JournalEntry(day: today, createdDate: moment(seconds))).batch = batch
+        }
+        let snapshot = try book.snapshot()
+        let oldestFirst = [100.0, 200, 300, 400].map(moment)
+        #expect(snapshot.tastings(of: cheese).map(\.createdDate) == oldestFirst.reversed())
+        #expect(snapshot.batches(of: cheese).dropLast().map(\.createdDate) == oldestFirst.reversed())
+        #expect(snapshot.journalEntries(of: batch).map(\.createdDate) == oldestFirst)
+    }
+
+    @Test func ofTwoLogsMadeAtOneMomentTheOrderIsTheSameEachTime() throws {
+        let cheese = book.addCheese()
+        let today = try day("2026-10-03")
+        let same = (0..<6).map { _ in
+            testBook.insert(Tasting(day: today, createdDate: moment(500)))
+        }
+        for tasting in same { tasting.cheese = cheese }
         let expected = same.sorted { $0.recordIdentifier < $1.recordIdentifier }
         #expect(try book.snapshot().tastings(of: cheese) == expected)
     }

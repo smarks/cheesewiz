@@ -3,19 +3,26 @@ import SwiftUI
 
 /// A rating as five stars, to the half star. What it is beside says it for VoiceOver.
 struct StarRow: View {
-    let rating: AverageRating
+    private let stars: Double
+
+    init(rating: AverageRating) { stars = rating.stars }
+
+    init(rating: StarRating) { stars = Double(rating.rawValue) }
 
     var body: some View {
         HStack(spacing: 1) {
-            ForEach(1...5, id: \.self) { position in
-                Image(systemName: symbolName(at: Double(position)))
-            }
+            ForEach(1...5, id: \.self) { Self.star(at: $0, of: stars) }
         }
     }
 
-    private func symbolName(at position: Double) -> String {
-        if rating.stars >= position { return "star.fill" }  // not displayed
-        if rating.stars >= position - 0.5 { return "star.leadinghalf.filled" }  // not displayed
+    /// One of the five, counted from 1.
+    static func star(at position: Int, of stars: Double) -> Image {
+        Image(systemName: symbolName(at: Double(position), of: stars))
+    }
+
+    private static func symbolName(at position: Double, of stars: Double) -> String {
+        if stars >= position { return "star.fill" }  // not displayed
+        if stars >= position - 0.5 { return "star.leadinghalf.filled" }  // not displayed
         return "star"  // not displayed
     }
 }

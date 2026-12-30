@@ -152,7 +152,7 @@ struct ContentsTests {
 
     @Test func aLogThatHasNotArrivedMakesNoMark() throws {
         let cheese = book.addCheese(named: "Comté")
-        testBook.insert(Tasting(date: .now, recordIdentifier: UnsetValue.identifier)).cheese = cheese
+        testBook.insert(Tasting(day: .today,recordIdentifier: UnsetValue.identifier)).cheese = cheese
         let rows = try book.snapshot().contents(groupedBy: .alphabetical).flatMap(\.rows)
         #expect(rows.map(\.isTasted) == [false])
     }

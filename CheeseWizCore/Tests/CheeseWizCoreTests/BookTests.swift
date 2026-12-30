@@ -192,7 +192,7 @@ struct BookTests {
         #expect(try book.snapshot().cheeses.map(\.name) == ["Comté"])
         let snapshot = try autoreleasepool { try snapshotAlone() }
         #expect(snapshot.cheeses.map(\.name) == ["Comté"])
-        #expect(try snapshot.defaultPhotos(of: snapshot.cheeses) == [:])
+        #expect(snapshot.cheeses.map { snapshot.pagePhotos(of: $0).all } == [[]])
         // Held while its results are read: a record keeps no store itself.
         let index = try autoreleasepool { try indexAlone() }
         #expect(index.results(for: "comte").map(\.cheese.name) == ["Comté"])

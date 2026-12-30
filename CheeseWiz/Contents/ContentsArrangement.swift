@@ -1,0 +1,105 @@
+import CheeseWizCore
+import Foundation
+
+/// How the reader has Contents arranged. It stays so while the app runs.
+struct ContentsArrangement {
+    enum Layout: CaseIterable {
+        case list
+        case atlas
+    }
+
+    var layout = Layout.list
+    var grouping = ContentsGrouping.alphabetical
+    var filter = ContentsFilter.all
+}
+
+extension OpenBook {
+    /// Opens Contents grouped by the value's kind, at the value. Every cheese is shown, or
+    /// the heading might not be there.
+    func openContents(at value: AttributeValue) {
+        openContents()
+        // Pages show only values of the kinds this version knows.
+        guard let kind = kinds.kind(forKey: value.kindKey) else { return }
+        contents = ContentsArrangement(grouping: .kind(kind))
+        headingToOpenAt = .value(value)
+    }
+
+    /// An empty book has nothing to put on a map.
+    var contentsLayout: ContentsArrangement.Layout {
+        snapshot.cheeses.isEmpty ? .list : contents.layout
+    }
+
+    var contentsGroups: Result<[ContentsGroup], Trouble> {
+        reading.contents(groupedBy: contents.grouping, showing: contents.filter)
+    }
+
+    /// The regions of the cheeses that Contents shows, each with its cheeses.
+    var atlas: Result<Atlas, Trouble> {
+        Result { () throws(Trouble) in
+            var groups: [ContentsGroup] = []
+            for kind in kinds.all where kind.geocodes {
+                groups += try reading.contents(
+                    groupedBy: .kind(kind), showing: contents.filter
+                ).get()
+            }
+            return Atlas(groups)
+        }
+    }
+}
+
+extension ContentsArrangement.Layout {
+    var title: LocalizedStringResource {
+        switch self {
+        case .list: .contentsList
+        case .atlas: .contentsAtlas
+        }
+    }
+}
+
+extension ContentsGrouping {
+    var title: LocalizedStringResource {
+        switch self {
+        case .alphabetical: .contentsGroupAlphabetical
+        case .kind(let kind) where kind.entry == .typed: .contentsGroupTag
+        case .kind(let kind): kind.label
+        }
+    }
+
+    /// The words of a heading in Contents arranged this way.
+    func title(of heading: ContentsHeading) -> String {
+        switch (heading, self) {
+        case (.letter(let letter), _): letter
+        case (.value(let value), _): value.name
+        case (.none, .alphabetical): String(localized: .contentsHeadingOther)
+        case (.none, .kind(let kind)):
+            String(localized: .contentsHeadingNoValue(kind.labelInASentence))
+        }
+    }
+}
+
+extension ContentsFilter {
+    var title: LocalizedStringResource {
+        switch self {
+        case .all: .contentsShowAll
+        case .tasted: .contentsShowTasted
+        case .made: .contentsShowMade
+        case .notYetTried: .contentsShowUntried
+        }
+    }
+
+    /// What Contents says when it shows no cheese. Nil where only an empty book shows none.
+    var emptyWords: LocalizedStringResource? {
+        switch self {
+        case .all: nil
+        case .tasted: .contentsNoneTasted
+        case .made: .contentsNoneMade
+        case .notYetTried: .contentsNoneUntried
+        }
+    }
+}
+
+extension AttributeKind {
+    var labelInASentence: String {
+        String(localized: label).localizedLowercase
+    }
+}

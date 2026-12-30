@@ -28,6 +28,14 @@ public actor PhotoImporter {
         public var largestPeakByteCount = 500_000_000
 
         public init() {}
+
+        /// The longer side of a picture's thumbnail, at which the shorter one has the length
+        /// asked for.
+        func thumbnailSide(of file: ImageFile) -> Int {
+            let (shorter, longer) = (min(file.width, file.height), max(file.width, file.height))
+            let side = Double(shorterThumbnailSide) * Double(longer) / Double(shorter)
+            return Int(min(side.rounded(), Double(longestThumbnailSide)))
+        }
     }
 
     private static let queue = DispatchSerialQueue(label: "PhotoImporter", qos: .userInitiated)
@@ -57,7 +65,7 @@ public actor PhotoImporter {
         return ImportedPhoto(
             original: original,
             thumbnail: try PhotoRendering.thumbnail(
-                of: original, longestSide: thumbnailSide(of: file),
+                of: original, longestSide: settings.thumbnailSide(of: file),
                 quality: settings.thumbnailQuality
             ),
             takenOn: details.takenOn,
@@ -80,12 +88,5 @@ public actor PhotoImporter {
             properties: StoredMetadata.properties(of: file, details: details),
             gainMap: file.gainMap()
         )
-    }
-
-    /// The longer side at which the shorter one has the length asked for.
-    private func thumbnailSide(of file: ImageFile) -> Int {
-        let (shorter, longer) = (min(file.width, file.height), max(file.width, file.height))
-        let side = Double(settings.shorterThumbnailSide) * Double(longer) / Double(shorter)
-        return Int(min(side.rounded(), Double(settings.longestThumbnailSide)))
     }
 }

@@ -109,6 +109,23 @@ extension Book {
     /// nothing to them.
     public func delete(_ photo: Photo, at date: Date = .now) throws {
         let ledger = try RemovalLedger(in: context)
+        try requireDeletable(photo, ledger)
+        if photo.starterKey != nil {
+            record(.remove, about: photo.removalTarget, ledger, at: date)
+        }
+        context.delete(photo)
+    }
+
+    /// Destroys photos that were chosen together: all of them, or none if one is refused.
+    /// One that is gone already, destroyed from another window, is as it was asked to be.
+    public func delete(_ photos: [Photo], at date: Date = .now) throws {
+        let ledger = try RemovalLedger(in: context)
+        let standing = photos.filter { $0.modelContext != nil && !$0.isDeleted }
+        for photo in standing { try requireDeletable(photo, ledger) }
+        for photo in standing { try delete(photo, at: date) }
+    }
+
+    private func requireDeletable(_ photo: Photo, _ ledger: RemovalLedger) throws {
         try requireHere(photo)
         guard ledger.disposition(of: photo) != .setAside else {
             throw BookError.notInBook(.setAside)
@@ -118,15 +135,10 @@ extension Book {
         case .recipe(let recipe): try requireInBook(recipe, ledger)
         case nil: break
         }
-        if photo.starterKey != nil {
-            record(.remove, about: photo.removalTarget, ledger, at: date)
-        }
-        context.delete(photo)
     }
 
     public func delete(_ tasting: Tasting) throws {
-        try requireHere(tasting)
-        if let cheese = tasting.cheese { try requireInBook(cheese, RemovalLedger(in: context)) }
+        try requireInBook(pageOf: .tasting(tasting), RemovalLedger(in: context))
         context.delete(tasting)
     }
 
@@ -137,8 +149,7 @@ extension Book {
     }
 
     public func delete(_ entry: JournalEntry) throws {
-        try requireHere(entry)
-        if let batch = entry.batch { try requireInBook(pageOf: batch, RemovalLedger(in: context)) }
+        try requireInBook(pageOf: .journalEntry(entry), RemovalLedger(in: context))
         context.delete(entry)
     }
 }

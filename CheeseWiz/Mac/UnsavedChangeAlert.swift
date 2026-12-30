@@ -13,7 +13,7 @@
             fileprivate var title: LocalizedStringResource {
                 switch self {
                 case .tryAgain: .troubleRetry
-                case .goBack: .quitCancel
+                case .goBack: .cancel
                 case .leaveUnsaved: .quitWithoutSaving
                 }
             }
