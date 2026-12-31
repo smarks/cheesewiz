@@ -14,8 +14,21 @@ extension View {
         modifier(PageColumn(width: width))
     }
 
-    /// The thin outline of a field.
-    func fieldOutline() -> some View { modifier(FieldOutline()) }
+    /// The thin outline of a field. While the reader types in it, it is stronger and in the
+    /// accent color, so that the end of the typing is seen even where no keyboard goes.
+    func fieldOutline(isEdited: Bool = false) -> some View {
+        modifier(FieldOutline(isEdited: isEdited))
+    }
+
+    /// The same for words that have no outline at rest. It takes no room, so nothing moves.
+    func outlinedWhileEdited(_ isEdited: Bool) -> some View {
+        overlay {
+            if isEdited {
+                Rectangle().hidden().fieldOutline(isEdited: true)
+                    .padding(-6).allowsHitTesting(false)
+            }
+        }
+    }
 
     /// Room around a small control for a finger. A pointer needs none.
     func touchTarget() -> some View {
@@ -59,12 +72,16 @@ private struct PageColumn: ViewModifier {
 }
 
 private struct FieldOutline: ViewModifier {
+    let isEdited: Bool
     @Environment(\.theme) private var theme
 
     func body(content: Content) -> some View {
         content.overlay {
             RoundedRectangle(cornerRadius: theme.shapes.cornerRadius)
-                .strokeBorder(theme.colors.outline)
+                .strokeBorder(
+                    isEdited ? theme.colors.accent : theme.colors.outline,
+                    lineWidth: isEdited ? 2 : 1
+                )
         }
     }
 }

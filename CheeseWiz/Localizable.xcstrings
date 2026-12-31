@@ -145,6 +145,18 @@
         }
       }
     },
+    "back.to" : {
+      "comment" : "Button that leads back to the screen before, for VoiceOver. It shows only the argument, which is the title of that screen, such as “Contents” or the name of a cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to %@"
+          }
+        }
+      }
+    },
     "batch.add" : {
       "comment" : "Button that adds a batch made today and opens it.",
       "extractionState" : "manual",
@@ -621,18 +633,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atlas"
-          }
-        }
-      }
-    },
-    "contents.back" : {
-      "comment" : "Button that leads from Contents back to a cheese page. The argument is the cheese's name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back to %@"
           }
         }
       }
@@ -1310,13 +1310,13 @@
       }
     },
     "editing.done" : {
-      "comment" : "Button in the bar above the page that ends typing.",
+      "comment" : "Button with the picture of a check mark, in the bar above the page, that ends the typing, for VoiceOver. The argument is the name of the field, such as “description”.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Done"
+            "value" : "Finish editing %@"
           }
         }
       }
@@ -4873,6 +4873,18 @@
         }
       }
     },
+    "tags.label" : {
+      "comment" : "Name of the field for tags. It stands in a sentence in place of “description” in “Finish editing description”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
+          }
+        }
+      }
+    },
     "tags.more" : {
       "comment" : "Under the suggested tags, when there are more than are shown.",
       "extractionState" : "manual",
@@ -4977,6 +4989,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bought"
+          }
+        }
+      }
+    },
+    "tasting.bought.label" : {
+      "comment" : "Name of the field for where a tasted cheese was bought. It stands in a sentence in place of “description” in “Finish editing description”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where it was bought"
           }
         }
       }

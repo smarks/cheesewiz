@@ -168,13 +168,7 @@ class BookTestCase: XCTestCase {
     }
 
     @MainActor
-    func goBack() {
-        #if os(iOS)
-            press(app.navigationBars.buttons["BackButton"].firstMatch)
-        #else
-            press(app.toolbars.buttons["Back"].firstMatch)
-        #endif
-    }
+    func goBack() { press(button("back-button")) }
 
     #if os(iOS)
         @MainActor

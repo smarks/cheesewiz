@@ -80,22 +80,24 @@ final class HomeUITests: BookTestCase {
                 press(button("next-page"))
                 expect(nameField, toRead: "Mozzarella di Bufala Campana")
                 expectInTheBar(
-                    "home-button", "contents-button", search, "new-cheese-button",
-                    "settings-button"
+                    "home-button", "back-button", "contents-button", search,
+                    "new-cheese-button"
                 )
+                // An iPhone's bar has no room for it, and Home has it.
+                XCTAssertEqual(button("settings-button").exists, isPad)
                 keepScreenshot(named: "Page, largest text: \(isLargest)")
                 press(nameField)
                 expectInTheBar(
-                    "home-button", "contents-button", search, "new-cheese-button",
-                    "editing-done"
+                    "home-button", "back-button", "contents-button", search,
+                    "new-cheese-button", "editing-done"
                 )
                 keepScreenshot(named: "Typing, largest text: \(isLargest)")
                 endTyping()
                 waitUntilTypingEnds(in: nameField)
-                expectInTheBar("settings-button")
+                if isPad { expectInTheBar("settings-button") }
                 press(button("contents-button"))
                 expect(element("page-title"), toRead: "Contents")
-                expectInTheBar("home-button", "back-to-page", "new-cheese-button")
+                expectInTheBar("home-button", "back-button", "new-cheese-button")
                 keepScreenshot(named: "Contents, largest text: \(isLargest)")
             }
         }

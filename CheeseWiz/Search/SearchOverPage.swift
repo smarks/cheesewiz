@@ -51,8 +51,9 @@ private struct SearchOverPage: ViewModifier {
 
         var body: some View {
             VStack(alignment: .leading, spacing: 0) {
-                RowOrStack(spacing: theme.spacing.gap) {
+                CoverHead(book: book, close: search.end) {
                     SearchField(query: $search.query, focus: $isFocused)
+                } closer: {
                     Button(.cancel, action: search.end)
                         .buttonStyle(PillButtonStyle())
                         .accessibilityIdentifier("search-cancel")

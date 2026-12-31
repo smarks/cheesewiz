@@ -67,7 +67,7 @@ final class SearchUITests: BookTestCase {
             press(descriptionField)
             type("Soft. ", into: descriptionField)
             press(button("contents-button"))
-            press(button("back-to-page"))
+            goBack()
             press(button("next-page"))
             expect(position, toRead: "page 2 of 4")
 

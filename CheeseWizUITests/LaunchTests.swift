@@ -31,6 +31,33 @@ final class LaunchTests: BookTestCase {
     }
 
     @MainActor
+    func testScreensAndPagesLeadBackToWhereTheyWereOpenedFromAndHome() {
+        launch(.cheeses, opensAtPage: false)
+        scrollIntoReach(button("latest-tasting"))
+        press(button("latest-tasting"))
+        wait(until: "the tastings are open") { button("add-tasting").exists }
+        goBack(to: "Home")
+        expectHome()
+
+        press(button("contents-button"))
+        press(app.buttons["Comté"].firstMatch)
+        expect(nameField, toRead: "Comté")
+        press(button("next-page"))
+        expect(nameField, toRead: "Mozzarella di Bufala Campana")
+        scrollIntoReach(button("tasting-count"))
+        press(button("tasting-count"))
+        expect(element("page-title"), toRead: "Tastings · Mozzarella di Bufala Campana")
+        keepScreenshot(named: "Home and Back over a page")
+        goBack(to: "Mozzarella di Bufala Campana")
+        // The arrow was no step on the way.
+        goBack(to: "Contents")
+        expect(element("page-title"), toRead: "Contents")
+        press(app.buttons["Comté"].firstMatch)
+        expect(nameField, toRead: "Comté")
+        goHome()
+    }
+
+    @MainActor
     func testAfterARelaunchContinueLeadsToThePageLastRead() {
         launch(.newOnDisk, opensAtPage: false)
         press(button("rated-cheese"))
@@ -119,7 +146,7 @@ final class LaunchTests: BookTestCase {
             element("contents-count"),
             toRead: "The book is empty. A new cheese makes its first page."
         )
-        XCTAssertFalse(button("back-to-page").exists)
+        expect(button("back-button"), toRead: "Back to Home")
         keepScreenshot(named: "Empty Contents")
 
         press(button("first-cheese-button"))

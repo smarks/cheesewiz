@@ -41,8 +41,7 @@ struct BatchScreen: View {
             confirm: .logDeleteConfirm
         ) {
             isDeleted = true
-            book.screens.removeAll { $0 == .batch(batch) }
-            book.change { try $0.delete(batch) }
+            book.delete(batch)
         }
     }
 }

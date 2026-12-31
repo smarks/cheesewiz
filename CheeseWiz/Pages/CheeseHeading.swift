@@ -16,6 +16,7 @@ struct CheeseHeading: View {
                 focus: focus,
                 identifier: "cheese-name"  // not displayed
             )
+            .outlinedWhileEdited(focus.wrappedValue == .name)
             .savesAtPauses(in: cheese.name, of: book)
             SummaryLine(summary: LogSummary(of: cheese, in: book.snapshot))
         }

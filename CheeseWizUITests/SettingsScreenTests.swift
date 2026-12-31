@@ -138,6 +138,11 @@ extension BookTestCase {
     @MainActor
     fileprivate func openSettings() {
         #if os(iOS)
+            // The bar of a page has it on an iPad only.
+            wait(until: "a page or Home is open") {
+                button("home-button").exists || button("settings-button").exists
+            }
+            if !button("settings-button").exists { goHome() }
             press(button("settings-button"))
         #else
             app.typeKey(",", modifierFlags: .command)
@@ -208,6 +213,10 @@ extension BookTestCase {
             goBack()
             wait(until: "Settings is back") { button("theme-plain").exists }
             goBack()
+            wait(until: "a page or Home is back") {
+                button("continue-button").exists || button("next-page").exists
+            }
+            if button("continue-button").exists { press(button("continue-button")) }
         #else
             app.typeKey("w", modifierFlags: .command)
         #endif

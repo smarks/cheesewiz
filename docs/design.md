@@ -83,7 +83,16 @@ What the reader thinks of the cheeses, where Contents says where they are. It ha
 
 The width decides the arrangement. Three columns of at least 320 points: the ratings in two, the rest in the third. Two: the ratings in both, the rest side by side below. One, as on an iPhone and at the text sizes for accessibility: one part under the other. Home is wider than a page, up to the theme's `widePageWidth`.
 
-In the bar: Contents, search, New cheese and, on iPhone and iPad, Settings. A Home button, a house, is at the left of the bar on every cheese page and in Contents. On an iPhone's cheese page it and Contents are symbols only, or the bar would not hold its other buttons.
+In the bar: Contents, search, New cheese and, on iPhone and iPad, Settings.
+
+### Home and Back
+
+Every screen but Home begins its bar with the same two buttons: **Home**, a house, and **Back**, an arrow with the name of the screen it leads to. Back goes to the screen the reader was on before: Contents or the Atlas as it was arranged, the page a search was made from, the recipe a cheese was opened from with the screens under it. Turning pages with the arrows is no step on that way. Home forgets it. A page, recipe or batch deleted meanwhile is passed over. Both buttons save what is being typed; only a new value in a list of Settings waits for Add or Return.
+
+- The name is cut short where the bar is narrow, and on an iPhone's cheese page Home, Back and Contents are symbols only, and Settings is on Home and in Contents. VoiceOver always reads the name.
+- **What lies over a screen** has a Home button at its left, and what closes it is its Back: Done in a picker, Close in the photo viewer, Cancel in the search of an iPhone and when values are merged. The system's own panels, such as the camera, are as the system makes them.
+- **The Mac's Settings window** stands beside the book and has no Home. Its pages have Back.
+- **While something is typed**, on iPhone and iPad, the bar has a check mark that ends the typing. Until then it takes the place of Settings on an iPad's cheese page, and of search and New cheese on that of a narrow iPhone. The field being typed in has a stronger outline in the accent color, which goes when the typing ends.
 
 ### A / D · Cheese page
 
@@ -96,7 +105,7 @@ In the bar: Contents, search, New cheese and, on iPhone and iPad, Settings. A Ho
 - **Attributes**: Category, Region, Rennet, Milk, Texture. Each is a label and a field of chosen values that opens the picker.
 - **Tags**, beneath the attributes: a field you type into (see Tags field).
 - **Recipes**, **Tastings**, **Makes** and **Share** at the bottom. The first three carry their counts.
-- In the toolbar: Home, Contents, the page-turning arrows, New cheese, and the iCloud state.
+- In the toolbar: Home, Back, Contents, the page-turning arrows, New cheese, and the iCloud state.
 
 On iPhone the same elements stack in one column, with these differences: the thumbnails become a strip under the image; the search box becomes a magnifier button that opens the search field; Share and New cheese sit in the top bar; the tags row ends in a "+ tag" control that opens the same typing field; and the iCloud state moves to the foot of Contents. The arrows sit in a bottom bar with "page 9 of 40".
 

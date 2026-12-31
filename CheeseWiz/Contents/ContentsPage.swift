@@ -5,9 +5,6 @@ import SwiftUI
 /// one turns to its page.
 struct ContentsPage: View {
     let book: OpenBook
-    @State private var width = CGFloat.infinity
-    /// What Home, New cheese and the space around them take of an iPhone's bar.
-    private let widthBesideBack: CGFloat = 180
 
     var body: some View {
         Group {
@@ -16,21 +13,8 @@ struct ContentsPage: View {
             case .atlas: ContentsAtlas(book: book)
             }
         }
-        .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
         .toolbar {
-            ToolbarItem(placement: .navigation) { HomeButton(book: book) }
-            if let cheese = book.lastPage {
-                ToolbarItem(placement: .navigation) {
-                    WordedBarButton(
-                        title: .contentsBack(cheese.displayName),
-                        systemImage: "chevron.backward",
-                        // iOS would put Home in a menu to make room for a long name.
-                        greatestWidth: max(width - widthBesideBack, 0),
-                        action: book.returnToLastPage
-                    )
-                    .accessibilityIdentifier("back-to-page")
-                }
-            }
+            WaysOut(home: book.openHome, back: book.wayBack)
             ToolbarItem(placement: .primaryAction) { NewCheeseButton(book: book) }
         }
     }

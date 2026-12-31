@@ -20,7 +20,11 @@ struct ValueScreen: View {
             // gone cannot be read.
             if !editor.isDeleted { page }
         }
-        .onSettingsPaper(of: editor.book)
+        .onSettingsPaper(of: editor.book, over: editor.kind.label) {
+            // The question whether to merge two values could not be asked from Home.
+            editor.commitName()
+            return editor.question == nil
+        }
         .onChange(of: focus) { if focus == nil { editor.commitName() } }
         .onAppear {
             editor.book.takeTypedName = { [weak editor = editor] in editor?.saveTypedName() }
@@ -85,11 +89,13 @@ private struct MergeSheet: View {
     var body: some View {
         let values = editor.others(matching: typed)
         VStack(alignment: .leading, spacing: theme.spacing.gap) {
-            HStack(alignment: .firstTextBaseline) {
+            CoverHead(
+                book: editor.book, hasHome: SettingsPlacement.isOverTheBook, close: { dismiss() }
+            ) {
                 Text(.settingsMergeChoose(editor.value.name))
                     .font(theme.fonts.heading)
                     .accessibilityAddTraits(.isHeader)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            } closer: {
                 Button(.cancel) { dismiss() }
                     .buttonStyle(PillButtonStyle())
                     .accessibilityIdentifier("merge-cancel")

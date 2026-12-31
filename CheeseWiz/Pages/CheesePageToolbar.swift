@@ -7,20 +7,31 @@ struct CheesePageToolbar: ToolbarContent {
     let search: Search
     let focus: FocusState<CheesePageField?>.Binding
     @Environment(\.hasRoomForSearchBox) private var hasRoomForWords
+    @Environment(\.barWidth) private var barWidth
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .navigation) { HomeButton(book: book) }
-        // What an iPhone's bar has no room for, iOS puts in a menu: the last buttons if
-        // Contents had its word, and Done if Settings stayed while something is typed.
+        WaysOut(home: book.openHome, back: book.wayBack, isAmongMany: true)
+        // What an iPhone's bar has no room for, iOS puts in a menu. So Contents has no word
+        // there, and Settings is on Home.
         BookBarItems(
             book: book, search: search, namesContents: hasRoomForWords,
-            hasSettings: hasRoomForWords || focus.wrappedValue == nil
+            hasSettings: hasRoomForWords && !isTyping, hasSearchAndNew: !isCrowded
         ) {
             focus.wrappedValue = nil
         }
         #if os(iOS)
             EditingDone(focus: focus)
         #endif
+    }
+
+    /// The button that ends the typing must not go into that menu. On an iPad it takes the
+    /// place of Settings until the typing is over.
+    private var isTyping: Bool { focus.wrappedValue != nil }
+
+    /// Whether it needs the place of search and New cheese too, on a narrow iPhone.
+    private var isCrowded: Bool {
+        isTyping && barWidth < (typeSize.isAccessibilitySize ? 400 : 370)
     }
 }
 
@@ -31,13 +42,15 @@ struct BookBarItems: ToolbarContent {
     /// Whether the button for Contents shows its word beside its symbol.
     var namesContents = true
     var hasSettings = true
+    var hasSearchAndNew = true
     /// Saves what is being typed on the page, before a search.
     var endTyping: () -> Void = {}
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .navigation) {
+        ToolbarItem(placement: .barStart) {
             BarButton(
-                title: .contentsTitle, systemImage: "list.bullet", showsTitle: namesContents,
+                title: String(localized: .contentsTitle), systemImage: "list.bullet",
+                showsTitle: namesContents,
                 action: book.openContents
             )
             .accessibilityIdentifier("contents-button")
@@ -50,11 +63,13 @@ struct BookBarItems: ToolbarContent {
                 ToolbarItem(placement: .primaryAction) { Spacer() }
             }
         #endif
-        // An empty book has nothing to look for.
-        if !book.snapshot.cheeses.isEmpty {
-            SearchBarItem(book: book, search: search, endTyping: endTyping)
+        if hasSearchAndNew {
+            // An empty book has nothing to look for.
+            if !book.snapshot.cheeses.isEmpty {
+                SearchBarItem(book: book, search: search, endTyping: endTyping)
+            }
+            ToolbarItem(placement: .primaryAction) { NewCheeseButton(book: book) }
         }
-        ToolbarItem(placement: .primaryAction) { NewCheeseButton(book: book) }
         #if os(iOS)
             if hasSettings {
                 ToolbarItem(placement: .primaryAction) { SettingsButton(book: book) }
@@ -63,32 +78,23 @@ struct BookBarItems: ToolbarContent {
     }
 }
 
-/// Leads to Home from every other place. On an iPhone it is a symbol only.
-struct HomeButton: View {
-    let book: OpenBook
-    @Environment(\.hasRoomForSearchBox) private var hasRoomForWords
-
-    var body: some View {
-        BarButton(
-            title: .homeTitle, systemImage: "house", showsTitle: hasRoomForWords,
-            action: book.openHome
-        )
-        .accessibilityIdentifier("home-button")
-    }
-}
-
 /// A button in the bar that shows its words beside its symbol, or its symbol only where the
 /// words have no room.
-private struct BarButton: View {
-    let title: LocalizedStringResource
+struct BarButton: View {
+    let title: String
     let systemImage: String
     let showsTitle: Bool
+    /// Words that need more are cut short.
+    var greatestWidth = CGFloat.infinity
     let action: () -> Void
     @Environment(\.theme) private var theme
 
     var body: some View {
         if showsTitle {
-            WordedBarButton(title: title, systemImage: systemImage, action: action)
+            WordedBarButton(
+                title: title, systemImage: systemImage, greatestWidth: greatestWidth,
+                action: action
+            )
         } else {
             Button(title, systemImage: systemImage, action: action).tint(theme.colors.ink)
         }
@@ -97,11 +103,10 @@ private struct BarButton: View {
 
 /// A button in the bar that shows its words beside its symbol. iOS would leave the words of
 /// a `Label` out, whatever its style.
-struct WordedBarButton: View {
-    let title: LocalizedStringResource
+private struct WordedBarButton: View {
+    let title: String
     let systemImage: String
-    /// Words that need more are cut short. VoiceOver reads them whole.
-    var greatestWidth = CGFloat.infinity
+    let greatestWidth: CGFloat
     let action: () -> Void
 
     var body: some View {

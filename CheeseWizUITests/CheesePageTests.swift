@@ -179,7 +179,7 @@ final class CheesePageTests: BookTestCase {
         )
         keepScreenshot(named: "Contents")
 
-        press(button("back-to-page"))
+        goBack()
         expect(nameField, toRead: "Comté")
         press(button("contents-button"))
         press(app.buttons["Roquefort"].firstMatch)

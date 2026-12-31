@@ -29,6 +29,7 @@ struct RecipeScreen: View {
                     focus: $focus,
                     identifier: "recipe-name"  // not displayed
                 )
+                .outlinedWhileEdited(focus == .name)
                 .savesAtPauses(in: recipe.name, of: book)
                 RecipeKindChoice(book: book, recipe: recipe)
                 RecipePhotos(book: book, recipe: recipe)
@@ -85,10 +86,18 @@ struct RecipeScreen: View {
     }
 }
 
-private enum RecipeField {
+private enum RecipeField: TypedField {
     case name
     case ingredients
     case steps
+
+    var label: LocalizedStringResource {
+        switch self {
+        case .name: .pageNameLabel
+        case .ingredients: .recipeIngredients
+        case .steps: .recipeSteps
+        }
+    }
 }
 
 /// A heading, and under it a part of the recipe.

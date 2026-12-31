@@ -3,12 +3,22 @@ import SwiftUI
 
 /// The fields of the logs that take typing. An entry's is told from the others' by the
 /// identifier of its record.
-enum LogField: Hashable {
+enum LogField: TypedField {
     case whereBought(UUID)
     case tastingNotes(UUID)
     case milkSource
     case journalText(UUID)
     case verdict
+
+    var label: LocalizedStringResource {
+        switch self {
+        case .whereBought: .tastingBoughtLabel
+        case .tastingNotes: .tastingNotes
+        case .milkSource: .batchMilk
+        case .journalText: .batchJournalNote
+        case .verdict: .batchVerdict
+        }
+    }
 }
 
 /// A screen of the logs: one column that scrolls, headed by its title.

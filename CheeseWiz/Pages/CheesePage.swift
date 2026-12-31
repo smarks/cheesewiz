@@ -59,8 +59,16 @@ struct CheesePage: View {
     }
 }
 
-enum CheesePageField {
+enum CheesePageField: TypedField {
     case name
     case description
     case tags
+
+    var label: LocalizedStringResource {
+        switch self {
+        case .name: .pageNameLabel
+        case .description: .pageDescriptionLabel
+        case .tags: .tagsLabel
+        }
+    }
 }

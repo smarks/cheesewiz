@@ -65,7 +65,6 @@ struct PhotoViewer: View {
     @State private var isWide = false
     @FocusState private var isTyping: Bool
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -101,22 +100,51 @@ struct PhotoViewer: View {
 
     // MARK: Moving between the photos
 
+    /// The word Close gives way to a cross where the two sides do not fit beside each other
+    /// with it, and in large text one stands above the other.
     private func bar(index: Int?) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                waysOut(isWorded: true)
+                Spacer(minLength: 0)
+                arrows(index: index)
+            }
+            HStack(spacing: 8) {
+                waysOut(isWorded: false)
+                Spacer(minLength: 0)
+                arrows(index: index)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                waysOut(isWorded: false)
+                arrows(index: index)
+            }
+        }
+        .buttonStyle(PillButtonStyle())
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, theme.spacing.pageMargin.width)
+        .padding(.vertical, 4)
+    }
+
+    private func waysOut(isWorded: Bool) -> some View {
         HStack(spacing: 8) {
+            HomeOnCover(book: book) { dismiss() }
             Button {
                 dismiss()
             } label: {
-                // The word would break in two beside the arrows.
-                if typeSize.isAccessibilitySize {
-                    Image(systemName: "xmark")
+                if isWorded {
+                    Text(.photosClose).lineLimit(1)
                 } else {
-                    Text(.photosClose)
+                    Image(systemName: "xmark")
                 }
             }
             .keyboardShortcut(.cancelAction)
             .accessibilityLabel(Text(.photosClose))
             .accessibilityIdentifier("close-viewer")
-            Spacer()
+        }
+    }
+
+    private func arrows(index: Int?) -> some View {
+        HStack(spacing: 8) {
             if let index, photos.count > 1 {
                 arrow(.previous, to: index - 1)
                 Text(.photosPosition(index + 1, photos.count))
@@ -127,9 +155,6 @@ struct PhotoViewer: View {
                 arrow(.next, to: index + 1)
             }
         }
-        .buttonStyle(PillButtonStyle())
-        .padding(.horizontal, theme.spacing.pageMargin.width)
-        .padding(.vertical, 4)
     }
 
     /// Disabled at either end, which "1 of 5" between the two arrows explains.

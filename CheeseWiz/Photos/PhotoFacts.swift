@@ -41,7 +41,7 @@ struct PhotoFacts: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
-        .fieldOutline()
+        .fieldOutline(isEdited: focus.wrappedValue)
     }
 
     /// The field grows with its text, and so takes a line break where Return is pressed.

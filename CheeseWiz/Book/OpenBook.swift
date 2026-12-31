@@ -21,12 +21,16 @@ final class OpenBook {
     @ObservationIgnored private var hasPhotoToShow = false
     private(set) var place: Place
     /// The screens opened on top of the place, the one in view last. Going back takes
-    /// one off; turning to a page, to Contents or to Home closes them all.
+    /// one off; turning to a page, to Contents or to Home closes them all, and Back from there
+    /// opens them again.
     var screens: [Screen] = [] {
         didSet { if screens.count < oldValue.count { saveEdits() } }
     }
-    /// The page last turned to, which Contents marks and leads back to, and which Home leads
-    /// on to. After a launch it is the page last read before. Nil when none was read yet.
+    /// Where the reader was before this place, the latest last. With `screens` it is all that
+    /// Back goes by. It is empty on Home, which is the front of the book.
+    private var stops: [Stop] = []
+    /// The page last turned to, which Contents marks and which Home leads on to. After a
+    /// launch it is the page last read before. Nil when none was read yet.
     private(set) var lastPage: Cheese?
     var contents = ContentsArrangement()
     /// A heading of Contents to open at, until Contents has gone to it.
@@ -81,26 +85,79 @@ final class OpenBook {
 
     // MARK: Moving about
 
-    func turn(to cheese: Cheese) {
-        saveEdits()
-        open(cheese)
-    }
+    func turn(to cheese: Cheese) { go(to: .page(cheese)) }
 
     /// The page is the one the arrow stood for when it was pressed, even if saving a name
-    /// typed just before moves this page elsewhere in the order.
+    /// typed just before moves this page elsewhere in the order. Turning is no step on the way
+    /// back: after ten pages, Back still leads to where the first was opened from.
     func turnPage(_ direction: PageDirection) {
-        if case .page(let cheese) = pageTurn(direction) { turn(to: cheese) }
+        guard case .page(let cheese) = pageTurn(direction) else { return }
+        saveEdits()
+        show(.page(cheese))
     }
 
-    func openHome() { leavePage(for: .home) }
-
-    func openContents() { leavePage(for: .contents) }
-
-    private func leavePage(for place: Place) {
+    func openHome() {
         saveEdits()
-        screens = []
+        stops = []
+        show(.home)
+    }
+
+    func openContents() { go(to: .contents) }
+
+    /// Goes to another place, and has Back lead to this one, with the screens open on it.
+    private func go(to place: Place) {
+        saveEdits()
+        stops.append(
+            Stop(
+                place: self.place, screens: screens,
+                arrangement: self.place == .contents ? contents : nil
+            )
+        )
+        show(place)
+    }
+
+    private func show(_ place: Place, under screens: [Screen] = []) {
+        self.screens = screens
         self.place = place
         cheeseAwaitingName = nil
+        if case .page(let cheese) = place {
+            lastPage = cheese
+            lastPageRead.identifier = cheese.recordIdentifier
+        }
+    }
+
+    /// Closes the screen in view, or goes to where the reader was before this place.
+    func goBack() {
+        guard screens.isEmpty else {
+            screens.removeLast()
+            return
+        }
+        saveEdits()
+        guard let index = indexOfStopBefore else { return }
+        let stop = stops[index]
+        stops.removeSubrange(index...)
+        show(stop.place, under: stop.screens)
+        if let arrangement = stop.arrangement { contents = arrangement }
+    }
+
+    /// What Back leads to from the place. Nil on Home, which has no Back.
+    var wayBack: WayBack? {
+        indexOfStopBefore.map { WayBack(name: stops[$0].title, go: goBack) }
+    }
+
+    /// What Back leads to from a screen open on the place.
+    func wayBack(from screen: Screen) -> WayBack {
+        // One just closed is no longer among them, and slides away from over the last.
+        let under = Array(screens.prefix { $0 != screen })
+        return WayBack(name: Stop(place: place, screens: under).title) { [weak self] in
+            // It can be pressed again while it slides away, and what is under it stays.
+            if let self, screens.last == screen { goBack() }
+        }
+    }
+
+    /// The last stop that is not this place itself, to which the arrows can lead round.
+    private var indexOfStopBefore: Int? {
+        stops.lastIndex { $0.place != place || !$0.screens.isEmpty }
     }
 
     func open(_ screen: Screen) {
@@ -124,14 +181,6 @@ final class OpenBook {
         if let neighbor { return .page(neighbor) }
         if snapshot.cheeses.count == 1 { return .blocked(.onlyPage) }
         return .blocked(direction == .previous ? .firstPage : .lastPage)
-    }
-
-    private func open(_ cheese: Cheese) {
-        screens = []
-        place = .page(cheese)
-        lastPage = cheese
-        lastPageRead.identifier = cheese.recordIdentifier
-        cheeseAwaitingName = nil
     }
 
     // MARK: Changing the book
@@ -176,7 +225,7 @@ final class OpenBook {
         saveEdits()
         let cheese = book.addCheese()
         settle()
-        open(cheese)
+        go(to: .page(cheese))
         cheeseAwaitingName = cheese
     }
 
@@ -210,12 +259,20 @@ final class OpenBook {
         let neighbor = snapshot.page(after: cheese) ?? snapshot.page(before: cheese)
         guard change({ try $0.delete(cheese) }) != nil else { return }
         if let neighbor {
-            open(neighbor)
+            show(.page(neighbor))
         } else {
-            place = .contents
+            show(.contents)
             lastPage = nil
             lastPageRead.identifier = nil
         }
+    }
+
+    /// Deletes a batch for good. Its screen goes first, also from the way back: a record that
+    /// is gone cannot be read.
+    func delete(_ batch: Batch) {
+        screens.removeAll { $0 == .batch(batch) }
+        for index in stops.indices { stops[index].screens.removeAll { $0 == .batch(batch) } }
+        change { try $0.delete(batch) }
     }
 
     // MARK: Saving
@@ -278,6 +335,7 @@ final class OpenBook {
             reading = BookReading(of: try read(book))
             isSnapshotBehind = false
             hasPhotoToShow = false
+            stops = stops.compactMap { $0.remaining(in: snapshot) }
         }
     }
 

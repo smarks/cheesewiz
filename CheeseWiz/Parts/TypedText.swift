@@ -26,7 +26,7 @@ struct TypedText<Field: Hashable>: View {
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .padding(10)
-        .fieldOutline()
+        .fieldOutline(isEdited: focus.wrappedValue == field)
         .savesAtPauses(in: text, of: book)
     }
 

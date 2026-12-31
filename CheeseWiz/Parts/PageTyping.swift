@@ -1,9 +1,16 @@
+import CheeseWizCore
 import SwiftUI
+
+/// A field of a screen, told from the others there by what `FocusState` holds.
+protocol TypedField: Hashable {
+    /// What is typed in it, which the button that ends the typing names.
+    var label: LocalizedStringResource { get }
+}
 
 extension View {
     /// Saves when a field of the page is left, and on iOS gives the page a way to end the
     /// typing.
-    func typing<Field: Hashable>(
+    func typing<Field: TypedField>(
         in focus: FocusState<Field?>.Binding,
         of book: OpenBook
     ) -> some View {
@@ -31,22 +38,28 @@ extension View {
 }
 
 #if os(iOS)
-    /// Ends the typing, while a field has the cursor. A long text takes Return as a new
-    /// line, so typing needs another way to end. It is in the bar above the page because
-    /// with a keyboard of its own attached, an iPad puts a button of the keyboard's over
-    /// what is at the foot.
-    struct EditingDone<Field: Hashable>: ToolbarContent {
+    /// A check mark that ends the typing, while a field has the cursor. A long text takes
+    /// Return as a new line, so typing needs another way to end. It is in the bar above the
+    /// page because with a keyboard of its own attached, an iPad puts a button of the
+    /// keyboard's over what is at the foot. What it does is seen on the field, whose strong
+    /// outline goes with the cursor.
+    struct EditingDone<Field: TypedField>: ToolbarContent {
         let focus: FocusState<Field?>.Binding
+        @Environment(\.theme) private var theme
 
         var body: some ToolbarContent {
-            if focus.wrappedValue != nil {
+            if let field = focus.wrappedValue {
                 if #available(iOS 26, *) {
                     // Or it shares one capsule with a button that the page has there, and
                     // the two look like one.
                     ToolbarSpacer(.fixed, placement: .primaryAction)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(.editingDone) { focus.wrappedValue = nil }
+                    let label = String(localized: field.label).localizedLowercase
+                    Button(.editingDone(label), systemImage: "checkmark") {
+                        focus.wrappedValue = nil
+                    }
+                    .tint(theme.colors.accent)
                         .accessibilityIdentifier("editing-done")
                 }
             }

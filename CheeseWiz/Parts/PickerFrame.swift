@@ -54,12 +54,12 @@ struct PickerFrame<Row: Hashable, Rows: View>: View {
     }
 
     private var heading: some View {
-        HStack(alignment: .firstTextBaseline) {
+        CoverHead(book: book, close: { dismiss() }) {
             Text(title)
                 .font(theme.fonts.heading)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("picker-title")
-            Spacer()
+        } closer: {
             Button {
                 dismiss()
             } label: {
