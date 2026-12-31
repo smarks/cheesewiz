@@ -201,9 +201,15 @@ class BookTestCase: XCTestCase {
         XCTAssertTrue(comesTrue { !hasCursor(field) }, "\(field) kept the cursor")
     }
 
+    /// Whether what has the cursor is the field or lies in it. iOS 26 also finds the prompt of
+    /// an empty field by the field's identifier, and that never has the cursor.
     @MainActor
     private func hasCursor(_ field: XCUIElement) -> Bool {
-        NSPredicate(format: "hasKeyboardFocus == true").evaluate(with: field)
+        let focused = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
+        guard focused.exists, field.exists else { return false }
+        if !field.identifier.isEmpty, focused.identifier == field.identifier { return true }
+        return field.frame.contains(CGPoint(x: focused.frame.midX, y: focused.frame.midY))
     }
 
     /// On iOS the keyboard covers the arrows until it is put away.
