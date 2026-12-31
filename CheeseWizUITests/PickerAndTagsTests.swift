@@ -39,6 +39,8 @@ final class PickerAndTagsTests: BookTestCase {
         openTagField()
         // In the book already, with a small letter.
         type("Favorite\n", into: tagField)
+        // Typing on without a pause has a test of its own.
+        wait(until: "the first tag is on the page") { tagNames == ["favorite"] }
         type("winter,", into: tagField)
         wait(until: "both tags are on the page") { tagNames == ["favorite", "winter"] }
         type(" gift", into: tagField)

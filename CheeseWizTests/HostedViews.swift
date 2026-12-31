@@ -21,7 +21,7 @@ extension PlatformView {
 /// limit, so only a look that began after it is the last.
 @MainActor
 func wait(
-    until description: String = "what the test waits for",
+    until description: @autoclosure () -> String = "what the test waits for",
     sourceLocation: SourceLocation = #_sourceLocation,
     betweenLooks: () -> Void = {},
     _ isTrue: () throws -> Bool
@@ -31,7 +31,7 @@ func wait(
         let isLastLook = ContinuousClock.now >= limit
         if try isTrue() { return }
         try #require(
-            !isLastLook, "never came true: \(description)", sourceLocation: sourceLocation)
+            !isLastLook, "never came true: \(description())", sourceLocation: sourceLocation)
         try await Task.sleep(for: .milliseconds(10))
         betweenLooks()
     }

@@ -116,11 +116,12 @@ final class HostedView {
     }
 
     func wait(
-        until description: String, sourceLocation: SourceLocation = #_sourceLocation,
+        until description: @autoclosure () -> String,
+        sourceLocation: SourceLocation = #_sourceLocation,
         _ isTrue: () -> Bool
     ) async throws {
         try await CheeseWizTests.wait(
-            until: description, sourceLocation: sourceLocation, betweenLooks: { layOut() }, isTrue)
+            until: description(), sourceLocation: sourceLocation, betweenLooks: { layOut() }, isTrue)
     }
 }
 
