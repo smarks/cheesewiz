@@ -115,14 +115,12 @@ final class HostedView {
         return found
     }
 
-    /// Goes on as soon as this is true. The limit is for a test that fails.
-    func wait(until description: String, _ isTrue: () -> Bool) async throws {
-        let limit = ContinuousClock.now + .seconds(30)
-        while !isTrue() {
-            try #require(ContinuousClock.now < limit, "never came true: \(description)")
-            try await Task.sleep(for: .milliseconds(10))
-            layOut()
-        }
+    func wait(
+        until description: String, sourceLocation: SourceLocation = #_sourceLocation,
+        _ isTrue: () -> Bool
+    ) async throws {
+        try await CheeseWizTests.wait(
+            until: description, sourceLocation: sourceLocation, betweenLooks: { layOut() }, isTrue)
     }
 }
 

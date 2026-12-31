@@ -36,7 +36,9 @@
             let hosted = try HostedView(
                 PhotoViewer(
                     book: book, photos: photos, viewing: PhotoViewing(photos[0], among: photos)
-                ),
+                )
+                // For a screen with half as many pixels it reads a reduced picture.
+                .environment(\.displayScale, 2),
                 size: CGSize(width: 900, height: 640)
             )
             defer { hosted.close() }

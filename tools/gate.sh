@@ -114,7 +114,8 @@ run_tests() {
     # A test that stands still fails after seven minutes. The longest takes a minute and a
     # half on a busy Mac.
     # Of the many lines it writes, those that say what is wrong and how long a test took:
-    # GitHub keeps no more than the log of a job that runs out of time.
+    # GitHub keeps no more than the log of a job that runs out of time. A test of Swift
+    # Testing is written when it starts, too: one that stands still has no other line.
     xcodebuild test \
         -project CheeseWiz.xcodeproj \
         -scheme CheeseWiz \
@@ -125,7 +126,7 @@ run_tests() {
         -default-test-execution-time-allowance 420 \
         "$@" 2>&1 \
         | { grep --line-buffered -E \
-            "^Test Case .*(passed|failed)|: (error|warning): |^(xcodebuild: )?error: |^\*\* " || true; } \
+            "^Test Case .*(passed|failed)|^[^ ]+ Test .*(started\.|(passed|failed) after)|: (error|warning): |^(xcodebuild: )?error: |^\*\* " || true; } \
         || exit_code=$?
     # xcodebuild succeeds when no test matched, so the count is checked too. A skipped
     # test is a check that did not run, and fails the step.

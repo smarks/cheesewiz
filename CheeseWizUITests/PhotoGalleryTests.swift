@@ -132,7 +132,7 @@ final class PhotoGalleryTests: BookTestCase {
         launch(.firstLaunch)
         let credit = element("photo-credit")
         wait(until: "the credit is on the page") { credit.exists }
-        let words = [credit.label, credit.value as? String ?? ""].joined()
+        let words = words(of: credit)
         XCTAssertNotNil(
             words.firstMatch(of: /Photo: .+ · (CC|Public domain)/), "the credit reads “\(words)”")
         #if os(macOS)

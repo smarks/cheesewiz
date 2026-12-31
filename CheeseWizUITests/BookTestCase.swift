@@ -52,8 +52,10 @@ class BookTestCase: XCTestCase {
             // Without this the Mac may reopen the windows of an earlier run.
             "-ApplePersistenceIgnoreState", "YES",
         ]
-        if !savesAtPauses { app.launchArguments.append("-endlessTypingPause") }
-        if !animates { app.launchArguments.append("-withoutAnimations") }
+        // Each has a value. One without takes the next name for its value, and the Mac takes
+        // the word that is then left over for a file to open: it shows no window.
+        if !savesAtPauses { app.launchArguments += ["-endlessTypingPause", "YES"] }
+        if !animates { app.launchArguments += ["-withoutAnimations", "YES"] }
         if inLargestText {
             app.launchArguments += [
                 "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
@@ -206,18 +208,34 @@ class BookTestCase: XCTestCase {
 
     @MainActor
     func waitUntilTypingEnds(in field: XCUIElement) {
-        XCTAssertTrue(comesTrue { !hasCursor(field) }, "\(field) kept the cursor")
+        XCTAssertTrue(
+            comesTrue { field.exists && !hasCursor(field) },
+            "\(field) kept the cursor or is gone")
     }
 
     /// Whether what has the cursor is the field or lies in it. iOS 26 also finds the prompt of
-    /// an empty field by the field's identifier, and that never has the cursor.
+    /// an empty field by the field's identifier, and that never has the cursor. On the Mac
+    /// the identifier finds the field alone, and more than the field can say it has it.
     @MainActor
     private func hasCursor(_ field: XCUIElement) -> Bool {
+        #if os(macOS)
+            return NSPredicate(format: "hasKeyboardFocus == true").evaluate(with: field)
+        #else
+            return isWhereTheCursorIs(field)
+        #endif
+    }
+
+    @MainActor
+    private func isWhereTheCursorIs(_ field: XCUIElement) -> Bool {
         let focused = app.descendants(matching: .any)
             .matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
-        guard focused.exists, field.exists else { return false }
-        if !field.identifier.isEmpty, focused.identifier == field.identifier { return true }
-        return field.frame.contains(CGPoint(x: focused.frame.midX, y: focused.frame.midY))
+        // Each read in one look: between two, the cursor can leave, and a question to what is
+        // no longer there ends the test.
+        guard let cursor = try? focused.snapshot(), let place = try? field.snapshot() else {
+            return false
+        }
+        if !place.identifier.isEmpty, cursor.identifier == place.identifier { return true }
+        return place.frame.contains(CGPoint(x: cursor.frame.midX, y: cursor.frame.midY))
     }
 
     /// On iOS the keyboard covers the arrows until it is put away.
@@ -228,8 +246,13 @@ class BookTestCase: XCTestCase {
         #endif
     }
 
-    /// iOS gives a text's words as its label, the Mac as its value, and both give those of
-    /// a field as its value.
+    /// iOS gives a text's words as its label, the Mac as its value.
+    @MainActor
+    func words(of text: XCUIElement) -> String {
+        [text.label, text.value as? String ?? ""].joined()
+    }
+
+    /// Both give the words of a field as its value.
     @MainActor
     func expect(_ element: XCUIElement, toRead text: String) {
         let reads = comesTrue {

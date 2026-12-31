@@ -16,19 +16,23 @@ extension PlatformView {
     }
 }
 
-/// Waits for what a window comes to in its own time.
+/// Waits for what a window comes to in its own time, and goes on as soon as it is true. The
+/// limit is for a test that fails. On a loaded machine one look can take longer than the
+/// limit, so only a look that began after it is the last.
 @MainActor
 func wait(
+    until description: String = "what the test waits for",
     sourceLocation: SourceLocation = #_sourceLocation,
-    until isTrue: () throws -> Bool
+    betweenLooks: () -> Void = {},
+    _ isTrue: () throws -> Bool
 ) async throws {
-    let limit = ContinuousClock.now + .seconds(30)
-    while try !isTrue() {
+    let limit = ContinuousClock.now + .seconds(60)
+    while true {
+        let isLastLook = ContinuousClock.now >= limit
+        if try isTrue() { return }
         try #require(
-            ContinuousClock.now < limit,
-            "what the test waits for did not come",
-            sourceLocation: sourceLocation
-        )
-        try await Task.sleep(for: .milliseconds(20))
+            !isLastLook, "never came true: \(description)", sourceLocation: sourceLocation)
+        try await Task.sleep(for: .milliseconds(10))
+        betweenLooks()
     }
 }
