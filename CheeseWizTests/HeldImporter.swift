@@ -39,9 +39,11 @@ actor HeldImporter: PhotoReading {
 
 extension ChosenPhoto {
     /// One whose file never comes, as when iCloud Drive cannot be reached.
+    /// Giving up on it does not end the wait, which must cost nothing: a loop that goes on
+    /// after that leaves a machine with few cores no time for the other tests.
     static func neverComing(name: String = "Far.jpg", isOnlyCopy: Bool = false) -> ChosenPhoto {
         ChosenPhoto(name: name, isOnlyCopy: isOnlyCopy) {
-            while true { try? await Task.sleep(for: .seconds(3_600)) }
+            await withUnsafeContinuation { (_: UnsafeContinuation<File, Never>) in }
         }
     }
 }

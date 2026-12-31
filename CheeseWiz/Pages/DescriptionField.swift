@@ -14,9 +14,9 @@ struct DescriptionField: View {
             label: .pageDescriptionLabel,
             prompt: .pageDescriptionPrompt,
             lines: 2...10,
+            identifier: "cheese-description",
             field: .description,
             focus: focus
         )
-        .accessibilityIdentifier("cheese-description")
     }
 }

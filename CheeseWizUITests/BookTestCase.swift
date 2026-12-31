@@ -60,6 +60,14 @@ class BookTestCase: XCTestCase {
             ]
         }
         app.launch()
+        #if os(macOS)
+            // On a busy Mac it can start behind another app, and then has no window and
+            // takes no cursor.
+            app.activate()
+            wait(until: "the app is in front with its window") {
+                app.state == .runningForeground && app.windows.firstMatch.exists
+            }
+        #endif
     }
 
     // MARK: Parts of a page

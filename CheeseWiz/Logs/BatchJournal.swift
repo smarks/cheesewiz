@@ -54,10 +54,10 @@ private struct NoteFields: View {
             label: .batchJournalNote,
             prompt: .batchJournalPrompt,
             lines: 2...10,
+            identifier: "journal-text",
             field: .journalText(entry.recordIdentifier),
             focus: focus
         )
-        .accessibilityIdentifier("journal-text")
         PhotoStrip(book: book, owner: .journalEntry(entry))
     }
 }

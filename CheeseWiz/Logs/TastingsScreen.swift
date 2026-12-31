@@ -55,10 +55,10 @@ private struct TastingFields: View {
                 text: $tasting.whereBought,
                 label: .tastingBought,
                 prompt: .tastingBoughtPrompt,
+                identifier: "tasting-bought",
                 field: .whereBought(tasting.recordIdentifier),
                 focus: focus
             )
-            .accessibilityIdentifier("tasting-bought")
         }
         TypedText(
             book: book,
@@ -66,10 +66,10 @@ private struct TastingFields: View {
             label: .tastingNotes,
             prompt: .tastingNotesPrompt,
             lines: 2...10,
+            identifier: "tasting-notes",
             field: .tastingNotes(tasting.recordIdentifier),
             focus: focus
         )
-        .accessibilityIdentifier("tasting-notes")
         PhotoStrip(book: book, owner: .tasting(tasting))
     }
 }

@@ -40,10 +40,10 @@ struct RecipeScreen: View {
                         label: .recipeIngredients,
                         prompt: .recipeIngredientsPrompt,
                         lines: 3...20,
+                        identifier: "recipe-ingredients",
                         field: .ingredients,
                         focus: $focus
                     )
-                    .accessibilityIdentifier("recipe-ingredients")
                 }
                 RecipePart(heading: .recipeSteps) {
                     TypedText(
@@ -52,10 +52,10 @@ struct RecipeScreen: View {
                         label: .recipeSteps,
                         prompt: .recipeStepsPrompt,
                         lines: 4...20,
+                        identifier: "recipe-steps",
                         field: .steps,
                         focus: $focus
                     )
-                    .accessibilityIdentifier("recipe-steps")
                 }
                 PageRule()
                 Button(role: .destructive) {

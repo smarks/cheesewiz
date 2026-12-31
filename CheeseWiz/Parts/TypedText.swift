@@ -8,6 +8,7 @@ struct TypedText<Field: Hashable>: View {
     let label: LocalizedStringResource
     let prompt: LocalizedStringResource
     var lines = 1...10
+    let identifier: String
     let field: Field
     let focus: FocusState<Field?>.Binding
 
@@ -23,6 +24,9 @@ struct TypedText<Field: Hashable>: View {
                 .padding(.bottom, -editorInset.height - 4)
                 .focused(focus, equals: field)
                 .accessibilityLabel(Text(label))
+                // On the editor itself. Around it, iOS 26 also gives it to the unseen words
+                // that measure the text, and those can then be found in its place.
+                .accessibilityIdentifier(identifier)
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .padding(10)

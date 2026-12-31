@@ -65,10 +65,10 @@ private struct BatchFacts: View {
                     text: $batch.milkSource,
                     label: .batchMilk,
                     prompt: .batchMilkPrompt,
+                    identifier: "milk-source",
                     field: .milkSource,
                     focus: focus
                 )
-                .accessibilityIdentifier("milk-source")
             }
             LogLine(label: .batchAging, readsLabel: true) { AgingText(batch: batch) }
                 .accessibilityElement(children: .combine)
@@ -97,10 +97,10 @@ private struct BatchVerdict: View {
                 label: .batchVerdict,
                 prompt: .batchVerdictPrompt,
                 lines: 2...10,
+                identifier: "verdict-notes",
                 field: .verdict,
                 focus: focus
             )
-            .accessibilityIdentifier("verdict-notes")
         }
     }
 
