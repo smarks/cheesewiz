@@ -33,7 +33,11 @@ struct RegionMap: View {
             }
         }
         .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
-        .background { if namesPins { measuredNames } }
+        .background {
+            // Not before the map has a width: a name with none has a line for each letter, and
+            // the map would for a moment be as high as such a name needs.
+            if namesPins, size.width > 0 { measuredNames }
+        }
         .onChange(of: regions) { mapsDidNotOpen = false }
     }
 

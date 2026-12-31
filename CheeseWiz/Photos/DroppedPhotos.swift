@@ -15,6 +15,7 @@ private struct TakesDroppedPhotos: ViewModifier {
     let owner: PhotoOwner
     let book: OpenBook
     @State private var isHeldOver = false
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.theme) private var theme
 
     func body(content: Content) -> some View {
@@ -24,6 +25,8 @@ private struct TakesDroppedPhotos: ViewModifier {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
+        // What is held over it as it is disabled may never be said to have left.
+        .onChange(of: isEnabled) { isHeldOver = false }
         #if os(macOS)
             outlined.overlay { DropTarget(isHeldOver: $isHeldOver, take: add) }
         #else
@@ -54,15 +57,24 @@ private struct TakesDroppedPhotos: ViewModifier {
         func updateNSView(_ view: DropView, context: Context) {
             view.holdOver = { isHeldOver = $0 }
             view.take = take
+            view.takesDrops = context.environment.isEnabled
         }
     }
 
     final class DropView: NSView {
         fileprivate(set) var holdOver: (Bool) -> Void = { _ in }
         fileprivate(set) var take: ([ChosenPhoto]) -> Void = { _ in }
+        /// AppKit does not ask whether a view can be seen or clicked before it gives it a drop.
+        fileprivate(set) var takesDrops = false {
+            didSet {
+                guard takesDrops != oldValue else { return }
+                if takesDrops { register() } else { unregisterDraggedTypes() }
+            }
+        }
 
-        init() {
-            super.init(frame: .zero)
+        init() { super.init(frame: .zero) }
+
+        private func register() {
             let promised = NSFilePromiseReceiver.readableDraggedTypes
             registerForDraggedTypes(
                 promised.map { NSPasteboard.PasteboardType($0) } + [.fileURL] + Self.pictures
