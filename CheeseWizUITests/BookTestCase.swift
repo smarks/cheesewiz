@@ -307,13 +307,13 @@ class BookTestCase: XCTestCase {
         press(button("edit-\(field.identifier)"))
     }
 
-    /// What ends the typing: the check mark in the bar when there is one, or else the one
-    /// beside the field.
+    /// What ends the typing: the check mark in the bar when there is one, which on iOS is found
+    /// before the page, or else the one beside the field. One question for both: as a field
+    /// opens the page is scrolled to it, and the check mark can go from the bar to the field.
     @MainActor var checkMark: XCUIElement {
-        let inTheBar = button("editing-done")
-        if inTheBar.exists { return inTheBar }
-        return app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'finish-'"))
-            .firstMatch
+        app.buttons.matching(
+            NSPredicate(format: "identifier == 'editing-done' OR identifier BEGINSWITH 'finish-'")
+        ).firstMatch
     }
 
     /// On iOS the keyboard covers the arrows until it is put away.

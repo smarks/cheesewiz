@@ -104,7 +104,7 @@ final class PhotoGalleryTests: BookTestCase {
         type("urd ", into: caption)
         // While the cursor is in the caption, Delete takes a letter and no photo, and the arrow
         // keys move the cursor and turn no photo.
-        app.typeKey(.delete, modifierFlags: [])
+        app.typeText(XCUIKeyboardKey.delete.rawValue)
         for _ in 1...3 { app.typeKey(.leftArrow, modifierFlags: []) }
         app.typeText("C")
         app.typeKey(.downArrow, modifierFlags: [])
