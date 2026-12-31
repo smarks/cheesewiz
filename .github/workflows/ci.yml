@@ -25,8 +25,11 @@ jobs:
         # https://github.com/actions/runner-images/issues/15553
         include:
           - { steps: core, runner: xcode-27, xcode: "27.3" }
-          - { steps: mac mac-ui, runner: xcode-27, xcode: "27.3" }
-          - { steps: iphone, runner: macos-26, xcode: "26.6" }
+          - { steps: mac mac-ui-1-of-2, runner: xcode-27, xcode: "27.3" }
+          - { steps: mac-ui-2-of-2, runner: xcode-27, xcode: "27.3" }
+          - { steps: iphone-1-of-3, runner: macos-26, xcode: "26.6" }
+          - { steps: iphone-2-of-3, runner: macos-26, xcode: "26.6" }
+          - { steps: iphone-3-of-3, runner: macos-26, xcode: "26.6" }
           - { steps: ipad, runner: macos-26, xcode: "26.6" }
     # GitHub-hosted runners. This repository is public, so it never uses a self-hosted one.
     runs-on: ${{ matrix.runner }}

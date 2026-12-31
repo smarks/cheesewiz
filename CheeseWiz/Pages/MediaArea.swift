@@ -11,8 +11,6 @@ struct MediaArea: View {
     /// The photo whose thumbnail was pressed, by its record identifier.
     @State private var choice: UUID?
     @State private var enlarged: MediaPart?
-    /// The size of both parts together, which either fills when it is enlarged.
-    @State private var size = CGSize.zero
     @State private var width: CGFloat = 0
     @State private var deletion: PhotoDeletion?
     @State private var source: PhotoSource?
@@ -26,34 +24,38 @@ struct MediaArea: View {
         // minus would delete what no thumbnail shows as chosen.
         let chosen = photos.all.prefix(Thumbnails.count).first { $0.recordIdentifier == choice }
         let shown = chosen ?? photos.defaultPhoto
-        let parts = parts(photos: photos.all, chosen: chosen, shown: shown)
-            .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
         VStack(alignment: .leading, spacing: theme.spacing.gap) {
-            switch enlarged {
-            case .picture:
-                picture(shown, contentMode: .fit).frame(height: size.height)
-                CreditLine(photo: shown)
-                importRows
-            case .map:
-                map.frame(height: size.height)
-                importRows
-            case nil: parts
-            }
+            // The part that is enlarged lies over both, which stay where they are, unseen. So
+            // it is as high as both are, in a device that is turned meanwhile too, and the
+            // small map is still the same one afterward.
+            parts(photos: photos.all, chosen: chosen, shown: shown)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .opacity(enlarged == nil ? 1 : 0)
+                .disabled(enlarged != nil)
+                .allowsHitTesting(enlarged == nil)
+                .accessibilityHidden(enlarged != nil)
+                .overlay {
+                    ZStack {
+                        switch enlarged {
+                        case .picture: picture(shown, contentMode: .fit)
+                        case .map: map(isStill: false)
+                        case nil: EmptyView()
+                        }
+                    }
+                    // While it fades away it would take the presses meant for what is under it.
+                    .allowsHitTesting(enlarged != nil)
+                }
+            if enlarged == .picture { CreditLine(photo: shown) }
+            if enlarged != nil { importRows }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
-        .background(alignment: .top) {
-            // The device was turned meanwhile: what both would take is measured out of sight.
-            if enlarged != nil, size.width != width {
-                parts.fixedSize(horizontal: false, vertical: true).hidden()
-            }
-        }
         .takesPhotosFromDevices(for: .cheese(cheese), in: book)
         .addsPhotos(from: $source, to: .cheese(cheese), in: book)
         .deletesPhotos($deletion, in: book) { choice = nil }
         .viewsPhotos($viewing, of: photos.all, in: book)
     }
 
+    /// Under the part that is enlarged, and otherwise among the parts.
     private var importRows: some View {
         PhotoImportRows(book: book, owner: .cheese(cheese))
     }
@@ -85,37 +87,33 @@ struct MediaArea: View {
                     picture(shown).frame(height: 230)
                     CreditLine(photo: shown)
                 }
-                HeightToFit(least: 270) { map }
+                HeightToFit(least: 270) { map(isStill: true) }
             }
             MinusReason(hasPhotos: !photos.isEmpty, hasChoice: chosen != nil)
-            importRows
+            if enlarged == nil { importRows }
         }
         let stacked = VStack(alignment: .leading, spacing: theme.spacing.gap) {
             picture(shown).aspectRatio(2, contentMode: .fit)
             CreditLine(photo: shown)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) {
-                    row
-                    controls.fixedSize()
-                }
-                VStack(alignment: .leading, spacing: theme.spacing.gap) {
-                    row
-                    controls
-                }
+            BesideWhereItFits(spacing: 6, lineSpacing: theme.spacing.gap) {
+                row
+                controls
             }
             MinusReason(hasPhotos: !photos.isEmpty, hasChoice: chosen != nil)
-            importRows
-            HeightToFit(least: min(mapHeight, 360)) { map }
+            if enlarged == nil { importRows }
+            HeightToFit(least: min(mapHeight, 360)) { map(isStill: true) }
         }
-        if typeSize.isAccessibilitySize {
+        // By the width, and not with a `ViewThatFits`, which makes the arrangement it turns to
+        // only as it is laid out. While something moves iOS 26 does that away from the main
+        // thread, where the closure of a `ForEach` ends the app.
+        if width < Self.leastWidthSideBySide || typeSize.isAccessibilitySize {
             stacked
         } else {
-            ViewThatFits(in: .horizontal) {
-                sideBySide.frame(minWidth: 560, idealWidth: 560, maxWidth: .infinity)
-                stacked
-            }
+            sideBySide
         }
     }
+
+    private static let leastWidthSideBySide: CGFloat = 560
 
     /// Room for plus and minus side by side, at the size a finger needs.
     @ScaledMetric private var columnWidth: CGFloat = 98
@@ -153,12 +151,13 @@ struct MediaArea: View {
         private let pressesToView = 1
     #endif
 
-    private var map: some View {
+    /// Still while it stands beside the picture or under it, so that a drag scrolls the page.
+    private func map(isStill: Bool) -> some View {
         let regions = book.regions(of: cheese)
         return RegionMap(
             regions: regions.compactMap(MappedRegion.init),
             unplaced: regions.filter { $0.place == nil }.map(\.name),
-            isStill: enlarged == nil
+            isStill: isStill
         )
         .overlay(alignment: .topTrailing) { EnlargeButton(part: .map, enlarged: $enlarged) }
     }
@@ -186,6 +185,61 @@ struct HeightToFit: Layout {
         in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
     ) {
         for map in subviews { map.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size)) }
+    }
+}
+
+/// Two views side by side where both have room for their ideal width, and otherwise the second
+/// under the first. Side by side the first takes the room that is left. Both are there all
+/// along: see `MediaArea` for why it is no `ViewThatFits`.
+struct BesideWhereItFits: Layout {
+    let spacing: CGFloat
+    let lineSpacing: CGFloat
+
+    func sizeThatFits(
+        proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+    ) -> CGSize {
+        let frames = frames(of: subviews, inWidth: proposal.width)
+        return frames.first.union(frames.second).size
+    }
+
+    func placeSubviews(
+        in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+    ) {
+        let frames = frames(of: subviews, inWidth: bounds.width)
+        for (view, frame) in zip(subviews, [frames.first, frames.second]) {
+            view.place(
+                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                proposal: ProposedViewSize(frame.size)
+            )
+        }
+    }
+
+    /// Without a width, as wide as the two are side by side.
+    private func frames(
+        of subviews: Subviews, inWidth offered: CGFloat?
+    ) -> (first: CGRect, second: CGRect) {
+        let ideal = subviews[1].sizeThatFits(.unspecified)
+        let least = subviews[0].sizeThatFits(.unspecified).width
+        let width = offered ?? least + spacing + ideal.width
+        let left = width - spacing - ideal.width
+        guard left >= least else {
+            let line = ProposedViewSize(width: width, height: nil)
+            let first = subviews[0].sizeThatFits(line)
+            let second = subviews[1].sizeThatFits(line)
+            return (
+                CGRect(origin: .zero, size: first),
+                CGRect(origin: CGPoint(x: 0, y: first.height + lineSpacing), size: second)
+            )
+        }
+        let first = subviews[0].sizeThatFits(ProposedViewSize(width: left, height: nil))
+        let height = max(first.height, ideal.height)
+        return (
+            CGRect(origin: CGPoint(x: 0, y: (height - first.height) / 2), size: first),
+            CGRect(
+                origin: CGPoint(x: first.width + spacing, y: (height - ideal.height) / 2),
+                size: ideal
+            )
+        )
     }
 }
 
