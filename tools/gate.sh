@@ -126,7 +126,7 @@ run_tests() {
         -default-test-execution-time-allowance 420 \
         "$@" 2>&1 \
         | { grep --line-buffered -E \
-            "^Test Case .*(passed|failed)|^[^ ]+ Test .*(started\.|(passed|failed) after)|: (error|warning): |^(xcodebuild: )?error: |^\*\* " || true; } \
+            "^Test Case .*(passed|failed)|^On screen: |^[^ ]+ Test .*(started\.|(passed|failed) after)|: (error|warning): |^(xcodebuild: )?error: |^\*\* " || true; } \
         || exit_code=$?
     # xcodebuild succeeds when no test matched, so the count is checked too. A skipped
     # test is a check that did not run, and fails the step.

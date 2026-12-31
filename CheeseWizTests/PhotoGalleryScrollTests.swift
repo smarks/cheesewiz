@@ -67,8 +67,10 @@ struct PhotoGalleryScrollTests {
         }
         // Other tests run beside this one and take memory of their own, which they give back.
         // What the gallery held on to would still be there.
-        try await hosted.wait(until: "no more is held than the cache may keep, and a margin") {
-            (try? footprint()).map { $0 - before < 120_000_000 } ?? false
+        let sizes = images.values.compactMap(\.image).map { $0.bytesPerRow * $0.height }
+        let keptBySwiftUI = kept * (sizes.max() ?? 0)
+        try await hosted.wait(until: "no more is held than cache and views keep, and a margin") {
+            (try? footprint()).map { $0 - before < 120_000_000 + keptBySwiftUI } ?? false
         }
     }
 

@@ -24,6 +24,8 @@ class BookTestCase: XCTestCase {
     var patience: TimeInterval = 60
 
     @MainActor let app = XCUIApplication()
+    /// Whether anything has been pressed since the app was launched.
+    @MainActor private var hasPressed = false
 
     override func setUp() {
         continueAfterFailure = false
@@ -67,6 +69,7 @@ class BookTestCase: XCTestCase {
             ]
         }
         app.launch()
+        hasPressed = false
         #if os(macOS)
             // On a busy Mac it can start behind another app, and then has no window and
             // takes no cursor.
@@ -125,15 +128,30 @@ class BookTestCase: XCTestCase {
     /// Waits until the element stands still. A page that has just opened still moves its rows
     /// as its pictures and its map come, and a press would land on another. Nil if there is
     /// none.
+    ///
+    /// On GitHub's Macs the rows of the first page were seen to stand still for a second or
+    /// more, and to move then.
     @MainActor
     private func placeAtRest(of element: XCUIElement) -> CGRect? {
+        #if os(macOS)
+            let rest: TimeInterval = hasPressed ? 0 : 2
+        #else
+            let rest: TimeInterval = 0
+        #endif
+        hasPressed = true
         var place: CGRect?
+        var arrival = Date()
         let isAtRest = comesTrue {
             let last = place
             place = try? element.snapshot().frame
-            return place != nil && place == last
+            guard place != nil, place == last else {
+                arrival = Date()
+                return false
+            }
+            return Date().timeIntervalSince(arrival) >= rest
         }
         if !isAtRest {
+            logWhatIsThere()
             keepScreenshot(named: "Nothing to press")
             XCTFail("\(element) is not there, or does not stand still")
         }
@@ -319,6 +337,7 @@ class BookTestCase: XCTestCase {
             element.exists && (element.value as? String == text || element.label == text)
         }
         if reads { return }
+        logWhatIsThere()
         keepScreenshot(named: "Found instead")
         let found = element.exists ? "\(element.label) / \(element.value ?? "")" : "nothing"
         XCTFail("expected “\(text)”, found \(found)")
@@ -327,7 +346,26 @@ class BookTestCase: XCTestCase {
     /// For what the layout has to come to while a keyboard leaves or the device turns.
     @MainActor
     func wait(until description: String, _ condition: () -> Bool) {
-        XCTAssertTrue(comesTrue(condition), "never came true: \(description)")
+        let isTrue = comesTrue(condition)
+        if !isTrue { logWhatIsThere() }
+        XCTAssertTrue(isTrue, "never came true: \(description)")
+    }
+
+    /// Writes what is on the screen into the log, which `tools/gate.sh` lets through: of a run
+    /// on GitHub the log is what there is to read without a download.
+    @MainActor
+    private func logWhatIsThere() {
+        guard let screen = try? app.snapshot() else {
+            print("On screen: nothing can be read")
+            return
+        }
+        var parts: [any XCUIElementSnapshot] = [screen]
+        while let part = parts.popLast() {
+            parts += part.children.reversed()
+            guard !part.identifier.isEmpty, !part.identifier.hasPrefix("_") else { continue }
+            let words = [part.label, part.value as? String ?? ""].joined(separator: " / ")
+            print("On screen: \(part.identifier), \(words.prefix(60)), \(part.frame)")
+        }
     }
 
     /// Looks until the condition holds. On a loaded machine one look can take longer than
