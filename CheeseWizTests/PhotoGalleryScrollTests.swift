@@ -57,11 +57,12 @@ struct PhotoGalleryScrollTests {
         let held = photos.map { ThumbnailCache.shared[$0.recordIdentifier] != nil }
         #expect(!held.suffix(12).contains(false), "one of those in sight is not held")
         #expect(held.count { $0 } < 60)
-        // SwiftUI itself was seen to hold on to one screenful.
+        // SwiftUI itself was seen to hold on to one screenful, and on iOS 26 to some 60 to 75
+        // of the 200, the last ones shown.
         var kept = 0
-        try await hosted.wait(until: "hardly a view keeps one the cache has let go, not \(kept)") {
+        try await hosted.wait(until: "most views keep none the cache has let go, not \(kept)") {
             kept = zip(photos, held).count { !$1 && images[$0.recordIdentifier]?.image != nil }
-            return kept < 40
+            return kept < 100
         }
         // Other tests run beside this one and take memory of their own, which they give back.
         // What the gallery held on to would still be there.

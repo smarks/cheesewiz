@@ -2,11 +2,11 @@
 
 A cheese notebook for iPhone, iPad and Mac: one page per cheese with photos, a region map, attributes, tags, recipes, and logs of what you tasted and made, synced across your own devices through iCloud.
 
-**Status: early.** The app builds and runs on all three. It opens on a book of forty cheeses, with pages to name, describe, turn, add and delete, and not much else. The [build plan](docs/plan.md) says what comes next.
+**Status: in beta.** The app builds and runs on all three. It opens on a home page with your ratings, in a book of forty cheeses with photos, a region map, tags, tastings, makes and recipes. Sync through iCloud and sharing are not built yet. The [build plan](docs/plan.md) says what comes next.
 
 - [Design](docs/design.md)
 - [Build plan](docs/plan.md)
-- [Wireframe](docs/wireframe.png) ([source](docs/wireframe.html))
+- [Wireframe](docs/wireframe.png) ([source](docs/wireframe.html)), and that of [Home and Contents](docs/home-wireframe.png) ([source](docs/home-wireframe.html))
 - [Privacy policy](PRIVACY.md)
 
 ## Build it yourself

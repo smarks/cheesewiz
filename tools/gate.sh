@@ -163,7 +163,8 @@ step_ipad() {
     run_simulator_tests ipad "$ipad_name" \
         -only-testing:CheeseWizUITests/LaunchTests \
         -only-testing:CheeseWizUITests/HomeUITests \
-        -only-testing:CheeseWizUITests/MapUITests
+        -only-testing:CheeseWizUITests/MapUITests \
+        -only-testing:CheeseWizUITests/PickerAndTagsTests/testReturnTakesTheRowTheArrowsHaveReached
 }
 
 step_mac() {

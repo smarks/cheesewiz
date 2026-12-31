@@ -80,9 +80,13 @@ private struct BackButton: View {
     let room: CGFloat
 
     var body: some View {
+        let showsName = room >= 70
         BarButton(
-            title: back.name, systemImage: "chevron.backward", showsTitle: room >= 70,
-            greatestWidth: room, action: back.go
+            // The bar of a Mac window reads the title of a button that shows only its symbol
+            // aloud, and not its label.
+            title: showsName ? back.name : String(localized: .backTo(back.name)),
+            systemImage: "chevron.backward", showsTitle: showsName, greatestWidth: room,
+            action: back.go
         )
         .accessibilityLabel(Text(.backTo(back.name)))
         .help(Text(.backTo(back.name)))
@@ -99,10 +103,12 @@ struct CoverHead<Middle: View, Closer: View>: View {
     @ViewBuilder let middle: Middle
     @ViewBuilder let closer: Closer
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.verticalSizeClass) private var height
     @Environment(\.theme) private var theme
 
     var body: some View {
-        if typeSize.isAccessibilitySize {
+        // On a phone on its side the keyboard leaves no room for a second line.
+        if typeSize.isAccessibilitySize, height != .compact {
             VStack(alignment: .leading, spacing: theme.spacing.gap) {
                 HStack(spacing: theme.spacing.gap) {
                     home

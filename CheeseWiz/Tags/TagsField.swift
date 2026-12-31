@@ -12,6 +12,9 @@ struct TagsField: View {
 
     /// From the press of the plus until the field has the cursor.
     @State private var isOpening = false
+    /// From the Return that ended the typing until the field has the cursor anew. `FocusState`
+    /// can go on saying that the field has it.
+    @State private var isEndedByReturn = false
     @ScaledMetric(relativeTo: .body) private var entryWidth: CGFloat = 160
     @Environment(\.announcer) private var announcer
     @Environment(\.fieldAwaitingCursor) private var fieldAwaitingCursor
@@ -58,7 +61,7 @@ struct TagsField: View {
         }
         .putCursor(in: .tags, of: focus, when: isOpening)
         .onChange(of: focus.wrappedValue) { _, field in
-            if field == .tags { isOpening = false }
+            if field == .tags { (isOpening, isEndedByReturn) = (false, false) }
         }
         // Not as the text is set: a field given another text than it has just taken goes
         // on showing its own. An input method may yet make other letters of its text.
@@ -112,7 +115,9 @@ struct TagsField: View {
                 .onReturnKey(perform: addTyped)
                 // As that keyboard is taken away the field can hear Return let go once more, and
                 // gives up the cursor. It is to have it back unless Return ended the typing.
-                .onSubmit { if focus.wrappedValue == .tags { focus.wrappedValue = .tags } }
+                .onSubmit {
+                    if focus.wrappedValue == .tags, !isEndedByReturn { focus.wrappedValue = .tags }
+                }
         }
     #else
         private var field: some View {
@@ -130,7 +135,7 @@ struct TagsField: View {
 
     /// What a comma ends, or Return where that is a line break.
     private func addEnded() {
-        if typed?.isReturnInEmptyField == true { focus.wrappedValue = nil }
+        if typed?.isReturnInEmptyField == true { endTyping() }
         announcer.say(added: book.addTagsEnded())
     }
 
@@ -139,7 +144,12 @@ struct TagsField: View {
     private func addTyped() {
         let endsTyping = typed?.isBlank ?? true
         announcer.say(added: book.addTagByReturn())
-        focus.wrappedValue = endsTyping ? nil : .tags
+        if endsTyping { endTyping() } else { focus.wrappedValue = .tags }
+    }
+
+    private func endTyping() {
+        isEndedByReturn = true
+        focus.wrappedValue = nil
     }
 
     /// VoiceOver stays with the field, and has to be told what Return is now for.

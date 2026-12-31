@@ -175,8 +175,13 @@ struct PhotoViewer: View {
             .labelStyle(.iconOnly)
         }
         .disabled(!photos.indices.contains(index))
-        // The caption takes the arrow keys first while it has the cursor.
-        .keyboardShortcut(direction == .previous ? .leftArrow : .rightArrow, modifiers: [])
+        // Not while the caption has the cursor: the Mac gives a key to the buttons first.
+        .keyboardShortcut(
+            focus == nil
+                ? KeyboardShortcut(
+                    direction == .previous ? .leftArrow : .rightArrow, modifiers: [])
+                : nil
+        )
         .accessibilityIdentifier(direction == .previous ? "previous-photo" : "next-photo")
     }
 

@@ -91,6 +91,37 @@
             #expect(state().hasPrefix("1 photo chosen"))
         }
 
+        /// The buttons for the last and the next photo have the bare arrow keys.
+        @Test func theArrowKeysMoveTheCursorInACaptionAndTurnThePhotosOtherwise() async throws {
+            let photos = PhotoOrder.name.sorted(book.snapshot.gallery(of: brie))
+            let viewing = PhotoViewing(photos[1], among: photos)
+            let window = NSWindow.showing(PhotoViewer(book: book, photos: photos, viewing: viewing))
+            defer { window.close() }
+            let caption = try await window.edit("photo-caption")
+            let end = caption.selectedRange().location
+            for key in [PressedKey.left, .left, .right] { try window.press(key) }
+            #expect(caption.selectedRange().location == end - 1)
+            #expect(viewing.current == photos[1].recordIdentifier)
+
+            try await window.clickAtRest { window.elements("finish-photo-caption").first }
+            try await wait { window.elements("finish-photo-caption").isEmpty }
+            for (key, photo) in [(PressedKey.right, photos[2]), (.left, photos[1])] {
+                try window.press(key)
+                try await wait { viewing.current == photo.recordIdentifier }
+            }
+        }
+
+        @Test(arguments: [640, 1100]) func backSaysWhereItLeadsHoweverNarrowTheWindow(
+            width: Int
+        ) async throws {
+            book.turn(to: brie)
+            let window = NSWindow.showing(
+                BookRoot(opener: BookOpener { [book] in book }), width: CGFloat(width), height: 674
+            )
+            defer { window.close() }
+            try await wait { window.elements("back-button").first?.label == "Back to Home" }
+        }
+
         private func wheel(_ unit: CGScrollEventUnit, by distance: Int32) throws -> NSEvent {
             let event = CGEvent(
                 scrollWheelEvent2Source: nil, units: unit, wheelCount: 1, wheel1: distance,

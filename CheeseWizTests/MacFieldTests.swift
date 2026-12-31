@@ -80,6 +80,24 @@
             }
         }
 
+        // MARK: The cursor
+
+        /// The button is under the journal, and the note comes after those of other days.
+        @Test func aNewNoteOfTheJournalIsOpenedWithTheCursorInIt() async throws {
+            let window = try await window(showing: .batch(log.batch))
+            defer { window.close() }
+            let count = book.snapshot.journalEntries(of: log.batch).count
+            try await press("add-note", in: window)
+            try await wait {
+                window.firstResponder is NSTextView
+                    && !window.elements("finish-journal-text").isEmpty
+            }
+            try window.press("x")
+            let notes = book.snapshot.journalEntries(of: log.batch)
+            #expect(notes.count == count + 1)
+            #expect(notes.filter { $0.text == "x" }.count == 1)
+        }
+
         // MARK: Undo and Redo
 
         @Test func whatIsPutBackAtRestIsSaved() async throws {

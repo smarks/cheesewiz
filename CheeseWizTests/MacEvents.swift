@@ -36,12 +36,13 @@
                         keyCode: key.code
                     )
                 )
-                if key.modifiers.contains(.command) {
-                    // The app asks the window in front before its menus.
-                    if type == .keyDown { _ = performKeyEquivalent(with: event) }
-                } else {
-                    sendEvent(event)
+                // The app asks the window in front before its menus. An arrow key too goes to a
+                // button that has it as its shortcut before it goes to the field with the cursor.
+                if !key.modifiers.isDisjoint(with: [.command, .function]) {
+                    if type == .keyDown, performKeyEquivalent(with: event) { return }
+                    if key.modifiers.contains(.command) { continue }
                 }
+                sendEvent(event)
             }
         }
 

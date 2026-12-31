@@ -98,18 +98,42 @@ class BookTestCase: XCTestCase {
 
     // MARK: Working them
 
+    /// Presses what stands still. A page that has just opened still moves its rows as its
+    /// pictures and its map come, and the press would land on another.
     @MainActor
     func press(_ element: XCUIElement) {
-        if !comesTrue({ element.exists }) {
+        var place: CGRect?
+        let isAtRest = comesTrue {
+            let last = place
+            place = try? element.snapshot().frame
+            return place != nil && place == last
+        }
+        if !isAtRest {
             keepScreenshot(named: "Nothing to press")
-            XCTFail("\(element) is not there")
+            XCTFail("\(element) is not there, or does not stand still")
         }
         #if os(macOS)
-            element.click()
+            // What has an AppKit view over it, as the pictures have for what is dropped on
+            // them, does not count as hittable, though the mouse reaches it.
+            if let place, !element.isHittable, isBetweenTheBars(place) {
+                element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
+            } else {
+                element.click()
+            }
         #else
             element.tap()
         #endif
     }
+
+    #if os(macOS)
+        /// Whether the middle of this place is in the window, and under neither of its bars.
+        @MainActor
+        private func isBetweenTheBars(_ place: CGRect) -> Bool {
+            let window = app.windows["book"].firstMatch.frame
+            return window.contains(CGPoint(x: place.midX, y: place.midY))
+                && (window.minY + 52...window.maxY - 35).contains(place.midY)
+        }
+    #endif
 
     /// Scrolls a screen up or down until all of this part of it is in sight: clear of the bar
     /// above, of the keyboard, and of the bar at the foot of a cheese's page. What lies under
@@ -218,7 +242,12 @@ class BookTestCase: XCTestCase {
     @MainActor
     private func hasCursor(_ field: XCUIElement) -> Bool {
         #if os(macOS)
-            return NSPredicate(format: "hasKeyboardFocus == true").evaluate(with: field)
+            if NSPredicate(format: "hasKeyboardFocus == true").evaluate(with: field) { return true }
+            // Of several entries with a field of this name another can be the first found.
+            guard let name = (try? field.snapshot())?.identifier, !name.isEmpty else { return false }
+            return app.descendants(matching: .any).matching(
+                NSPredicate(format: "identifier == %@ AND hasKeyboardFocus == true", name)
+            ).firstMatch.exists
         #else
             return isWhereTheCursorIs(field)
         #endif

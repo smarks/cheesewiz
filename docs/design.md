@@ -8,7 +8,7 @@ This document is the design. The order of work is in [plan.md](plan.md).
 
 ![Wireframe of the Mac cheese page, Contents, search and eight iPhone screens](wireframe.png)
 
-The wireframe's source is [wireframe.html](wireframe.html). It prints as four landscape pages.
+The wireframe's source is [wireframe.html](wireframe.html). It prints as four landscape pages. Home, Contents with its search and the fields that wait for their pencil were drawn later, in [home-wireframe.png](home-wireframe.png) ([source](home-wireframe.html)), and take the place of what the first one shows of them.
 
 ## Decisions
 
@@ -68,7 +68,7 @@ Everything a cheese owns hangs off its page: photos, the region map, attributes,
 
 ## Screens
 
-Letters match the wireframe, which was drawn before Home.
+Letters match the first wireframe, which was drawn before Home.
 
 ### Home
 
