@@ -1,5 +1,6 @@
 #if os(macOS)
     import AppKit
+    import SwiftUI
     import Testing
 
     /// A key as the keyboard sends it.
@@ -49,10 +50,13 @@
             sendEvent(try mouse(.leftMouseUp, at: point, count: count))
         }
 
-        func click(_ element: SpokenElement) throws {
+        func click(_ element: SpokenElement, at part: UnitPoint = .center) throws {
             let top = try #require(NSScreen.screens.first).frame.maxY
-            let middle = CGPoint(x: element.frame.midX, y: top - element.frame.midY)
-            try click(at: convertPoint(fromScreen: middle))
+            let place = CGPoint(
+                x: element.frame.minX + part.x * element.frame.width,
+                y: top - element.frame.minY - part.y * element.frame.height
+            )
+            try click(at: convertPoint(fromScreen: place))
         }
 
         func mouse(_ type: NSEvent.EventType, at point: CGPoint, count: Int) throws -> NSEvent {
@@ -67,7 +71,9 @@
         /// Clicks what is found once it stands still, as a reader would. A page can be read
         /// while it is still being arranged, and a letter typed in a name moves the buttons
         /// beside it: on a busy Mac a click sent at once lands where the button was.
-        func clickAtRest(_ find: () throws -> SpokenElement?) async throws {
+        func clickAtRest(
+            at part: UnitPoint = .center, _ find: () throws -> SpokenElement?
+        ) async throws {
             var last: SpokenElement?
             var isAtRest = false
             try await wait {
@@ -76,7 +82,7 @@
                 last = found
                 return isAtRest
             }
-            try click(#require(last))
+            try click(#require(last), at: part)
         }
 
         /// Presses the pencil beside a text, the first with this identifier or the one that

@@ -1729,6 +1729,54 @@
         }
       }
     },
+    "home.not.rated.stars" : {
+      "comment" : "On Home, under a few cheeses with stars to press.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press a star to add a tasting dated today."
+          }
+        }
+      }
+    },
+    "home.notes.add" : {
+      "comment" : "Button beside the stars just given to a cheese on Home: opens the tasting that has them, to write its notes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add notes"
+          }
+        }
+      }
+    },
+    "home.notes.add.on" : {
+      "comment" : "The button “Add notes” for VoiceOver. The argument is the cheese’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add notes on %@"
+          }
+        }
+      }
+    },
+    "home.rating.of" : {
+      "comment" : "Name of the five stars beside a cheese on Home, for VoiceOver. The argument is the cheese’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rating of %@"
+          }
+        }
+      }
+    },
     "home.ratings" : {
       "comment" : "Heading on Home over the rated cheeses.",
       "extractionState" : "manual",
@@ -1741,14 +1789,26 @@
         }
       }
     },
-    "home.ratings.none" : {
-      "comment" : "On Home while nothing is rated, above a few cheeses whose tastings can be opened.",
+    "home.ratings.given" : {
+      "comment" : "On Home, in place of “Nothing is rated yet”, once the first stars are pressed there. “Here” is under the heading “Your ratings”.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing is rated yet. Open a cheese you know and add a tasting with its stars, and it is listed here."
+            "value" : "Your stars are kept as tastings. They are listed here when you next open Home."
+          }
+        }
+      }
+    },
+    "home.ratings.none" : {
+      "comment" : "On Home while nothing is rated, above a few cheeses with stars to press. “Here” is under the heading “Your ratings”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is rated yet. Press a star beside a cheese you know, and it is listed here."
           }
         }
       }

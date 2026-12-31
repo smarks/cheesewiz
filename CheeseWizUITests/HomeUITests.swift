@@ -29,6 +29,65 @@ final class HomeUITests: BookTestCase {
         XCTAssertFalse(button("search-result").exists)
     }
 
+    // MARK: Stars
+
+    @MainActor
+    func testACheeseRatedOnHomeStaysThereWithItsNotesUntilHomeIsOpenedAnew() {
+        launch(.firstLaunch, opensAtPage: false)
+        let (gouda, stars) = (rating(named: "Rating of Gouda"), "Rating of Gouda")
+        scrollIntoReach(gouda)
+        keepScreenshot(named: "Home with nothing rated")
+        let place = gouda.frame
+        rate(4, named: stars)
+        expect(gouda, toRead: "4 out of 5")
+        expect(element("home-counts"), toRead: "40 cheeses · 1 rated · 1 tasted · 0 made")
+        rate(2, named: stars)
+        expect(gouda, toRead: "2 out of 5")
+        XCTAssertEqual(gouda.frame, place)
+        keepScreenshot(named: "Home with first stars")
+
+        expect(button("add-notes"), toRead: "Add notes on Gouda")
+        press(button("add-notes"))
+        expect(element("page-title"), toRead: "Tastings · Gouda")
+        type("Like caramel.", into: element("tasting-notes"))
+        endTyping()
+        expect(element("tasting-notes"), toRead: "Like caramel.")
+        expect(element("rating"), toRead: "2 out of 5")
+        XCTAssertEqual(app.buttons.matching(identifier: "delete-entry").count, 1)
+        goBack()
+        expect(gouda, toRead: "2 out of 5")
+        XCTAssertEqual(gouda.frame, place)
+        // The star that is the rating takes it away, and the tasting stays.
+        rate(2, named: stars)
+        expect(gouda, toRead: "Not rated")
+        XCTAssertTrue(button("add-notes").exists)
+        rate(5, named: stars)
+        expect(gouda, toRead: "5 out of 5")
+
+        press(button("contents-button"))
+        press(button("home-button"))
+        expect(button("rated-cheese"), toRead: "Gouda")
+        expect(button("latest-tasting"), toRead: "Gouda")
+        XCTAssertEqual(app.buttons.matching(identifier: "rated-cheese").count, 1)
+        XCTAssertFalse(button("add-notes").exists)
+    }
+
+    @MainActor
+    func testACheeseNotRatedYetGetsItsStarsWhereItStands() {
+        launch(.rated, opensAtPage: false)
+        let stars = "Rating of Brillat-Savarin"
+        scrollIntoReach(rating(named: stars))
+        let place = rating(named: stars).frame
+        keepScreenshot(named: "Home with some rated")
+        rate(3, named: stars)
+        expect(rating(named: stars), toRead: "3 out of 5")
+        expect(button("add-notes"), toRead: "Add notes on Brillat-Savarin")
+        XCTAssertEqual(rating(named: stars).frame, place)
+        expect(element("home-counts"), toRead: "40 cheeses · 17 rated · 18 tasted · 2 made")
+        XCTAssertEqual(app.buttons.matching(identifier: "cheese-to-rate").count, 3)
+        keepScreenshot(named: "Home with one more rated")
+    }
+
     // MARK: Contents
 
     @MainActor
@@ -176,6 +235,28 @@ final class HomeUITests: BookTestCase {
                 }
             }
             expect(latest, toRead: "Latest tastings")
+        }
+
+        @MainActor
+        func testStarsAndNotesOnHomeAreInReachInTheLargestText() {
+            launch(.firstLaunch, inLargestText: true, opensAtPage: false)
+            let window = app.windows.firstMatch.frame
+            for name in ["Cheddar", "Mozzarella di Bufala Campana"] {
+                let stars = rating(named: "Rating of \(name)")
+                scrollIntoReach(stars)
+                keepScreenshot(named: "\(name), largest text")
+                rate(5, named: "Rating of \(name)")
+                expect(stars, toRead: "5 out of 5")
+                XCTAssertGreaterThanOrEqual(stars.frame.width, 5 * 44)
+                XCTAssertGreaterThanOrEqual(stars.frame.height, 44)
+                let notes = app.buttons["Add notes on \(name)"].firstMatch
+                scrollIntoReach(notes)
+                for control in [stars.frame, notes.frame] {
+                    XCTAssertGreaterThanOrEqual(control.minX, window.minX)
+                    XCTAssertLessThanOrEqual(control.maxX, window.maxX)
+                }
+                keepScreenshot(named: "\(name) rated, largest text")
+            }
         }
 
         /// The bar has one button more than it had, and what has no room in it iOS puts in a

@@ -11,6 +11,7 @@ struct HomePage: View {
     @State private var width: CGFloat?
     @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         // By a measured width, and not inside a `GeometryReader`: see `MediaArea` for what
@@ -24,6 +25,9 @@ struct HomePage: View {
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
         .searching(with: search, in: book)
         .toolbar { BookBarItems(book: book, search: search) }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active { book.openHomeAnewOnAnotherDay() }
+        }
     }
 
     private func arrangement(in width: CGFloat) -> HomeArrangement {
@@ -37,12 +41,11 @@ struct HomePage: View {
                 Text(.contentsEmpty).accessibilityIdentifier("home-empty")
                 FirstCheeseButton(book: book)
             } else {
-                switch book.reading.homeLists {
-                case .success(let lists) where lists.cheeses.rated.isEmpty:
+                switch book.homeLists {
+                case .success(let lists) where lists.rated.isEmpty:
                     ArrangedHome(arrangement: arrangement) {
                         FirstRatings(
-                            book: book, cheeses: lists.toRateFirst,
-                            columnCount: arrangement.ratingColumnCount
+                            book: book, lists: lists, columnCount: arrangement.ratingColumnCount
                         )
                     } others: {
                         HowItWorks()
@@ -50,12 +53,12 @@ struct HomePage: View {
                 case .success(let lists):
                     ArrangedHome(arrangement: arrangement) {
                         Ratings(
-                            book: book, rated: lists.cheeses.rated,
+                            book: book, rated: lists.rated,
                             columnCount: arrangement.ratingColumnCount
                         )
                     } others: {
                         LatestTastings(book: book, tastings: lists.latestTastings)
-                        if !lists.notRatedYet.isEmpty { NotRatedYet(book: book, lists: lists) }
+                        if !lists.offers.isEmpty { NotRatedYet(book: book, lists: lists) }
                     }
                 case .failure(let trouble):
                     TroubleRow(trouble: trouble) { book.dealWith(trouble) }
@@ -91,8 +94,8 @@ struct HomeHeading: View {
             .font(theme.fonts.title)
             .accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("page-title")
-        if !book.snapshot.cheeses.isEmpty, case .success(let lists) = book.reading.homeLists {
-            Text(counts(of: lists.cheeses)).quietText().accessibilityIdentifier("home-counts")
+        if !book.snapshot.cheeses.isEmpty, case .success(let lists) = book.homeLists {
+            counts(of: lists).quietText().accessibilityIdentifier("home-counts")
         }
     }
 
@@ -109,9 +112,18 @@ struct HomeHeading: View {
         }
     }
 
-    private func counts(of cheeses: CheesesByRating) -> LocalizedStringResource {
+    @ViewBuilder private func counts(of lists: HomeLists) -> some View {
         let all = String(localized: .contentsCount(book.snapshot.cheeses.count))
-        if cheeses.rated.isEmpty { return .homeCountsNone(all) }
-        return .homeCounts(all, cheeses.rated.count, cheeses.tastedCount, cheeses.madeCount)
+        let cheeses = lists.cheeses
+        let counts = LocalizedStringResource.homeCounts(
+            all, cheeses.rated.count, cheeses.tastedCount, cheeses.madeCount
+        )
+        if !lists.rated.isEmpty {
+            Text(counts)
+        } else if cheeses.rated.isEmpty {
+            TextInTurn(shown: .homeCountsNone(all), other: counts)
+        } else {
+            TextInTurn(shown: counts, other: .homeCountsNone(all))
+        }
     }
 }

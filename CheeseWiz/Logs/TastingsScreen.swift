@@ -22,6 +22,11 @@ struct TastingsScreen: View {
             }
         }
         .typing(in: $focus, of: book)
+        .onChange(of: book.tastingAwaitingNotes, initial: true) {
+            guard let tasting = book.tastingAwaitingNotes else { return }
+            book.tastingAwaitingNotes = nil
+            editing.begin(tasting, in: .tastingNotes(tasting))
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(.tastingAdd, systemImage: "plus", action: add)

@@ -31,7 +31,7 @@
             #expect((entries[8].minY == entries[0].minY) == isInTwoColumns)
 
             let latest = try #require(window.elements("latest-tasting").first).frame
-            let notRated = try #require(window.elements("contents-entry").first).frame
+            let notRated = try #require(window.elements("cheese-to-rate").first).frame
             let lastEntry = entries.map(\.maxY).max() ?? 0
             #expect((latest.minY > lastEntry) == (columnCount < 3))
             #expect((notRated.minX > latest.maxX) == (columnCount == 2))
@@ -51,7 +51,11 @@
             }
             #expect(window.words("home-counts") == ["4 cheeses · 3 rated · 3 tasted · 2 made"])
             #expect(window.words("latest-tasting").count == 5)
-            #expect(window.words("contents-entry") == ["Roquefort"])
+            #expect(window.words("cheese-to-rate") == ["Roquefort"])
+            #expect(
+                window.elements("rating").map { "\($0.label ?? ""): \($0.value ?? "")" }
+                    == ["Rating of Roquefort: Not rated"]
+            )
         }
 
         @Test func aRowTurnsToItsPageAndALatestTastingOpensTheTastings() throws {
@@ -69,8 +73,7 @@
             try window.expect(.page(comte)) { book.place }
         }
 
-        /// As soon as one of the cheeses offered has its stars, the ratings are there.
-        @Test func whileNothingIsRatedHomeLeadsToTheTastingsOfTheCheesesItOffers() throws {
+        @Test func whileNothingIsRatedHomeOffersSixCheesesAndTheWaysToTheRest() throws {
             let book = try TestOpenBook(starterFile: .init(), opensAtPage: false).book
             let window = BookWindow(showing: book, width: 1376, height: 1000)
             defer { window.close() }
@@ -81,13 +84,72 @@
             #expect(window.elements("continue-button").isEmpty)
             try window.click(window.elements("cheese-to-rate").first)
             let cheddar = try #require(book.snapshot.cheeses.first { $0.name == "Cheddar" })
-            try window.expect([.tastings(cheddar)]) { book.screens }
+            try window.expect(.page(cheddar)) { book.place }
 
+            // Rated away from Home, it is among the ratings when Home is opened.
             let tasting = try #require(book.change { try $0.addTasting(to: cheddar) })
             book.change { _ in tasting.rating = .four }
-            book.screens = []
+            book.openHome()
             try window.expect(["Cheddar"]) { window.words("rated-cheese") }
-            #expect(window.elements("cheese-to-rate").isEmpty)
+            #expect(window.words("cheese-to-rate").count == 3)
+        }
+
+        /// Two clicks come before the row is drawn again.
+        @Test func starsAreClickedWhereTheCheeseStandsAndTheirTastingIsWrittenOn() async throws {
+            let book = try TestOpenBook(starterFile: .init(), opensAtPage: false).book
+            let brie = try #require(book.snapshot.cheeses.first { $0.name == "Brie de Meaux" })
+            let shown = BookWindow(showing: book, width: 640, height: 1000)
+            defer { shown.close() }
+            let window = shown.window
+            func stars() -> SpokenElement? {
+                window.elements("rating").first { $0.label == "Rating of Brie de Meaux" }
+            }
+            func places() -> [CGRect] {
+                (window.elements("cheese-to-rate") + window.elements("rating")).map(\.frame)
+            }
+            try await wait { stars() != nil }
+            let before = places()
+            #expect(before.count == 12)
+            try await window.clickAtRest(at: star(4)) { stars() }
+            try window.click(try #require(stars()), at: star(2))
+            try await wait { stars()?.value == "2 out of 5" }
+            let tasting = try #require(book.snapshot.tastings(of: brie).first)
+            #expect(book.snapshot.tastings(of: brie).count == 1)
+            #expect(tasting.rating == .two)
+
+            // Nothing moves as the stars and the button beside them come, or go again.
+            try await wait { !window.elements("add-notes").isEmpty }
+            #expect(window.elements("add-notes").map(\.label) == ["Add notes on Brie de Meaux"])
+            try shown.keepPicture(named: "Home with first stars, Mac")
+            #expect(
+                window.elements("home-counts").map(\.value)
+                    == ["40 cheeses · 1 rated · 1 tasted · 0 made"]
+            )
+            #expect(places() == before)
+            try await window.clickAtRest(at: star(2)) { stars() }
+            try await wait { stars()?.value == "Not rated" }
+            #expect(window.elements("home-counts").map(\.value) == ["40 cheeses · none rated yet"])
+            #expect(places() == before)
+            try await window.clickAtRest(at: star(5)) { stars() }
+            try await wait { stars()?.value == "5 out of 5" }
+            #expect(places() == before)
+            #expect(book.snapshot.tastings(of: brie).count == 1)
+
+            try await window.clickAtRest { window.elements("add-notes").first }
+            try await wait {
+                (window.firstResponder as? NSTextView) != nil
+                    && !window.elements("finish-tasting-notes").isEmpty
+            }
+            try window.press(PressedKey.letterX)
+            try await wait { tasting.notes == "x" }
+            book.goBack()
+            try await wait { stars()?.value == "5 out of 5" }
+            #expect(places() == before)
+        }
+
+        /// The middle of one of the five, counted from 1.
+        private func star(_ number: Int) -> UnitPoint {
+            UnitPoint(x: (Double(number) - 0.5) / 5, y: 0.5)
         }
 
         @Test func anEmptyBookSaysSoAndMakesItsFirstPage() throws {

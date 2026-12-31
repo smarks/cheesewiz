@@ -39,6 +39,10 @@ final class OpenBook {
     var contents = ContentsArrangement()
     /// A heading of Contents to open at, until Contents has gone to it.
     var headingToOpenAt: ContentsHeading?
+    /// The stars pressed on Home since it was opened.
+    var homeStars = HomeStars()
+    /// A tasting whose notes are to have the cursor, until its screen has seen to it.
+    var tastingAwaitingNotes: UUID?
     /// A page just made, until a field on it has the cursor or the reader leaves it.
     private(set) var cheeseAwaitingName: Cheese?
     /// Puts in the book what is being typed on a screen that does not do so letter by
@@ -127,6 +131,7 @@ final class OpenBook {
         self.place = place
         cheeseAwaitingName = nil
         textUndos = TextUndos()
+        homeStars = HomeStars()
         if case .page(let cheese) = place {
             lastPage = cheese
             lastPageRead.identifier = cheese.recordIdentifier

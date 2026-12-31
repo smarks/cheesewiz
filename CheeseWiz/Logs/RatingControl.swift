@@ -5,6 +5,8 @@ import SwiftUI
 /// VoiceOver has the five as one control, turned up and down.
 struct RatingControl: View {
     @Binding var rating: StarRating?
+    /// Says what is rated, where the control is one of several.
+    var label: LocalizedStringResource = .ratingLabel
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -22,7 +24,7 @@ struct RatingControl: View {
         .accessibilityElement(children: .ignore)
         // On the Mac an element with no role has no value.
         .accessibilityAddTraits(.isStaticText)
-        .accessibilityLabel(Text(.ratingLabel))
+        .accessibilityLabel(Text(label))
         .accessibilityValue(Text(rating.map { .ratingValue($0.rawValue) } ?? .ratingNone))
         .accessibilityAdjustableAction { direction in
             switch direction {

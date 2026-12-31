@@ -178,10 +178,11 @@ extension BookTestCase {
         press(button(identifier))
     }
 
-    /// Presses one of the five stars, which are one element.
+    /// Presses one of the five stars, which are one element: the only ones on the screen, or
+    /// those with this name.
     @MainActor
-    fileprivate func rate(_ stars: Int) {
-        let rating = element("rating")
+    func rate(_ stars: Int, named name: String? = nil) {
+        let rating = rating(named: name)
         wait(until: "there are stars to press") { rating.exists }
         let star = rating.coordinate(
             withNormalizedOffset: CGVector(dx: (Double(stars) - 0.5) / 5, dy: 0.5)
@@ -191,6 +192,13 @@ extension BookTestCase {
         #else
             star.tap()
         #endif
+    }
+
+    @MainActor
+    func rating(named name: String?) -> XCUIElement {
+        let ratings = app.descendants(matching: .any).matching(identifier: "rating")
+        guard let name else { return ratings.firstMatch }
+        return ratings.matching(NSPredicate(format: "label == %@", name)).firstMatch
     }
 
     /// A row is read as its parts, one after the other.

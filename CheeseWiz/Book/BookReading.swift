@@ -17,8 +17,8 @@ final class BookReading {
     /// The Deleted list. It has the names in it, because the list may have to be drawn when
     /// a page on it is destroyed and the book could not be read again.
     private(set) lazy var deletedPages = DeletedPage.all(in: snapshot)
-    private(set) lazy var homeLists = Self.result { try HomeLists(of: snapshot) }
     private lazy var searchIndex = Self.result { try SearchIndex(snapshot) }
+    private var lastHomeLists: (stars: HomeStars, lists: Result<HomeLists, Trouble>)?
     private var lastSearch: (query: String, results: Result<[SearchResult], Trouble>)?
 
     init(of snapshot: BookSnapshot) {
@@ -57,6 +57,13 @@ final class BookReading {
         }
         listings[listing] = contents
         return contents
+    }
+
+    func homeLists(after stars: HomeStars) -> Result<HomeLists, Trouble> {
+        if let lastHomeLists, lastHomeLists.stars == stars { return lastHomeLists.lists }
+        let lists = Self.result { try HomeLists(of: snapshot, after: stars) }
+        lastHomeLists = (stars, lists)
+        return lists
     }
 
     /// Makes what a search reads, so that the first letter typed does not wait for it.

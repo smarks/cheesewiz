@@ -37,4 +37,9 @@ public final class Tasting: BookRecord {
         get { ratingStars.flatMap(StarRating.init(rawValue:)) }
         set { ratingStars = newValue?.rawValue }
     }
+
+    /// Whether it says no more than its day.
+    public var isBlank: Bool {
+        rating == nil && whereBought.isEmpty && notes.isEmpty && (photos ?? []).isEmpty
+    }
 }

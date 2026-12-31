@@ -101,9 +101,9 @@ final class LaunchTests: BookTestCase {
         XCTAssertFalse(element("trouble").exists)
         keepScreenshot(named: "Filled book")
 
-        // A familiar cheese leads to where it can be rated.
+        // A familiar cheese leads to its page.
         press(button("cheese-to-rate"))
-        wait(until: "its tastings are open") { button("add-tasting").exists }
+        expect(nameField, toRead: "Cheddar")
         goBack()
         expect(element("home-counts"), toRead: "40 cheeses · none rated yet")
 

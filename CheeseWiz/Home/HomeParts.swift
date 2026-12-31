@@ -43,33 +43,21 @@ struct RatedEntry: View {
 /// What stands in the place of the ratings while there is none: the way to a first one.
 struct FirstRatings: View {
     let book: OpenBook
-    let cheeses: [Cheese]
+    let lists: HomeLists
     let columnCount: Int
 
     var body: some View {
         HomePart(title: .homeRatings) {
         } content: {
-            Text(.homeRatingsNone).accessibilityIdentifier("no-ratings")
-            EntryColumns(items: cheeses, id: \.id, count: columnCount) { cheese in
-                let regions = book.regions(of: cheese).map(\.name)
-                let tastings = LocalizedStringResource.countTastings(
-                    book.snapshot.tastings(of: cheese).count
-                )
-                HomeEntry(
-                    book: book,
-                    cheese: cheese,
-                    below: regions.inOneLine,
-                    spokenFacts: regions + [String(localized: tastings)],
-                    open: { book.open(.tastings(cheese)) },
-                    edge: {
-                        HStack(spacing: 4) {
-                            Text(tastings)
-                            Image(systemName: "chevron.forward")
-                        }
-                        .quietText()
-                    }
-                )
-                .accessibilityIdentifier("cheese-to-rate")
+            // Once a star is pressed, the first words are no longer true.
+            let isRated = !lists.cheeses.rated.isEmpty
+            TextInTurn(
+                shown: isRated ? .homeRatingsGiven : .homeRatingsNone,
+                other: isRated ? .homeRatingsNone : .homeRatingsGiven
+            )
+            .accessibilityIdentifier("no-ratings")
+            EntryColumns(items: lists.offers, id: \.cheese.id, count: columnCount) { offer in
+                CheeseToRate(book: book, offer: offer)
             }
             FlowLayout {
                 Button(
@@ -136,7 +124,8 @@ struct LatestTastings: View {
     }
 }
 
-/// How many cheeses have no rating, a few of them, and the way to them all.
+/// How many cheeses have no rating, a few of them with stars to press, and the way to them
+/// all.
 struct NotRatedYet: View {
     let book: OpenBook
     let lists: HomeLists
@@ -145,37 +134,39 @@ struct NotRatedYet: View {
     var body: some View {
         let count = lists.cheeses.notRated.count
         HomePart(title: .homeNotRated(count)) {
-            let words = HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(.homeNotRatedAll(count)).multilineTextAlignment(.leading)
-                Image(systemName: "chevron.forward").accessibilityHidden(true)
-            }
-            .font(theme.fonts.caption)
-            .foregroundStyle(theme.colors.accent)
-            // The room for a finger reaches over the line and the space around it, which
-            // would otherwise be farther from this title than from the others.
-            words.hidden().overlay {
-                Button {
-                    book.openContents(atNotRatedOf: lists)
-                } label: {
-                    words.touchTarget()
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("all-not-rated")
-            }
+            // The last of them can have been given its stars here. The room stays, or the
+            // stars would move from under the finger where the way stands on a line of its own.
+            wayToThemAll(count)
+                .opacity(count > 0 ? 1 : 0)
+                .disabled(count == 0)
+                .accessibilityHidden(count == 0)
         } content: {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(lists.notRatedYet, id: \.cheese.id) { row in
-                    CheeseEntry(row: row, regions: book.regionNames(of: row), isLastPage: false) {
-                        book.turn(to: row.cheese)
-                    }
+                ForEach(lists.offers, id: \.cheese.id) { offer in
+                    CheeseToRate(book: book, offer: offer)
                 }
             }
-            if lists.notRatedYet.contains(where: \.isTasted) {
-                KeyToMark(mark: .unrated, words: .contentsUnrated)
-                    .quietText()
-                    // Every entry says it in words.
-                    .accessibilityHidden(true)
+            Text(.homeNotRatedStars).quietText()
+        }
+    }
+
+    private func wayToThemAll(_ count: Int) -> some View {
+        let words = HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(.homeNotRatedAll(count)).multilineTextAlignment(.leading)
+            Image(systemName: "chevron.forward").accessibilityHidden(true)
+        }
+        .font(theme.fonts.caption)
+        .foregroundStyle(theme.colors.accent)
+        // The room for a finger reaches over the line and the space around it, which would
+        // otherwise be farther from this title than from the others.
+        return words.hidden().overlay {
+            Button {
+                book.openContents(atNotRatedOf: lists)
+            } label: {
+                words.touchTarget()
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("all-not-rated")
         }
     }
 }

@@ -65,7 +65,7 @@ struct CheesePictureTests {
 
     /// Of the cheeses that Home shows as rated and a search for one of them finds.
     private func names(in book: OpenBook) throws -> Set<String> {
-        let rated = try book.reading.homeLists.get().cheeses.rated.map(\.cheese.name)
+        let rated = try book.homeLists.get().cheeses.rated.map(\.cheese.name)
         let found = try book.reading.searchResults(for: "Brie").get().map(\.cheese.name)
         return Set(rated + found)
     }
@@ -81,7 +81,7 @@ struct CheesePictureTests {
     private func view(of row: Row, in book: OpenBook) throws -> some View {
         switch row {
         case .onHome:
-            RatedEntry(book: book, rated: try book.reading.homeLists.get().cheeses.rated[0])
+            RatedEntry(book: book, rated: try book.homeLists.get().cheeses.rated[0])
         case .inSearch:
             let result = try book.reading.searchResults(for: "Brie").get()[0]
             SearchRow(
