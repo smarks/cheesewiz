@@ -81,11 +81,15 @@ final class SearchUITests: BookTestCase {
             expect(position, toRead: "page 3 of 4")
         }
     #endif
+}
 
+extension BookTestCase {
     /// Types into the box in the bar, or on iPhone into the field that its button opens.
     @MainActor
-    private func search(for words: String) {
-        wait(until: "a page is open") { nameField.exists }
+    func search(for words: String) {
+        wait(until: "the bar has a search") {
+            button("search-button").exists || element("search-field").exists
+        }
         if button("search-button").exists {
             press(button("search-button"))
         } else {

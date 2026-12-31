@@ -21,14 +21,16 @@ extension BookTestCase {
     }
 
     #if os(iOS)
+        /// Goes on when what is to be looked at stands still: on a cheese's page the arrow at
+        /// its foot and its picture.
         @MainActor
-        func turn(to orientation: UIDeviceOrientation) {
+        func turn(to orientation: UIDeviceOrientation, watching parts: [XCUIElement]? = nil) {
             XCUIDevice.shared.orientation = orientation
             wait(until: "the device has turned") {
                 let screen = app.windows.firstMatch.frame
                 return (screen.width > screen.height) == orientation.isLandscape
             }
-            let parts = [button("previous-page"), element("page-picture")]
+            let parts = parts ?? [button("previous-page"), element("page-picture")]
             var last: [CGRect] = []
             var sameLooks = 0
             wait(until: "the page stands still") {

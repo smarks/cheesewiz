@@ -92,6 +92,11 @@ enum PhotoError: Error {
 }
 
 extension Photo {
+    /// Whether the photo was destroyed, by itself or with what it was on. To read anything
+    /// else of it can then end the app. Until the change is saved the record says that it is
+    /// deleted, and from then on it belongs to no context.
+    public var isDestroyed: Bool { modelContext == nil || isDeleted }
+
     /// The page whose gallery holds this photo: its own cheese or recipe, or the cheese
     /// its tasting or journal entry belongs to. Nil while the tasting, the entry or its
     /// batch is not there to show, or the link to it has not arrived.

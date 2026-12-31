@@ -156,6 +156,26 @@ struct HomeTests {
         #expect(try fitsTheNarrowestPhone(HowItWorks(), at: typeSize))
     }
 
+    @Test(arguments: [DynamicTypeSize.large, .xxxLarge, .accessibility1, .accessibility5])
+    func theHeadingFitsTheNarrowestPhoneWithALongNameToContinueWith(
+        at typeSize: DynamicTypeSize
+    ) throws {
+        let book = try FixtureBook.rated.open()
+        let name = "Mozzarella di Bufala Campana"
+        book.turn(to: try #require(book.snapshot.cheeses.first { $0.name == name }))
+        let heading = HomeHeading(book: book, isWide: false)
+        #expect(try fitsTheNarrowestPhone(heading, at: typeSize))
+    }
+
+    @Test(arguments: [DynamicTypeSize.large, .xxxLarge, .accessibility1, .accessibility5])
+    func theCheesesToRateFirstFitTheNarrowestPhone(at typeSize: DynamicTypeSize) throws {
+        let book = try TestOpenBook(starterFile: .init(), opensAtPage: false).book
+        let cheeses = try book.reading.homeLists.get().toRateFirst
+        #expect(cheeses.count == 6)
+        let part = FirstRatings(book: book, cheeses: cheeses, columnCount: 1)
+        #expect(try fitsTheNarrowestPhone(part, at: typeSize))
+    }
+
     /// Whether nothing of the view is drawn outside a column of that phone.
     private func fitsTheNarrowestPhone(
         _ part: some View, at typeSize: DynamicTypeSize

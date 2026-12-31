@@ -6,16 +6,22 @@ import SwiftUI
 struct HomePage: View {
     let book: OpenBook
     @State private var search = Search()
+    /// Nil until it is measured. Nothing is drawn before that: with a guess, the parts would
+    /// be seen to move from one arrangement into another.
+    @State private var width: CGFloat?
     @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        GeometryReader { window in
-            ScrollView {
-                parts(arranged: arrangement(in: window.size.width))
-                    .pageColumn(upTo: \.widePageWidth)
+        // By a measured width, and not inside a `GeometryReader`: see `MediaArea` for what
+        // iOS 26 does to a `ForEach` that is made as the page is laid out.
+        ScrollView {
+            if let width {
+                parts(arranged: arrangement(in: width)).pageColumn(upTo: \.widePageWidth)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
         .searching(with: search, in: book)
         .toolbar { BookBarItems(book: book, search: search) }
     }
@@ -63,7 +69,7 @@ struct HomePage: View {
 }
 
 /// The name of the book, what is in it, and the way to the page last read.
-private struct HomeHeading: View {
+struct HomeHeading: View {
     let book: OpenBook
     let isWide: Bool
     @Environment(\.theme) private var theme

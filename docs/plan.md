@@ -54,7 +54,7 @@ Every pull request, before merge, passes `tools/gate.sh`. Its steps:
 | `project` | `xcodegen generate` |
 | `core` | `swift test` in `CheeseWizCore`, and a build of `tools/icon` |
 | `iphone` | unit and UI tests on an iPhone simulator |
-| `ipad` | the launch and map UI tests on an iPad simulator |
+| `ipad` | the launch, Home and map UI tests on an iPad simulator |
 | `mac` | unit tests on macOS |
 | `mac-ui` | UI tests on macOS |
 
