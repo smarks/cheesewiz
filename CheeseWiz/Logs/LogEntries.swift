@@ -41,20 +41,22 @@ struct LogEntries<Entry: LogEntry, Beside: View, Fields: View>: View {
 
     var body: some View {
         LogList(entries: entries, identifier: \.recordIdentifier) { entry in
-            RowOrStack(spacing: theme.spacing.gap) {
-                FlowLayout(spacing: theme.spacing.gap) {
-                    LogDate(label: .logDate, day: day(of: entry))
-                    beside(entry)
+            VStack(alignment: .leading, spacing: theme.spacing.gap) {
+                RowOrStack(spacing: theme.spacing.gap) {
+                    FlowLayout(spacing: theme.spacing.gap) {
+                        LogDate(label: .logDate, day: day(of: entry))
+                        beside(entry)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    deleteButton(for: entry)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                deleteButton(for: entry)
+                fields(entry)
             }
             .putCursor(
                 in: entry.firstField,
                 of: focus,
                 when: editing.added == entry.recordIdentifier
             )
-            fields(entry)
         }
         .onChange(of: focus.wrappedValue) { _, field in
             if field != nil { editing.added = nil }

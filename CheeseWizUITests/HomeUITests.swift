@@ -205,14 +205,17 @@ final class HomeUITests: BookTestCase {
                 // An iPhone's bar has no room for it, and Home has it.
                 XCTAssertEqual(button("settings-button").exists, isPad)
                 keepScreenshot(named: "Page, largest text: \(isLargest)")
-                press(nameField)
+                // The tags have no check mark of their own, so the bar has it.
+                scrollIntoReach(button("open-tag-field"))
+                press(button("open-tag-field"))
                 expectInTheBar(
                     "home-button", "back-button", "contents-button", search,
                     "new-cheese-button", "editing-done"
                 )
                 keepScreenshot(named: "Typing, largest text: \(isLargest)")
                 endTyping()
-                waitUntilTypingEnds(in: nameField)
+                wait(until: "the plus is back") { button("open-tag-field").exists }
+                XCTAssertFalse(checkMark.exists)
                 if isPad { expectInTheBar("settings-button") }
                 press(button("contents-button"))
                 expect(element("page-title"), toRead: "Contents")

@@ -177,13 +177,8 @@ extension BookTestCase {
     fileprivate func rename(to typed: String) {
         let field = element("value-name")
         wait(until: "the name is there") { field.exists }
-        #if os(iOS)
-            // In the last letters, from where the cursor goes to the end of the word.
-            field.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-        #else
-            field.click()
-            app.typeKey(.rightArrow, modifierFlags: .command)
-        #endif
+        // The cursor is at the end of the name then.
+        edit(field)
         let count = (field.value as? String)?.count ?? 0
         let delete = XCUIKeyboardKey.delete.rawValue
         type(String(repeating: delete, count: count) + typed, into: field)

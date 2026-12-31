@@ -10,14 +10,14 @@ struct CheeseHeading: View {
     var body: some View {
         FlowLayout(spacing: 10) {
             NameField(
+                book: book,
                 name: Binding { cheese.name } set: { book.rename(cheese, to: $0) },
                 prompt: .pageNamePrompt,
+                record: cheese.recordIdentifier,
                 field: .name,
                 focus: focus,
                 identifier: "cheese-name"  // not displayed
             )
-            .outlinedWhileEdited(focus.wrappedValue == .name)
-            .savesAtPauses(in: cheese.name, of: book)
             SummaryLine(summary: LogSummary(of: cheese, in: book.snapshot))
         }
         .frame(maxWidth: .infinity, alignment: .leading)

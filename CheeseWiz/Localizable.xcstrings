@@ -1501,14 +1501,50 @@
         }
       }
     },
+    "editing.begin" : {
+      "comment" : "Button with the picture of a pencil beside a text that opens it for typing, for VoiceOver. The argument is the name of the field, such as “description”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit %@"
+          }
+        }
+      }
+    },
     "editing.done" : {
-      "comment" : "Button with the picture of a check mark, in the bar above the page, that ends the typing, for VoiceOver. The argument is the name of the field, such as “description”.",
+      "comment" : "Button with the picture of a check mark, beside the open field or in the bar above the page, that ends the typing, for VoiceOver. The argument is the name of the field, such as “description”.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finish editing %@"
+          }
+        }
+      }
+    },
+    "editing.redo" : {
+      "comment" : "The same button after it was pressed, for VoiceOver: puts the change back. The argument is the name of the field, such as “description”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redo changes to %@"
+          }
+        }
+      }
+    },
+    "editing.undo" : {
+      "comment" : "Button with a turned-back arrow beside a text, for VoiceOver: puts back the text as it was before the last change. The argument is the name of the field, such as “description”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo changes to %@"
           }
         }
       }
@@ -1970,7 +2006,7 @@
       }
     },
     "page.description.label" : {
-      "comment" : "Name of the description field, for VoiceOver.",
+      "comment" : "Label above the description, and the name of its field for VoiceOver.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5030,7 +5066,7 @@
       }
     },
     "tags.add" : {
-      "comment" : "Prompt and name of the field that adds a tag, and the name of the button that opens it, for VoiceOver.",
+      "comment" : "Prompt and name of the field that adds a tag, and the name of the button with a plus that opens it, for VoiceOver.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5121,18 +5157,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On this cheese now: %@"
-          }
-        }
-      }
-    },
-    "tags.open" : {
-      "comment" : "Button at the end of the tags of a cheese that opens a field to type one in.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ tag"
           }
         }
       }
@@ -5265,6 +5289,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notes"
+          }
+        }
+      }
+    },
+    "tasting.notes.label" : {
+      "comment" : "Name of the field for the notes on a tasting, for VoiceOver. It stands in a sentence in place of “description” in “Finish editing description”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasting notes"
           }
         }
       }

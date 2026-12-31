@@ -106,7 +106,7 @@ final class PagePhotosTests: BookTestCase {
         addFixturePhotos()
         XCTAssertTrue(showAll.isEnabled)
         #if os(iOS)
-            XCTAssertTrue(button("editing-done").exists)
+            XCTAssertTrue(checkMark.exists)
         #endif
         type("genkäse", into: nameField)
         expect(nameField, toRead: "Ziegenkäse")

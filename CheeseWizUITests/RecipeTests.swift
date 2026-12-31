@@ -170,7 +170,8 @@ extension BookTestCase {
     @MainActor
     fileprivate func fill(_ identifier: String, with text: String) {
         scrollIntoReach(element(identifier))
-        type(text, into: pressed(element(identifier)))
+        edit(element(identifier))
+        type(text, into: element(identifier))
         endTyping()
     }
 }

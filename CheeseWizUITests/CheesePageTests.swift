@@ -29,6 +29,7 @@ final class CheesePageTests: BookTestCase {
         press(button("next-page"))
         expect(nameField, toRead: "Comté")
         // One word, so this selects the whole name.
+        edit(nameField)
         doublePress(nameField)
         type("Cheddar\n", into: nameField)
         expect(nameField, toRead: "Cheddar")
@@ -36,7 +37,7 @@ final class CheesePageTests: BookTestCase {
 
         press(button("next-page"))
         expect(nameField, toRead: "Mozzarella di Bufala Campana")
-        press(descriptionField)
+        edit(descriptionField)
         type("Best the day it is made.", into: descriptionField)
         keepScreenshot(named: "Typing")
         endTyping()
@@ -69,7 +70,8 @@ final class CheesePageTests: BookTestCase {
         func testReturnInsideANameEndsTheTypingAndAddsNothing() {
             launch(.cheeses)
             expect(nameField, toRead: "Brie de Meaux")
-            doublePress(nameField)
+            edit(nameField)
+            nameField.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).doubleTap()
             type("Brie\n", into: nameField)
             waitUntilTypingEnds(in: nameField)
             XCTAssertEqual(nameField.value as? String, "Brie de Meaux")
@@ -103,7 +105,7 @@ final class CheesePageTests: BookTestCase {
     @MainActor
     func testAFailedSaveIsShownAndCanBeAnsweredInTheLargestText() {
         launch(.fullDisk, inLargestText: true, animates: true)
-        press(nameField)
+        edit(nameField)
         type("s\n", into: nameField)
         expectRoomForTheTroubleAndThePage(named: "Trouble upright")
         press(button("trouble-remedy"))

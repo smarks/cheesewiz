@@ -25,24 +25,19 @@
             try window.press("x")
             #expect(brie.name == "Brie")
 
-            // The same key does reach a field that has been clicked.
-            let field = try #require(window.contentView?.all(NSTextField.self).first)
-            window.makeFirstResponder(field)
-            field.currentEditor()?.selectedRange = NSRange(location: 4, length: 0)
+            // The same key does reach a field that has been opened, behind the last letter.
+            try await window.edit("cheese-name")
             try window.press("x")
             #expect(brie.name == "Briex")
         }
 
         /// `TypingTests` has the same for iPhone, with its keyboard.
         @Test func theLineBeingTypedStaysAboveTheFootOfALowWindow() async throws {
-            let window = try await window(
-                showing: TestOpenBook(cheeses: "Brie").book,
-                height: 480
-            )
+            let window = try await window(showing: TestOpenBook(cheeses: "Brie").book)
             defer { window.close() }
+            let description = try await window.edit("cheese-description")
+            window.setContentSize(NSSize(width: 640, height: 480))
             let page = try #require(window.contentView?.all(NSScrollView.self).first)
-            let description = try #require(window.contentView?.all(NSTextView.self).last)
-            window.makeFirstResponder(description)
             for line in 1...10 {
                 description.insertText(
                     "Line \(line)\n",
@@ -63,44 +58,44 @@
 
         // MARK: Undo
 
-        /// The name has an undo manager of its own, which can go on to the window's when it
-        /// has nothing left. That is how Undo comes to change the description while the
-        /// cursor is still in the name.
+        /// Letter by letter, while a field is open. The name has an undo manager of its own,
+        /// which can go on to the window's when it has nothing left. A field that is closed
+        /// has nothing more for the Mac's Undo; the arrow beside it has the whole text.
         @Test func theBookKeepsWhatUndoAndRedoShow() async throws {
             let test = try TestOpenBook(cheeses: "Brie")
             let cheese = try #require(test.book.lastPage)
             cheese.changeAbout(to: "Soft")
             let window = try await window(showing: test.book)
             defer { window.close() }
-            let name = try #require(window.contentView?.all(NSTextField.self).first)
-            let description = try #require(window.contentView?.all(NSTextView.self).last)
-            func expectBoth(_ expected: [String], after step: Comment) {
-                #expect([name.stringValue, description.string] == expected, step)
+            func expectBoth(_ expected: [String], after step: Comment) async throws {
                 #expect([cheese.name, cheese.about] == expected, step)
+                try await wait {
+                    ["cheese-name", "cheese-description"]
+                        .map { window.elements($0).first?.value } == expected
+                }
             }
 
             let ofWindow = try #require(window.undoManager)
-            try typeOver(description, in: window)
+            try await typeOver("cheese-description", in: window)
             ofWindow.undo()
-            expectBoth(["Brie", "Soft"], after: "undo in the description")
+            try await expectBoth(["Brie", "Soft"], after: "undo in the description")
             ofWindow.redo()
-            expectBoth(["Brie", "x"], after: "redo in the description")
+            try await expectBoth(["Brie", "x"], after: "redo in the description")
 
-            let ofName = try #require(typeOver(name, in: window).undoManager)
+            let ofName = try #require(await typeOver("cheese-name", in: window).undoManager)
             ofName.undo()
-            expectBoth(["Brie", "x"], after: "undo in the name")
-            ofWindow.undo()
-            expectBoth(["Brie", "Soft"], after: "undo in the description from the name")
-            ofWindow.redo()
-            expectBoth(["Brie", "x"], after: "redo in the description from the name")
+            try await expectBoth(["Brie", "x"], after: "undo in the name")
+            try await wait { !ofWindow.canUndo }
+            try await expectBoth(["Brie", "x"], after: "undo with the description closed")
             ofName.redo()
-            expectBoth(["x", "x"], after: "redo in the name")
+            try await expectBoth(["x", "x"], after: "redo in the name")
         }
 
         @discardableResult
-        private func typeOver(_ field: NSView, in window: NSWindow) throws -> NSTextView {
-            window.makeFirstResponder(field)
-            let editor = try #require(window.firstResponder as? NSTextView)
+        private func typeOver(
+            _ identifier: String, in window: NSWindow
+        ) async throws -> NSTextView {
+            let editor = try await window.edit(identifier)
             editor.selectAll(nil)
             editor.insertText("x", replacementRange: editor.selectedRange())
             return editor
@@ -149,6 +144,7 @@
         @Test func anElementIsWhereItsFieldIs() async throws {
             let window = try await window(showing: TestOpenBook(cheeses: "Brie").book)
             defer { window.close() }
+            try await window.edit("cheese-name")
             let field = try #require(window.contentView?.all(NSTextField.self).first)
             let element = try #require(
                 SpokenElement.all().first { $0.identifier == "cheese-name" })
@@ -161,10 +157,21 @@
         @Test func everyFieldSaysWhatItIsFor() async throws {
             let window = try await window(showing: TestOpenBook(cheeses: "Brie").book)
             defer { window.close() }
-            let fields = SpokenElement.all().filter {
-                [kAXTextFieldRole, kAXTextAreaRole].contains($0.role)
+            func fields() -> [String?] {
+                SpokenElement.all()
+                    .filter { [kAXTextFieldRole, kAXTextAreaRole].contains($0.role) }
+                    .map(\.label)
             }
-            #expect(fields.map(\.label) == ["Name", "Description", "Add a tag", "Search"])
+            // At rest the others are words with the same names, and none is to be typed in.
+            #expect(fields() == ["Search"])
+            #expect(window.elements("cheese-name").map(\.label) == ["Name"])
+            #expect(window.elements("cheese-description").map(\.label) == ["Description"])
+            try await window.edit("cheese-name")
+            #expect(fields() == ["Name", "Search"])
+            try await window.edit("cheese-description")
+            try await wait { fields() == ["Description", "Search"] }
+            try window.click(#require(window.elements("open-tag-field").first))
+            try await wait { fields() == ["Add a tag", "Search"] }
         }
 
         /// UI tests read the value of an element as VoiceOver does.
@@ -297,7 +304,7 @@
         ) async throws -> NSWindow {
             let opener = BookOpener { book }
             let window = window(of: opener, height: height, announcer: announcer)
-            try await wait { window.contentView?.all(NSTextField.self).isEmpty == false }
+            try await wait { !window.elements("cheese-name").isEmpty }
             return window
         }
 

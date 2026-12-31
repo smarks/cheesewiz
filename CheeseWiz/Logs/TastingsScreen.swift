@@ -49,27 +49,29 @@ private struct TastingFields: View {
     let focus: FocusState<LogField?>.Binding
 
     var body: some View {
-        LogLine(label: .tastingBought) {
+        LogLine(label: .tastingBought, stacksFrom: .xxLarge) {
             TypedText(
                 book: book,
                 text: $tasting.whereBought,
                 label: .tastingBought,
                 prompt: .tastingBoughtPrompt,
+                identifier: "tasting-bought",  // not displayed
+                record: tasting.recordIdentifier,
                 field: .whereBought(tasting.recordIdentifier),
                 focus: focus
             )
-            .accessibilityIdentifier("tasting-bought")
         }
         TypedText(
             book: book,
             text: $tasting.notes,
-            label: .tastingNotes,
+            label: .tastingNotesLabel,
             prompt: .tastingNotesPrompt,
             lines: 2...10,
+            identifier: "tasting-notes",  // not displayed
+            record: tasting.recordIdentifier,
             field: .tastingNotes(tasting.recordIdentifier),
             focus: focus
         )
-        .accessibilityIdentifier("tasting-notes")
         PhotoStrip(book: book, owner: .tasting(tasting))
     }
 }

@@ -34,8 +34,7 @@ final class SearchUITests: BookTestCase {
         press(button("new-cheese-button"))
         type("Zamorano", into: nameField)
         #if os(iOS)
-            // Where the bar has no room for it, iOS puts it in a menu.
-            XCTAssertTrue(button("editing-done").exists)
+            XCTAssertTrue(checkMark.isHittable)
         #endif
         keepScreenshot(named: "Bar while typing")
         search(for: "zam")
@@ -64,7 +63,7 @@ final class SearchUITests: BookTestCase {
         @MainActor
         func testTheCursorDoesNotComeBackAfterASearchOrAfterContents() {
             launch(.cheeses)
-            press(descriptionField)
+            edit(descriptionField)
             type("Soft. ", into: descriptionField)
             press(button("contents-button"))
             goBack()
@@ -73,7 +72,7 @@ final class SearchUITests: BookTestCase {
 
             // An iPad has the box in the bar instead, which takes the cursor.
             guard button("search-button").exists else { return }
-            press(descriptionField)
+            edit(descriptionField)
             type("Firm. ", into: descriptionField)
             press(button("search-button"))
             press(button("search-cancel"))

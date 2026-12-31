@@ -9,6 +9,7 @@ struct CheesePage: View {
     @FocusState private var focus: CheesePageField?
     @State private var question: Question?
     @State private var search = Search()
+    @State private var checkMarkInBar = CheckMarkInBar()
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -19,7 +20,13 @@ struct CheesePage: View {
         .modifier(TagTypingInSight(book: book, isTyping: focus == .tags))
         .barAtFoot { PageBar(book: book, cheese: cheese) }
         .searching(with: search, in: book)
-        .toolbar { CheesePageToolbar(book: book, search: search, focus: $focus) }
+        .onPreferenceChange(CheckMarkInSight.self) { checkMarkInBar.fieldHasItsOwnInSight = $0 }
+        .toolbar {
+            CheesePageToolbar(
+                book: book, search: search, focus: $focus,
+                hasCheckMark: checkMarkInBar.isNeeded(by: focus)
+            )
+        }
         .putCursor(in: .name, of: $focus, when: book.cheeseAwaitingName == cheese)
         .onChange(of: focus) { _, field in
             if field != nil { book.fieldTookCursor() }

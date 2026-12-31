@@ -24,8 +24,9 @@
         func everyButtonIsInTheBarWithHomeAndBackAtItsLeft(
             width: CGFloat, typeSize: DynamicTypeSize
         ) async throws {
+            let pencil = Pencil()
             let window = try UIWindow.showing(
-                BookRoot(opener: BookOpener { book })
+                WithPencil(pencil: pencil, root: BookRoot(opener: BookOpener { book }))
                     .environment(\.horizontalSizeClass, .compact)
                     .dynamicTypeSize(typeSize),
                 size: CGSize(width: width, height: 568)
@@ -37,9 +38,12 @@
             )
             try await expect(page, in: window)
 
-            window.all(UITextView.self).first?.becomeFirstResponder()
+            // The name has a check mark of its own in sight, and the tags have none.
+            try await pencil.open(CheesePageField.name, in: window)
+            try await expect(page, in: window)
+            try await pencil.open(CheesePageField.tags, in: window)
             let isCrowded = width == 320 || typeSize.isAccessibilitySize
-            let whileTyping = (isCrowded ? [] : page.right) + ["Finish editing name"]
+            let whileTyping = (isCrowded ? [] : page.right) + ["Finish editing tags"]
             try await expect(Bar(left: page.left, right: whileTyping), in: window)
             window.endEditing(true)
             try await expect(page, in: window)

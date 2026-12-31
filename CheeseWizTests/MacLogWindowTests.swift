@@ -16,8 +16,7 @@
             let pause = Pause()
             let window = window(showing: .batch(log.batch), of: log.book, pause: pause)
             defer { window.close() }
-            let editor = try await editor(reading: log.note.text, in: window)
-            #expect(window.makeFirstResponder(editor))
+            let editor = try await window.edit("journal-text", reading: log.note.text)
             editor.setSelectedRange(NSRange(location: 7, length: 0))
             // The next reading of the book will find it.
             log.test.records.addCheese(named: "Brie")
@@ -45,8 +44,7 @@
             let pause = Pause()
             let window = window(showing: .tastings(log.cheese), of: log.book, pause: pause)
             defer { window.close() }
-            let editor = try await editor(reading: "Saturday market", in: window)
-            #expect(window.makeFirstResponder(editor))
+            let editor = try await window.edit("tasting-bought", reading: "Saturday market")
             editor.setSelectedRange(NSRange(location: 0, length: 0))
             log.test.records.addCheese(named: "Brie")
             try press("x", in: window)
@@ -223,14 +221,6 @@
             window.contentView = NSHostingView(rootView: content)
             window.makeKeyAndOrderFront(nil)
             return window
-        }
-
-        private func editor(reading text: String, in window: NSWindow) async throws -> NSTextView {
-            func found() -> NSTextView? {
-                window.contentView?.all(NSTextView.self).first { $0.string == text }
-            }
-            try await wait { found() != nil }
-            return try #require(found())
         }
 
         private func press(_ key: String, in window: NSWindow, code: UInt16 = 7) throws {

@@ -24,7 +24,11 @@ final class OpenBook {
     /// one off; turning to a page, to Contents or to Home closes them all, and Back from there
     /// opens them again.
     var screens: [Screen] = [] {
-        didSet { if screens.count < oldValue.count { saveEdits() } }
+        didSet {
+            guard screens.count < oldValue.count else { return }
+            saveEdits()
+            textUndos.forget(above: screens.count)
+        }
     }
     /// Where the reader was before this place, the latest last. With `screens` it is all that
     /// Back goes by. It is empty on Home, which is the front of the book.
@@ -42,6 +46,8 @@ final class OpenBook {
     @ObservationIgnored var takeTypedName: (() -> Void)?
     /// What stands in a page's tags field and is not a tag yet.
     var typedTag: TypedTag?
+    /// What Undo beside a field can put back.
+    var textUndos = TextUndos()
     /// What has gone wrong and is not yet dealt with, one of each kind.
     private(set) var troubles: [Trouble] = []
 
@@ -120,6 +126,7 @@ final class OpenBook {
         self.screens = screens
         self.place = place
         cheeseAwaitingName = nil
+        textUndos = TextUndos()
         if case .page(let cheese) = place {
             lastPage = cheese
             lastPageRead.identifier = cheese.recordIdentifier

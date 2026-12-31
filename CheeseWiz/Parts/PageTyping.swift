@@ -9,19 +9,12 @@ protocol TypedField: Hashable {
 
 extension View {
     /// Saves when a field of the page is left, and on iOS gives the page a way to end the
-    /// typing.
+    /// typing that is always in sight.
     func typing<Field: TypedField>(
         in focus: FocusState<Field?>.Binding,
         of book: OpenBook
     ) -> some View {
-        scrollDismissesKeyboard(.interactively)
-            .onChange(of: focus.wrappedValue) { left, _ in
-                if left != nil { book.saveEdits() }
-            }
-            .endsTyping(in: focus, whenAScreenOpensIn: book)
-            #if os(iOS)
-                .toolbar { EditingDone(focus: focus) }
-            #endif
+        modifier(PageTyping(book: book, focus: focus))
     }
 
     /// Takes the cursor out of a page that a screen opens over. Left in, it would come back
@@ -37,12 +30,42 @@ extension View {
     }
 }
 
+/// Whether the bar has to have the check mark that ends the typing: a field is open, and its
+/// own is out of sight, or it has none, like the tags.
+struct CheckMarkInBar {
+    var fieldHasItsOwnInSight = false
+
+    func isNeeded(by field: (some TypedField)?) -> Bool { field != nil && !fieldHasItsOwnInSight }
+}
+
+private struct PageTyping<Field: TypedField>: ViewModifier {
+    let book: OpenBook
+    let focus: FocusState<Field?>.Binding
+    @State private var checkMarkInBar = CheckMarkInBar()
+
+    func body(content: Content) -> some View {
+        content
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: focus.wrappedValue) { left, _ in
+                if left != nil { book.saveEdits() }
+            }
+            .endsTyping(in: focus, whenAScreenOpensIn: book)
+            #if os(iOS)
+                .onPreferenceChange(CheckMarkInSight.self) {
+                    checkMarkInBar.fieldHasItsOwnInSight = $0
+                }
+                .toolbar {
+                    if checkMarkInBar.isNeeded(by: focus.wrappedValue) { EditingDone(focus: focus) }
+                }
+            #endif
+    }
+}
+
 #if os(iOS)
-    /// A check mark that ends the typing, while a field has the cursor. A long text takes
-    /// Return as a new line, so typing needs another way to end. It is in the bar above the
-    /// page because with a keyboard of its own attached, an iPad puts a button of the
-    /// keyboard's over what is at the foot. What it does is seen on the field, whose strong
-    /// outline goes with the cursor.
+    /// The check mark of the open field, in the bar above the page, for when the field's own
+    /// is out of sight: a long text pushes it off the screen, and the tags have none. It is
+    /// not at the foot, where an iPad with a keyboard of its own attached puts a button of
+    /// the keyboard's.
     struct EditingDone<Field: TypedField>: ToolbarContent {
         let focus: FocusState<Field?>.Binding
         @Environment(\.theme) private var theme

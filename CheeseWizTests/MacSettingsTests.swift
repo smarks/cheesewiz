@@ -131,13 +131,7 @@
             let value = try #require(book.snapshot.values(ofKind: tag).first)
             let old = value.name
             try await click("value", in: window, untilThereIs: "value-name")
-            func name() -> NSTextField? {
-                window.contentView?.all(NSTextField.self).first { $0.stringValue == old }
-            }
-            try await wait { name() != nil }
-            let field = try #require(name())
-            window.makeFirstResponder(field)
-            let editor = try #require(field.currentEditor() as? NSTextView)
+            let editor = try await window.edit("value-name", reading: old)
             editor.insertText("a", replacementRange: NSRange(location: 0, length: 0))
             try await wait { elements("value-name").first?.value == "a" + old }
             #expect(value.name == old)

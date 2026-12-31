@@ -12,7 +12,7 @@ final class LogTests: BookTestCase {
         press(button("add-tasting"))
         // The new entry has the cursor with no press on its field; so has a new note below.
         type("Saturday market", into: element("tasting-bought"))
-        press(element("tasting-notes"))
+        edit(element("tasting-notes"))
         type("Runny in the middle.", into: element("tasting-notes"))
         endTyping()
         rate(2)
@@ -43,7 +43,7 @@ final class LogTests: BookTestCase {
         press(app.buttons["Cancel"].firstMatch)
         expect(element("tasting-bought"), toRead: "Saturday market")
         // With the cursor in the entry that goes.
-        press(element("tasting-notes"))
+        edit(element("tasting-notes"))
         type("Gone. ", into: element("tasting-notes"))
         press(button("delete-entry"))
         keepScreenshot(named: "Deleting a tasting")
@@ -62,7 +62,7 @@ final class LogTests: BookTestCase {
         expect(element("page-title"), toRead: "Makes · Comté")
 
         press(button("add-batch"))
-        press(element("milk-source"))
+        edit(element("milk-source"))
         type("Raw cow", into: element("milk-source"))
         endTyping()
         choose("Alpine tomme", in: element("batch-recipe"))
@@ -77,11 +77,11 @@ final class LogTests: BookTestCase {
         goBack()
         wait(until: "the batch is back") { button("open-recipe").isHittable }
         // The new note has had the cursor, and does not ask for it again.
-        XCTAssertFalse(button("editing-done").exists)
+        XCTAssertFalse(checkMark.exists)
         scrollIntoReach(button("opened-today"))
         press(button("opened-today"))
         rate(4)
-        press(element("verdict-notes"))
+        edit(element("verdict-notes"))
         type("Supple.", into: element("verdict-notes"))
         endTyping()
         keepScreenshot(named: "Verdict")
@@ -118,12 +118,12 @@ final class LogTests: BookTestCase {
         func testTheCursorDoesNotComeBackFromAScreenOpenedInTheMiddleOfTyping() {
             // Without the movements the cursor stays away by itself.
             launch(.recipes, animates: true)
-            press(descriptionField)
+            edit(descriptionField)
             type("Soft. ", into: descriptionField)
             scrollIntoReach(button("make-count"))
             press(button("make-count"))
             press(button("batch-row"))
-            press(element("milk-source"))
+            edit(element("milk-source"))
             type("Raw ", into: element("milk-source"))
             scrollIntoReach(button("open-recipe"))
             press(button("open-recipe"))
@@ -133,7 +133,7 @@ final class LogTests: BookTestCase {
             wait(until: "the batch is back") { button("open-recipe").isHittable }
             // A press waits for the page to come to rest.
             press(element("page-title"))
-            XCTAssertFalse(button("editing-done").exists)
+            XCTAssertFalse(checkMark.exists)
             goBack()
             expect(element("page-title"), toRead: "Makes · Brie de Meaux")
             goBack()

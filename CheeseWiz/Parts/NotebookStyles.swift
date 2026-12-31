@@ -30,6 +30,14 @@ extension View {
         }
     }
 
+    /// The symbol of a small round button beside what it works on. Filled, it is the one that
+    /// ends what is going on there.
+    func smallSymbol(isFilled: Bool = false) -> some View {
+        modifier(SmallSymbol(isFilled: isFilled))
+            // Two of them stand side by side on the narrowest phone in the largest text.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
     /// Room around a small control for a finger. A pointer needs none.
     func touchTarget() -> some View {
         #if os(iOS)
@@ -90,6 +98,34 @@ private struct FieldOutline: ViewModifier {
                     lineWidth: isEdited ? 2 : 1
                 )
         }
+    }
+}
+
+private struct SmallSymbol: ViewModifier {
+    let isFilled: Bool
+    @ScaledMetric private var size: CGFloat = {
+        #if os(iOS)
+            30
+        #else
+            22
+        #endif
+    }()
+    @Environment(\.theme) private var theme
+
+    func body(content: Content) -> some View {
+        content
+            .font(theme.fonts.caption)
+            .imageScale(.large)
+            .foregroundStyle(isFilled ? theme.colors.paper : theme.colors.ink)
+            .frame(width: size, height: size)
+            .background {
+                if isFilled {
+                    Circle().fill(theme.colors.accent)
+                } else {
+                    Circle().strokeBorder(theme.colors.outline)
+                }
+            }
+            .touchTarget()
     }
 }
 

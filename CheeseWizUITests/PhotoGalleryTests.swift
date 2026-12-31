@@ -100,7 +100,7 @@ final class PhotoGalleryTests: BookTestCase {
         press(button("next-photo"))
         wait(until: "the note's photo is there") { viewed.label.hasPrefix("Photo taken") }
         let caption = element("photo-caption")
-        press(caption)
+        edit(caption)
         type("urd", into: caption)
         // While the cursor is in the caption, the arrow keys move it and turn no photo.
         for _ in 1...3 { app.typeKey(.leftArrow, modifierFlags: []) }
@@ -194,6 +194,9 @@ final class PhotoGalleryTests: BookTestCase {
             typeInTheCaptionOfThePagesPicture(" more")
             viewed.swipeLeft()
             expect(element("viewer-position"), toRead: "2 of 2")
+            wait(until: "the caption of the other photo is at rest") {
+                button("edit-photo-caption").exists && !app.keyboards.firstMatch.exists
+            }
             app.terminate()
             launch(.keptOnDisk, savesAtPauses: false)
             expectThePagesPictureToBeCalled("more")
@@ -202,7 +205,7 @@ final class PhotoGalleryTests: BookTestCase {
         @MainActor
         private func typeInTheCaptionOfThePagesPicture(_ text: String) {
             press(element("page-picture"))
-            press(element("photo-caption"))
+            edit(element("photo-caption"))
             type(text, into: element("photo-caption"))
         }
 
@@ -238,6 +241,7 @@ final class PhotoGalleryTests: BookTestCase {
             view(photo("With figs"))
             keepScreenshot(named: "Largest text, viewer")
             XCTAssertTrue(element("photo-caption").isHittable)
+            XCTAssertTrue(button("edit-photo-caption").isHittable)
             press(button("close-viewer"))
         }
     #endif

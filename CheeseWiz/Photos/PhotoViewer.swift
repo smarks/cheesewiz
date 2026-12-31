@@ -29,7 +29,9 @@ extension View {
     ) -> some View {
         // However it is closed: on the Mac, Escape in the caption does not press its button.
         onChange(of: viewing.wrappedValue == nil) { _, isClosed in
-            if isClosed { book.saveEdits() }
+            guard isClosed else { return }
+            book.saveEdits()
+            book.textUndos.forget(PhotoField.caption)
         }
         #if os(macOS)
             .sheet(item: viewing) { viewing in
@@ -63,7 +65,7 @@ struct PhotoViewer: View {
     let photos: [Photo]
     @Bindable var viewing: PhotoViewing
     @State private var isWide = false
-    @FocusState private var isTyping: Bool
+    @FocusState private var focus: PhotoField?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
 
@@ -77,7 +79,7 @@ struct PhotoViewer: View {
             layout {
                 pictures.frame(maxWidth: .infinity, maxHeight: .infinity)
                 if let index {
-                    PhotoFacts(book: book, photo: photos[index], isWide: isWide, focus: $isTyping)
+                    PhotoFacts(book: book, photo: photos[index], isWide: isWide, focus: $focus)
                         .id(viewing.current)
                 }
             }
@@ -85,14 +87,18 @@ struct PhotoViewer: View {
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isWide = $0 }
         .background { Rectangle().fill(theme.colors.paper).ignoresSafeArea() }
         #if os(macOS)
-            // The arrows are for the photos until the caption is clicked.
+            // The arrows are for the photos until the caption's pencil is pressed.
             .background { OpeningFocus() }
         #endif
         .font(theme.fonts.body)
         .foregroundStyle(theme.colors.ink)
         .tint(theme.colors.accent)
-        .onChange(of: isTyping) { if !isTyping { book.saveEdits() } }
-        .onChange(of: viewing.current) { book.saveEdits() }
+        .onChange(of: focus) { if focus == nil { book.saveEdits() } }
+        .onChange(of: viewing.current) {
+            book.saveEdits()
+            // Or the caption of the next photo takes the cursor, and is open.
+            focus = nil
+        }
         .onChange(of: photos.map(\.recordIdentifier)) { before, now in
             if !now.contains(viewing.current) { leavePhoto(standingIn: before, for: now) }
         }
@@ -181,7 +187,7 @@ struct PhotoViewer: View {
         else { return }
         let other = direction == .previous ? index - 1 : index + 1
         guard photos.indices.contains(other) else { return }
-        isTyping = false
+        focus = nil
         withAnimation { viewing.current = photos[other].recordIdentifier }
     }
 

@@ -29,6 +29,7 @@ struct AttributeField: View {
                     Image(systemName: "chevron.down").quietText()
                 }
             }
+            .touchTarget()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(row.kind.label))

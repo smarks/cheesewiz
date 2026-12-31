@@ -205,11 +205,27 @@ class BookTestCase: XCTestCase {
         NSPredicate(format: "hasKeyboardFocus == true").evaluate(with: field)
     }
 
+    /// Opens a saved text for typing: at rest it is words, which take no cursor.
+    @MainActor
+    func edit(_ field: XCUIElement) {
+        wait(until: "\(field) is there") { field.exists }
+        press(button("edit-\(field.identifier)"))
+    }
+
+    /// What ends the typing: the check mark in the bar when there is one, or else the one
+    /// beside the field.
+    @MainActor var checkMark: XCUIElement {
+        let inTheBar = button("editing-done")
+        if inTheBar.exists { return inTheBar }
+        return app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'finish-'"))
+            .firstMatch
+    }
+
     /// On iOS the keyboard covers the arrows until it is put away.
     @MainActor
     func endTyping() {
         #if os(iOS)
-            press(button("editing-done"))
+            press(checkMark)
         #endif
     }
 

@@ -127,8 +127,7 @@ final class WaysOutUITests: BookTestCase {
             press(app.buttons["favorite, 1 cheese"].firstMatch)
             let field = element("value-name")
             wait(until: "the name is there") { field.exists }
-            // In the last letters, from where the cursor goes to the end of the word.
-            field.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+            edit(field)
             let delete = XCUIKeyboardKey.delete.rawValue
             type(String(repeating: delete, count: "favorite".count) + "summer", into: field)
             press(button("home-button"))
@@ -164,14 +163,12 @@ final class WaysOutUITests: BookTestCase {
         @MainActor
         func testTheCheckMarkNamesTheFieldAndEndsTheTyping() {
             launch(.cheeses)
-            press(descriptionField)
-            expect(button("editing-done"), toRead: "Finish editing description")
-            keepScreenshot(named: "Description being typed")
-            press(nameField)
-            expect(button("editing-done"), toRead: "Finish editing name")
-            keepScreenshot(named: "Name being typed")
-            press(button("editing-done"))
-            wait(until: "the check mark is gone") { !button("editing-done").exists }
+            edit(descriptionField)
+            expect(checkMark, toRead: "Finish editing description")
+            edit(nameField)
+            expect(checkMark, toRead: "Finish editing name")
+            press(checkMark)
+            wait(until: "the check mark is gone") { !checkMark.exists }
             waitUntilTypingEnds(in: nameField)
         }
 

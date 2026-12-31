@@ -191,7 +191,7 @@ final class PickerAndTagsTests: BookTestCase {
 
             // Return in a field that is empty again.
             keys["\n"]?.tap()
-            waitUntilTypingEnds(in: tagField)
+            waitUntilTagFieldCloses()
             wait(until: "the keyboard is away") { !isKeyboardUp }
         }
 
@@ -269,7 +269,7 @@ final class PickerAndTagsTests: BookTestCase {
             app.typeKey(returnKey, modifierFlags: [])
             wait(until: "the text is a tag") { tagNames == ["favorite", "gift idea", "late"] }
             app.typeKey(returnKey, modifierFlags: [])
-            waitUntilTypingEnds(in: tagField)
+            waitUntilTagFieldCloses()
             XCTAssertEqual(tagNames, ["favorite", "gift idea", "late"])
         }
 
@@ -400,7 +400,15 @@ extension BookTestCase {
         }
     #endif
 
-    /// On a narrow page a button opens the field, which then has the cursor.
+    /// An empty field goes as the typing ends, and the button that opens it is back.
+    @MainActor
+    fileprivate func waitUntilTagFieldCloses() {
+        wait(until: "the tags field is closed") {
+            button("open-tag-field").exists && !tagField.exists
+        }
+    }
+
+    /// A button opens the field, which then has the cursor.
     @MainActor
     fileprivate func openTagField() {
         let opener = tagField.exists ? tagField : button("open-tag-field")

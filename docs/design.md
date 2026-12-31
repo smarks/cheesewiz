@@ -92,22 +92,24 @@ Every screen but Home begins its bar with the same two buttons: **Home**, a hous
 - The name is cut short where the bar is narrow, and on an iPhone's cheese page Home, Back and Contents are symbols only, and Settings is on Home and in Contents. VoiceOver always reads the name.
 - **What lies over a screen** has a Home button at its left, and what closes it is its Back: Done in a picker, Close in the photo viewer, Cancel in the search of an iPhone and when values are merged. The system's own panels, such as the camera, are as the system makes them.
 - **The Mac's Settings window** stands beside the book and has no Home. Its pages have Back.
-- **While something is typed**, on iPhone and iPad, the bar has a check mark that ends the typing. Until then it takes the place of Settings on an iPad's cheese page, and of search and New cheese on that of a narrow iPhone. The field being typed in has a stronger outline in the accent color, which goes when the typing ends.
+- **A saved text is words on the page until its pencil is pressed.** The pencil stands beside every one of them: names, descriptions, recipes, tasting notes, the journal, captions. It opens the field with the cursor behind the last letter, and is then a check mark that ends the typing. The field being typed in has an outline in the accent color, which goes when the typing ends. Leaving it in any other way ends the typing too, and every way saves. The first field of a new cheese, recipe, tasting or journal entry is open from the start. A field that searches, or that adds something, is always open.
+- **Undo stands beside the pencil** while the text differs from what it was when the field was opened, and puts that back, saved. It is then Redo. Each field has one step, forgotten when the page is turned or the screen or panel closed.
+- **On iPhone and iPad the bar has a check mark too, while the field's own is out of sight**, as it is beside a long text, and while a tag is typed, whose field has none. Until then it takes the place of Settings on an iPad's cheese page, and of search and New cheese on that of a narrow iPhone.
 
 ### A / D · Cheese page
 
-- **Name**, free text, edited in place. Beside it, a summary of the logs: average rating, number of tastings, number of makes.
+- **Name**, free text, with its pencil. Beside it, a summary of the logs: average rating, number of tastings, number of makes.
 - **Search box**, top right.
 - **Three thumbnails** down the left, with plus (add from camera, Photos or Files), minus (remove the selected thumbnail) and Show all (opens Photos). Clicking a thumbnail shows it in the image area; double-clicking opens the viewer.
 - **Default image** and **Region map**, side by side. Each has an expand control that makes it fill the whole media area, and collapses it again.
 - **Map**: a pin for every region picked below, framed to show them all, each with the name of its region beside it. Pins too near each other to be told apart, or for their names to be read, are joined into one pin that shows how many regions it stands for; pressing it goes closer until they part, and Show all regions goes back. At the largest text sizes the names stand in a line under the map instead, and name the regions in sight. One map shows half the earth at the most: of regions spread wider than that it shows as many as fit, and names the others under it. Regions on one spot, whose pin never parts, are named there too. A map is made no taller than shows its regions from west to east, so a tall one can leave its page blank below it. Show in Maps opens Apple Maps there.
-- **Description**, free text, scrolling when long.
+- **Description**, free text, shown whole; while it is edited, the field scrolls when long.
 - **Attributes**: Category, Region, Rennet, Milk, Texture. Each is a label and a field of chosen values that opens the picker.
-- **Tags**, beneath the attributes: a field you type into (see Tags field).
+- **Tags**, beneath the attributes: a plus after the last one opens a field you type into (see Tags field).
 - **Recipes**, **Tastings**, **Makes** and **Share** at the bottom. The first three carry their counts.
 - In the toolbar: Home, Back, Contents, the page-turning arrows, New cheese, and the iCloud state.
 
-On iPhone the same elements stack in one column, with these differences: the thumbnails become a strip under the image; the search box becomes a magnifier button that opens the search field; Share and New cheese sit in the top bar; the tags row ends in a "+ tag" control that opens the same typing field; and the iCloud state moves to the foot of Contents. The arrows sit in a bottom bar with "page 9 of 40".
+On iPhone the same elements stack in one column, with these differences: the thumbnails become a strip under the image; the search box becomes a magnifier button that opens the search field; Share and New cheese sit in the top bar; the field for a tag opens on a line of its own; and the iCloud state moves to the foot of Contents. The arrows sit in a bottom bar with "page 9 of 40".
 
 ### B / E · Contents
 

@@ -4,7 +4,11 @@ import SwiftUI
 /// One value of a list: its name, changed where it stands, how many cheeses use it, and the
 /// two ways to be rid of it.
 struct ValueScreen: View {
-    private enum Field { case name }
+    private enum Field: TypedField {
+        case name
+
+        var label: LocalizedStringResource { .pageNameLabel }
+    }
 
     @State var editor: ValueEditor
     /// Asks, on the screen that the reader goes back to, what leaving this one raised.
@@ -25,12 +29,12 @@ struct ValueScreen: View {
             editor.commitName()
             return editor.question == nil
         }
-        .onChange(of: focus) { if focus == nil { editor.commitName() } }
         .onAppear {
             editor.book.takeTypedName = { [weak editor = editor] in editor?.saveTypedName() }
         }
         .onDisappear {
             if !editor.commitName(), let question = editor.question { askAfterLeaving(question) }
+            editor.book.textUndos.forget(Field.name)
         }
         .onChange(of: editor.isDeleted) { dismiss() }
         .asks($editor.question)
@@ -43,18 +47,15 @@ struct ValueScreen: View {
         SettingsPage(title: Text(editor.value.name), showsTitle: false) {
             Text(editor.kind.label).quietText()
             NameField(
+                book: editor.book,
                 name: $editor.typedName,
                 prompt: .pageNameLabel,
+                record: editor.value.recordIdentifier,
                 field: .name,
                 focus: $focus,
-                identifier: "value-name"  // not displayed
+                identifier: "value-name",  // not displayed
+                whenClosed: { editor.commitName() }
             )
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(theme.spacing.gap)
-            .fieldOutline()
-            // The field itself is no wider than its words.
-            .contentShape(.rect)
-            .onTapGesture { focus = .name }
             if let problem = editor.nameProblem {
                 Text(problem).quietText().accessibilityIdentifier("value-name-problem")
             }

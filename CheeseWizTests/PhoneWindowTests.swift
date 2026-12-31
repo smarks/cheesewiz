@@ -8,13 +8,14 @@
     /// The app's own window content on an iPhone or iPad, for what a UI test cannot do.
     @MainActor
     struct PhoneWindowTests {
+        private let pencil = Pencil()
+
         /// A UI test types a line break as Return, and that ends the typing.
         @Test func aNamePastedWithLineBreaksIsShownOnOneLineAtOnce() async throws {
             let book = try TestOpenBook(cheeses: "Brie").book
             let window = try window(showing: book)
             defer { window.isHidden = true }
-            try await wait { name(in: window) != nil }
-            let field = try #require(name(in: window))
+            let field = try await pencil.open(CheesePageField.name, in: window)
             // Without a keyboard: the page is laid out anew as that comes up, and it would
             // then show the right text even if nothing had put it right.
             field.selectedTextRange = field.textRange(
@@ -31,8 +32,7 @@
             let book = try TestOpenBook(cheeses: "Brie").book
             let window = try window(showing: book)
             defer { window.isHidden = true }
-            try await wait { name(in: window) != nil }
-            let field = try #require(name(in: window))
+            let field = try await pencil.open(CheesePageField.name, in: window)
             let page = try #require(window.all(UIScrollView.self).first)
             let start = page.contentOffset
             for typed in ["Briex", "Briexy", "Briexyz"] {
@@ -51,8 +51,13 @@
             book.open(.recipe(recipe))
             let window = try window(showing: book)
             defer { window.isHidden = true }
-            func fields() -> [UITextView] { window.all(UITextView.self) }
-            func fieldWithCursor() -> UITextView? { fields().first { $0.isFirstResponder } }
+            func fieldWithCursor() -> UITextView? {
+                window.all(UITextView.self).first { $0.isFirstResponder }
+            }
+            func screenCount() -> Int? {
+                let bar = window.all(UINavigationBar.self).first
+                return (bar?.delegate as? UINavigationController)?.viewControllers.count
+            }
             try await wait { fieldWithCursor() != nil }
 
             // A space is no name. By the pause that saves it, the screen knows of the cursor.
@@ -61,11 +66,11 @@
             window.endEditing(true)
 
             book.open(.photosOfRecipe(recipe))
-            try await wait { fields().isEmpty }
+            try await wait { screenCount() == 3 }
             // Until the move to the photos is over, the recipe does not count as left.
             try await Task.sleep(for: .milliseconds(500))
             book.screens.removeLast()
-            try await wait { !fields().isEmpty }
+            try await wait { screenCount() == 2 }
             // Time to ask, which the screen would do as soon as it is there.
             try await Task.sleep(for: .milliseconds(200))
             #expect(fieldWithCursor() == nil)
@@ -80,12 +85,7 @@
         }
 
         private func window(showing book: OpenBook) throws -> UIWindow {
-            try .showing(BookRoot(opener: BookOpener { book }))
-        }
-
-        /// The description is a text view too, and comes after.
-        private func name(in window: UIWindow) -> UITextView? {
-            window.all(UITextView.self).first
+            try .showing(WithPencil(pencil: pencil, root: BookRoot(opener: BookOpener { book })))
         }
     }
 #endif

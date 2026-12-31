@@ -13,7 +13,7 @@ enum LogField: TypedField {
     var label: LocalizedStringResource {
         switch self {
         case .whereBought: .tastingBoughtLabel
-        case .tastingNotes: .tastingNotes
+        case .tastingNotes: .tastingNotesLabel
         case .milkSource: .batchMilk
         case .journalText: .batchJournalNote
         case .verdict: .batchVerdict
@@ -70,15 +70,18 @@ struct LogLine<Content: View>: View {
     let label: LocalizedStringResource
     /// VoiceOver passes the label over where the control beside it says the same.
     var readsLabel = false
+    /// The text size from which the content stands under the label. A text with its buttons
+    /// has no room beside it much sooner than a date.
+    var stacksFrom = DynamicTypeSize.accessibility1
     @ViewBuilder let content: Content
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        RowOrStack(spacing: 8) {
+        RowOrStack(spacing: 8, stacksFrom: stacksFrom) {
             Text(label).quietText().accessibilityHidden(!readsLabel)
             content.frame(
                 maxWidth: .infinity,
-                alignment: typeSize.isAccessibilitySize ? .leading : .trailing
+                alignment: typeSize >= stacksFrom ? .leading : .trailing
             )
         }
     }

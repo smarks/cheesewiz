@@ -55,10 +55,18 @@
             return try #require(field.currentEditor() as? NSTextView)
         }
 
-        /// Types into the tags field, the last on the page.
+        /// The tags field, the only one on the page while all texts are at rest. The plus
+        /// opens it.
+        private func openedTagField(in page: NSWindow) async throws -> NSTextField {
+            if fields(in: page).isEmpty { try page.click("open-tag-field") }
+            try await wait { fields(in: page).first?.currentEditor() != nil }
+            return try #require(fields(in: page).first)
+        }
+
+        /// Types into the tags field.
         @discardableResult
         private func typeTag(_ letters: String, in page: NSWindow) async throws -> NSTextView {
-            try await type(letters, into: fields(in: page).last, offeredAs: "add-new-tag")
+            try await type(letters, into: openedTagField(in: page), offeredAs: "add-new-tag")
         }
 
         /// The rows VoiceOver says Return chooses.
@@ -119,8 +127,7 @@
             var told: [String] = []
             let page = page(announcer: Announcer { told.append($0) })
             defer { page.close() }
-            let field = try #require(fields(in: page).last)
-            page.makeFirstResponder(field)
+            let field = try await openedTagField(in: page)
             for letter in "gift" { try page.press(letter) }
             #expect(test.book.typedTag?.text == "gift")
             try page.press(.carriageReturn)
@@ -220,7 +227,7 @@
             // Return would do nothing now, and no row says otherwise.
             try await wait { rowsChosenByReturn().isEmpty }
 
-            page.makeFirstResponder(fields(in: page).first)
+            try await page.edit("cheese-name")
             try await wait { names(ofKind: "tag") == ["gi"] }
             #expect(test.book.typedTag == nil)
         }

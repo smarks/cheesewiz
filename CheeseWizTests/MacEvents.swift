@@ -64,6 +64,45 @@
             return try #require(event)
         }
 
+        /// Clicks what is found once it stands still, as a reader would. A page can be read
+        /// while it is still being arranged, and a letter typed in a name moves the buttons
+        /// beside it: on a busy Mac a click sent at once lands where the button was.
+        func clickAtRest(_ find: () throws -> SpokenElement?) async throws {
+            var last: SpokenElement?
+            var isAtRest = false
+            try await wait {
+                let found = try find()
+                isAtRest = found != nil && found?.frame == last?.frame
+                last = found
+                return isAtRest
+            }
+            try click(#require(last))
+        }
+
+        /// Presses the pencil beside a text, the first with this identifier or the one that
+        /// reads so, and gives the editor that then has the cursor behind the last letter.
+        @discardableResult
+        func edit(_ identifier: String, reading words: String? = nil) async throws -> NSTextView {
+            func place() -> Int? {
+                elements(identifier).firstIndex { words == nil || $0.value == words }
+            }
+            let holder = firstResponder
+            try await clickAtRest {
+                guard let place = place() else { return nil }
+                let pencils = elements("edit-\(identifier)")
+                return pencils.indices.contains(place) ? pencils[place] : nil
+            }
+            var opened: NSTextView?
+            try await wait {
+                guard firstResponder !== holder, let editor = firstResponder as? NSTextView
+                else { return false }
+                opened = editor
+                let end = NSRange(location: (editor.string as NSString).length, length: 0)
+                return editor.selectedRange() == end && !elements("finish-\(identifier)").isEmpty
+            }
+            return try #require(opened)
+        }
+
         func elements(_ identifier: String) -> [SpokenElement] {
             SpokenElement.all(in: self).filter { $0.identifier == identifier }
         }

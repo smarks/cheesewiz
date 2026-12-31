@@ -6,6 +6,8 @@ struct CheesePageToolbar: ToolbarContent {
     let book: OpenBook
     let search: Search
     let focus: FocusState<CheesePageField?>.Binding
+    /// Whether the bar has to have the check mark that ends the typing.
+    let hasCheckMark: Bool
     @Environment(\.hasRoomForSearchBox) private var hasRoomForWords
     @Environment(\.barWidth) private var barWidth
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -16,22 +18,19 @@ struct CheesePageToolbar: ToolbarContent {
         // there, and Settings is on Home.
         BookBarItems(
             book: book, search: search, namesContents: hasRoomForWords,
-            hasSettings: hasRoomForWords && !isTyping, hasSearchAndNew: !isCrowded
+            hasSettings: hasRoomForWords && !hasCheckMark, hasSearchAndNew: !isCrowded
         ) {
             focus.wrappedValue = nil
         }
         #if os(iOS)
-            EditingDone(focus: focus)
+            if hasCheckMark { EditingDone(focus: focus) }
         #endif
     }
 
-    /// The button that ends the typing must not go into that menu. On an iPad it takes the
-    /// place of Settings until the typing is over.
-    private var isTyping: Bool { focus.wrappedValue != nil }
-
-    /// Whether it needs the place of search and New cheese too, on a narrow iPhone.
+    /// Whether the check mark, which must not go into that menu, needs the place of search and
+    /// New cheese on a narrow iPhone. On an iPad it takes only that of Settings.
     private var isCrowded: Bool {
-        isTyping && barWidth < (typeSize.isAccessibilitySize ? 400 : 370)
+        hasCheckMark && barWidth < (typeSize.isAccessibilitySize ? 400 : 370)
     }
 }
 

@@ -8,7 +8,7 @@ struct PhotoFacts: View {
     let photo: Photo
     /// Whether they stand beside the picture and not under it.
     let isWide: Bool
-    let focus: FocusState<Bool>.Binding
+    let focus: FocusState<PhotoField?>.Binding
     @ScaledMetric private var width: CGFloat = 260
     @Environment(\.theme) private var theme
 
@@ -29,19 +29,21 @@ struct PhotoFacts: View {
     }
 
     private var caption: some View {
-        EditedInPlace(text: photo.caption, prompt: .photosCaptionPrompt, lines: 1...20) {
+        EditedInPlace(
+            book: book, text: text, label: .photosCaption, prompt: .photosCaptionPrompt,
+            lines: 1...20,
+            identifier: "photo-caption",  // not displayed
+            record: photo.recordIdentifier,
+            field: .caption, focus: focus
+        ) {
             TextField(text: text, prompt: Text(verbatim: ""), axis: .vertical) {}
                 .textFieldStyle(.plain)
                 .submitLabel(.done)
-                .focused(focus)
-                .onSubmit { focus.wrappedValue = false }
-                .savesAtPauses(in: photo.caption, of: book)
+                .focused(focus, equals: .caption)
+                .onSubmit { focus.wrappedValue = nil }
                 .accessibilityLabel(Text(.photosCaption))
                 .accessibilityIdentifier("photo-caption")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .fieldOutline(isEdited: focus.wrappedValue)
     }
 
     /// The field grows with its text, and so takes a line break where Return is pressed.
@@ -52,9 +54,16 @@ struct PhotoFacts: View {
             let edit = NameEdit(from: photo.caption, to: typed)
             // To take the cursor writes the same words back, and is no change.
             if edit.name != photo.caption { photo.caption = edit.name }
-            if edit.endsTyping { focus.wrappedValue = false }
+            if edit.endsTyping { focus.wrappedValue = nil }
         }
     }
+}
+
+/// The one field of the viewer that takes typing.
+enum PhotoField: TypedField {
+    case caption
+
+    var label: LocalizedStringResource { .photosCaption }
 }
 
 /// Everything the license of a starter photo asks for: who made it, the license and the source
