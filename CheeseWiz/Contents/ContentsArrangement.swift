@@ -2,7 +2,7 @@ import CheeseWizCore
 import Foundation
 
 /// How the reader has Contents arranged. It stays so while the app runs.
-struct ContentsArrangement {
+struct ContentsArrangement: Equatable {
     enum Layout: CaseIterable {
         case list
         case atlas
@@ -11,6 +11,8 @@ struct ContentsArrangement {
     var layout = Layout.list
     var grouping = ContentsGrouping.alphabetical
     var filter = ContentsFilter.all
+    /// What the reader looks for in Contents, as it was typed.
+    var query = ""
 }
 
 extension OpenBook {
@@ -47,8 +49,16 @@ extension OpenBook {
         snapshot.cheeses.isEmpty ? .list : contents.layout
     }
 
-    var contentsGroups: Result<[ContentsGroup], Trouble> {
-        reading.contents(groupedBy: contents.grouping, showing: contents.filter)
+    var contentsListing: Result<ContentsListing, Trouble> {
+        contentsListing(groupedBy: contents.grouping)
+    }
+
+    private func contentsListing(
+        groupedBy grouping: ContentsGrouping
+    ) -> Result<ContentsListing, Trouble> {
+        // An empty book has no field that would show what its recipes are narrowed by.
+        let query = snapshot.cheeses.isEmpty ? "" : contents.query.asQuery
+        return reading.contents(groupedBy: grouping, showing: contents.filter, matching: query)
     }
 
     /// The regions of the cheeses that Contents shows, each with its cheeses.
@@ -56,9 +66,7 @@ extension OpenBook {
         Result { () throws(Trouble) in
             var groups: [ContentsGroup] = []
             for kind in kinds.all where kind.geocodes {
-                groups += try reading.contents(
-                    groupedBy: .kind(kind), showing: contents.filter
-                ).get()
+                groups += try contentsListing(groupedBy: .kind(kind)).get().groups
             }
             return Atlas(groups)
         }

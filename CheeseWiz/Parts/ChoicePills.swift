@@ -4,8 +4,6 @@ import SwiftUI
 /// A row of choices as pills, of which one is chosen.
 struct ChoicePills<Choice: Hashable>: View {
     let title: LocalizedStringResource
-    /// Where the choices do not say by themselves what they are about.
-    var showsTitle = false
     let choices: [Choice]
     let chosen: Choice?
     let name: (Choice) -> LocalizedStringResource
@@ -16,7 +14,6 @@ struct ChoicePills<Choice: Hashable>: View {
 
     var body: some View {
         FlowLayout {
-            if showsTitle { Text(title).quietText().accessibilityHidden(true) }
             ForEach(choices, id: \.self) { choice in
                 Button(name(choice)) { choose(choice) }
                     .buttonStyle(PillButtonStyle(isChosen: choice == chosen))

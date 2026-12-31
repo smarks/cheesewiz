@@ -40,6 +40,15 @@ struct ContentsTests {
         ])
     }
 
+    @Test func aHeadingKeepsSomeOfItsCheesesInTheirOrderAndGoesWithTheLast() throws {
+        for name in ["Brie", "Brebis", "Burrata", "Comté"] { book.addCheese(named: name) }
+        let kept = try book.snapshot().contents(groupedBy: .alphabetical).map { group in
+            group.keeping { $0.name.hasSuffix("a") || $0.name.hasSuffix("s") }
+        }
+        #expect(kept.map { $0?.rows.map(\.cheese.name) } == [["Brebis", "Burrata"], nil])
+        #expect(kept.first??.heading == .letter("B"))
+    }
+
     @Test func namesThatBeginWithNoLetterAndCheesesNotYetNamedComeLastUnderOneHeading() throws {
         for name in ["Brie", "", "4 Pepper", "🧀", "Zamorano", "  "] { book.addCheese(named: name) }
         let lines = try outline(.alphabetical)

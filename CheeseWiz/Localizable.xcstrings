@@ -637,6 +637,18 @@
         }
       }
     },
+    "contents.clear.search" : {
+      "comment" : "Button in Contents that empties the search field and brings the whole list back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear search"
+          }
+        }
+      }
+    },
     "contents.count" : {
       "comment" : "How many cheeses the book has.",
       "extractionState" : "manual",
@@ -657,6 +669,42 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "contents.count.found" : {
+      "comment" : "How many cheeses a search in Contents finds. The arguments are that number, the number of cheeses in the book in words, such as “40 cheeses”, and what was typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld of %2$@ matches “%3$@”"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld of %2$@ match “%3$@”"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contents.count.found.shown" : {
+      "comment" : "How many cheeses Contents shows of those a search finds, while it leaves some out because they are not tasted, made or untried. The last argument is what was typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing %1$lld of %2$lld that match “%3$@”"
           }
         }
       }
@@ -710,13 +758,13 @@
       }
     },
     "contents.group.by" : {
-      "comment" : "Stands before the ways to arrange Contents: A–Z, Category, Region and so on.",
+      "comment" : "Button that opens the ways to group Contents. The argument is the one in use, such as “A–Z” or “Region”.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Group by"
+            "value" : "Group by: %@"
           }
         }
       }
@@ -817,6 +865,78 @@
         }
       }
     },
+    "contents.hidden.made" : {
+      "comment" : "Second sentence of contents.none.found.made: how many cheeses match and are left out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "One cheese that is not made does."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheeses that are not made do."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contents.hidden.tasted" : {
+      "comment" : "Second sentence of contents.none.found.tasted: how many cheeses match and are left out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "One cheese that is not tasted does."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheeses that are not tasted do."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contents.hidden.untried" : {
+      "comment" : "Second sentence of contents.none.found.untried: how many cheeses match and are left out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "One cheese already tasted or made does."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheeses already tasted or made do."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "contents.key.last.page" : {
       "comment" : "At the foot of Contents, explains the entry in bold.",
       "extractionState" : "manual",
@@ -873,6 +993,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "made"
+          }
+        }
+      }
+    },
+    "contents.none.found.atlas" : {
+      "comment" : "In place of the map of Contents, when a search finds no cheese but at least one recipe. The argument is what was typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cheese matches “%@”. A recipe in the list does."
+          }
+        }
+      }
+    },
+    "contents.none.found.made" : {
+      "comment" : "In place of the list of Contents, when a search finds only cheeses that are left out. The arguments are what was typed, and the sentence with how many cheeses match.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cheese you have made matches “%1$@”. %2$@"
+          }
+        }
+      }
+    },
+    "contents.none.found.tasted" : {
+      "comment" : "In place of the list of Contents, when a search finds only cheeses that are left out. The arguments are what was typed, and the sentence with how many cheeses match.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tasted cheese matches “%1$@”. %2$@"
+          }
+        }
+      }
+    },
+    "contents.none.found.untried" : {
+      "comment" : "In place of the list of Contents, when a search finds only cheeses that are left out. The arguments are what was typed, and the sentence with how many cheeses match.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cheese still to try matches “%1$@”. %2$@"
           }
         }
       }
@@ -961,14 +1129,26 @@
         }
       }
     },
-    "contents.show" : {
-      "comment" : "Stands before the choices of which cheeses Contents shows: All, Tasted, Made, Not yet tried.",
+    "contents.search.prompt" : {
+      "comment" : "The field in Contents that narrows its list to what is typed, while it is empty.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show"
+            "value" : "Find in Contents"
+          }
+        }
+      }
+    },
+    "contents.show" : {
+      "comment" : "Button that opens the choices of which cheeses Contents shows. The argument is the one in use, such as “All” or “Tasted”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show: %@"
           }
         }
       }
@@ -981,6 +1161,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All"
+          }
+        }
+      }
+    },
+    "contents.show.all.cheeses" : {
+      "comment" : "Button in Contents, offered when the cheeses a search finds are left out because only those tasted, made or not yet tried are shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all cheeses"
           }
         }
       }

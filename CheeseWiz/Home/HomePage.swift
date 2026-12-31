@@ -27,10 +27,7 @@ struct HomePage: View {
     }
 
     private func arrangement(in width: CGFloat) -> HomeArrangement {
-        HomeArrangement(
-            width: min(width, theme.spacing.widePageWidth) - 2 * theme.spacing.pageMargin.width,
-            typeSize: typeSize
-        )
+        HomeArrangement(width: theme.spacing.widePageRoom(in: width), typeSize: typeSize)
     }
 
     private func parts(arranged arrangement: HomeArrangement) -> some View {

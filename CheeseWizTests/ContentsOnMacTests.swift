@@ -100,6 +100,119 @@
             }
         }
 
+        /// The heading is over all of them.
+        @Test(arguments: [(640, 1), (1024, 2), (1376, 3)])
+        func theEntriesStandInAsManyColumnsAsTheWidthHasRoomFor(
+            width: CGFloat, columnCount: Int
+        ) throws {
+            let test = try TestOpenBook()
+            let names = (1...6).map { "Brie \($0)" }
+            for name in names { test.records.addCheese(named: name) }
+            try test.records.save()
+            let book = try test.reopened()
+            book.openContents()
+            let window = BookWindow(showing: book, width: width)
+            defer { window.close() }
+            try window.expect(names) { window.words("contents-entry") }
+            let frames = window.elements("contents-entry").map(\.frame)
+            #expect(Set(frames.map { $0.minX.rounded() }).count == columnCount)
+            // Down the first column and then down the next.
+            let length = names.count / columnCount
+            #expect(Set(frames.prefix(length).map { $0.minX.rounded() }).count == 1)
+            let heading = try #require(window.elements("contents-heading").first).frame
+            #expect(heading.maxX >= frames.map(\.maxX).max() ?? .infinity)
+        }
+
+        /// Hundreds of cheeses can stand under one heading.
+        @Test(arguments: [640, 1376])
+        func onlyTheEntriesInSightAreMade(width: CGFloat) throws {
+            let test = try TestOpenBook()
+            for number in 100..<700 { test.records.addCheese(named: "Cheese \(number)") }
+            try test.records.save()
+            let book = try test.reopened()
+            book.openContents()
+            let window = BookWindow(showing: book, width: width, height: 700)
+            defer { window.close() }
+            try window.expect(true) { window.words("contents-entry").contains("Cheese 100") }
+            // One of three columns made whole would have 200 by itself.
+            #expect(window.elements("contents-entry").count < 200)
+        }
+
+        /// The bar is no part of what scrolls. The heading asked for is at the foot.
+        @Test func theBarStaysWhereItIsWhileTheListScrolls() throws {
+            let book = try TestOpenBook(starterFile: .init()).book
+            let window = BookWindow(showing: book, height: 500)
+            defer { window.close() }
+            book.openContents()
+            let bar = ["page-title", "search-field", "contents-group-by", "contents-show"]
+            func places() -> [CGRect] { bar.flatMap { window.elements($0) }.map(\.frame) }
+            try window.expect(true) {
+                places().count == bar.count && !window.words("contents-entry").isEmpty
+            }
+            let before = places()
+            let last = try #require(book.contentsListing.get().groups.last?.heading)
+            book.headingToOpenAt = last
+            try window.expect(true) {
+                window.words("contents-heading").contains(book.contents.grouping.title(of: last))
+            }
+            #expect(places() == before)
+        }
+
+        // MARK: Search
+
+        @Test func theListIsNarrowedAsTheReaderTypesAndTheSearchOutlastsAPage() throws {
+            let book = try FixtureBook.cheeses.open()
+            book.openContents()
+            let window = BookWindow(showing: book)
+            defer { window.close() }
+            try window.expect(4) { window.elements("contents-entry").count }
+            let field = window.fields(in: window.window.contentView).first { $0.isEditable }
+            try window.type("comte", into: #require(field))
+            try window.expect(["Comté"]) { window.words("contents-entry") }
+            #expect(window.words("contents-recipe") == [])
+            #expect(window.words("contents-count") == ["1 of 4 cheeses matches “comte”"])
+
+            try window.click(window.elements("contents-entry").first)
+            try window.expect("Comté") { book.lastPage?.name }
+            book.openContents()
+            try window.expect(["Comté"]) { window.words("contents-entry") }
+            #expect(window.elements("search-field").first?.value == "comte")
+            try window.click(window.elements("clear-search").first)
+            try window.expect(4) { window.elements("contents-entry").count }
+            #expect(window.words("contents-count") == ["4 cheeses"])
+            #expect(window.words("clear-search") == [])
+        }
+
+        /// In the place of the list, and VoiceOver is told.
+        @Test func nothingFoundIsSaidWithTheWaysOutOfIt() throws {
+            let book = try FixtureBook.cheeses.open()
+            book.contents = ContentsArrangement(filter: .tasted, query: "roquefort")
+            book.openContents()
+            let window = BookWindow(showing: book)
+            defer { window.close() }
+            let words = "No tasted cheese matches “roquefort”. One cheese that is not tasted does."
+            try window.expect([words]) { window.words("contents-nothing") }
+            #expect(window.said.last == words)
+            #expect(window.words("contents-count", "contents-entry", "contents-recipe") == [])
+            try window.click(window.elements("show-all-cheeses").first)
+            try window.expect(["Roquefort"]) { window.words("contents-entry") }
+            #expect(book.contents.query == "roquefort")
+
+            book.contents.query = "wensleydale"
+            let nothing = "Nothing in the book matches “wensleydale”."
+            try window.expect([nothing]) { window.words("contents-nothing") }
+            #expect(window.said.last == nothing)
+            #expect(window.words("show-all-cheeses") == [])
+            // On the map it is the same.
+            book.contents.layout = .atlas
+            try window.expect(0) { window.elements("contents-group-by").count }
+            #expect(window.words("contents-nothing") == [nothing])
+            let ofTheMap = String(localized: .atlasEmpty)
+            #expect(!window.elements.contains { $0.value == ofTheMap })
+            try window.click(window.elements("clear-search").first)
+            try window.expect(["4 cheeses"]) { window.words("contents-count") }
+        }
+
         /// The question that deletes a page has just promised Deleted at the foot of Contents.
         @Test func deletedIsAtTheFootOfTheAtlasAndOfAnEmptiedBook() throws {
             let book = try TestOpenBook(cheeses: "Brie").book
@@ -154,9 +267,10 @@
             defer { window.close() }
             try window.expect(1) { window.elements("trouble").count }
             #expect(window.words("deleted-button") == ["Deleted · 0"])
+            #expect(window.elements("contents-group-by").count == 1)
             book.contents.layout = .atlas
             // Only the list can be grouped.
-            try window.expect(false) { window.elements.contains { $0.label == "A–Z" } }
+            try window.expect(0) { window.elements("contents-group-by").count }
             #expect(window.elements("trouble").count == 1)
             #expect(window.words("deleted-button") == ["Deleted · 0"])
         }

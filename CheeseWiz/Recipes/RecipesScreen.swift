@@ -64,19 +64,12 @@ struct RecipesScreen: View {
                 chosen: filter,
                 name: \.title
             ) { filter = $0 }
-            Menu {
-                Picker(selection: $order) {
-                    ForEach(RecipeOrder.allCases, id: \.self) { Text($0.title) }
-                } label: {
-                    EmptyView()
-                }
-                .pickerStyle(.inline)
-            } label: {
-                Text(.recipesOrder(String(localized: order.title)))
-            }
-            .menuStyle(.button)
-            .menuIndicator(.hidden)
-            .buttonStyle(PillButtonStyle())
+            ChoiceMenu(
+                choices: RecipeOrder.allCases,
+                chosen: $order,
+                name: \.title,
+                title: .recipesOrder(String(localized: order.title))
+            )
             .accessibilityIdentifier("recipe-order")
         }
     }

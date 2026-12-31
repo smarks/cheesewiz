@@ -7,16 +7,15 @@ final class ContentsUITests: BookTestCase {
         press(button("contents-button"))
         try expectEntries(["Brie de Meaux", "Comté", "Mozzarella di Bufala Campana", "Roquefort"])
 
-        find(app.buttons["Milk"].firstMatch)
-        press(app.buttons["Milk"].firstMatch)
+        // The list was read to its foot, and the menus are still in sight.
+        choose("Milk", in: element("contents-group-by"))
         try expectEntries(["Mozzarella di Bufala Campana", "Brie de Meaux", "Comté", "Roquefort"])
-        find(app.buttons["Milk"].firstMatch)
-        XCTAssertTrue(app.buttons["Milk"].firstMatch.isSelected)
+        expectMenu("contents-group-by", toRead: "Group by: Milk")
         keepScreenshot(named: "Contents by milk")
 
-        find(app.buttons["Made"].firstMatch)
-        press(app.buttons["Made"].firstMatch)
+        choose("Made", in: element("contents-show"))
         try expectEntries(["Mozzarella di Bufala Campana", "Comté"])
+        expectMenu("contents-show", toRead: "Show: Made")
         expect(element("contents-count"), toRead: "Showing 2 of 4")
 
         pressEntry("Mozzarella di Bufala Campana")
@@ -25,8 +24,8 @@ final class ContentsUITests: BookTestCase {
 
         press(button("contents-button"))
         try expectEntries(["Mozzarella di Bufala Campana", "Comté"])
-        find(app.buttons["Not yet tried"].firstMatch)
-        press(app.buttons["Not yet tried"].firstMatch)
+        expectMenu("contents-group-by", toRead: "Group by: Milk")
+        choose("Not yet tried", in: element("contents-show"))
         try expectEntries(["Roquefort"])
     }
 
@@ -34,8 +33,7 @@ final class ContentsUITests: BookTestCase {
     func testContentsGroupedByRatingHasTheBestFirstWithTheirStars() throws {
         launch(.cheeses)
         press(button("contents-button"))
-        find(app.buttons["Rating"].firstMatch)
-        press(app.buttons["Rating"].firstMatch)
+        choose("Rating", in: element("contents-group-by"))
         try expectEntries(["Brie de Meaux", "Mozzarella di Bufala Campana", "Comté", "Roquefort"])
 
         find(element("contents-heading"))
@@ -108,6 +106,15 @@ final class ContentsUITests: BookTestCase {
 
     // MARK: Steps
 
+    /// The words of a menu's button are its label on iOS and its title on the Mac.
+    @MainActor
+    private func expectMenu(_ identifier: String, toRead text: String) {
+        let menu = element(identifier)
+        wait(until: "\(identifier) reads “\(text)”") {
+            menu.exists && (menu.label == text || menu.title == text)
+        }
+    }
+
     @MainActor
     private func deleteThePage(named name: String) {
         expect(nameField, toRead: name)
@@ -170,7 +177,7 @@ final class ContentsUITests: BookTestCase {
     private func goThroughContents(until isFound: () throws -> Bool) rethrows {
         let foot = button("deleted-button")
         wait(until: "Contents is open") { foot.exists }
-        for _ in 0..<40 where !isInSight(element("page-title")) { scroll(by: -0.4) }
+        for _ in 0..<40 where !isInSight(element("contents-count")) { scroll(by: -0.4) }
         for _ in 0..<40 {
             if try isFound() || isInSight(foot) { return }
             scroll(by: 0.4)
@@ -178,9 +185,10 @@ final class ContentsUITests: BookTestCase {
         XCTFail("the foot of Contents never came into sight")
     }
 
+    /// What has gone under the bar of Contents is in the window and cannot be pressed.
     @MainActor
     private func isInSight(_ element: XCUIElement) -> Bool {
-        element.exists && app.windows.firstMatch.frame.contains(element.frame)
+        element.exists && app.windows.firstMatch.frame.contains(element.frame) && element.isHittable
     }
 
     /// Scrolls down by part of the window's height, or up for a negative part, and leaves

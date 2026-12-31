@@ -7,16 +7,14 @@ import SwiftUI
 struct HomeArrangement: Equatable {
     /// Room for a picture, a name of usual length and five stars.
     static let leastColumnWidth: CGFloat = 320
-    static let columnGap: CGFloat = 28
 
     let columnCount: Int
     let columnWidth: CGFloat
 
-    /// The text sizes for accessibility need the whole width for one column.
     init(width: CGFloat, typeSize: DynamicTypeSize) {
-        let fitting = Int((width + Self.columnGap) / (Self.leastColumnWidth + Self.columnGap))
-        columnCount = typeSize.isAccessibilitySize ? 1 : min(max(fitting, 1), 3)
-        let gaps = CGFloat(columnCount - 1) * Self.columnGap
+        let fitting = Columns.count(in: width, ofAtLeast: Self.leastColumnWidth, at: typeSize)
+        columnCount = min(fitting, 3)
+        let gaps = CGFloat(columnCount - 1) * Columns.gap
         columnWidth = max(width - gaps, 0) / CGFloat(columnCount)
     }
 
@@ -31,7 +29,7 @@ struct ArrangedHome<Ratings: View, Others: View>: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        let gap = HomeArrangement.columnGap
+        let gap = Columns.gap
         switch arrangement.columnCount {
         case 1:
             VStack(alignment: .leading, spacing: theme.spacing.sectionGap) {
@@ -48,28 +46,6 @@ struct ArrangedHome<Ratings: View, Others: View>: View {
                 ratings
                 VStack(alignment: .leading, spacing: theme.spacing.sectionGap) { others }
                     .frame(width: arrangement.columnWidth)
-            }
-        }
-    }
-}
-
-/// Entries in columns, one column filled after the other, so that the first are at the top of
-/// the first. Each entry is made when it is scrolled to.
-struct EntryColumns<Item, ID: Hashable, Entry: View>: View {
-    let items: [Item]
-    let id: KeyPath<Item, ID>
-    let count: Int
-    @ViewBuilder let entry: (Item) -> Entry
-
-    var body: some View {
-        let length = (items.count + count - 1) / count
-        HStack(alignment: .top, spacing: HomeArrangement.columnGap) {
-            ForEach(0..<count, id: \.self) { column in
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(items.dropFirst(column * length).prefix(length), id: id, content: entry)
-                }
-                // Read whole, one after the other.
-                .accessibilityElement(children: .contain)
             }
         }
     }

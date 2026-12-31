@@ -229,19 +229,12 @@ private struct OrderMenu: View {
     @Binding var order: PhotoOrder
 
     var body: some View {
-        Menu {
-            Picker(selection: $order) {
-                ForEach(PhotoOrder.allCases, id: \.self) { Text($0.title) }
-            } label: {
-                EmptyView()
-            }
-            .pickerStyle(.inline)
-        } label: {
-            Text(.photosOrder(String(localized: order.title)))
-        }
-        .menuStyle(.button)
-        .menuIndicator(.hidden)
-        .buttonStyle(PillButtonStyle())
+        ChoiceMenu(
+            choices: PhotoOrder.allCases,
+            chosen: $order,
+            name: \.title,
+            title: .photosOrder(String(localized: order.title))
+        )
         .accessibilityIdentifier("photo-order")
     }
 }

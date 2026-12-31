@@ -140,7 +140,7 @@ class BookTestCase: XCTestCase {
 
     /// Where what can be pressed ends: at the bar at the foot, if the screen has one, or at
     /// the keyboard over it.
-    @MainActor private var footOfSight: CGFloat {
+    @MainActor var footOfSight: CGFloat {
         var foot = app.windows.firstMatch.frame.maxY
         let bar = button("previous-page")
         if bar.exists { foot = min(foot, bar.frame.minY) }

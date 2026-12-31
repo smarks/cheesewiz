@@ -36,7 +36,7 @@ struct ContentsTests {
         #expect(book.contents.layout == .list)
         #expect(book.contents.grouping == .kind(tag))
         #expect(book.headingToOpenAt == .value(value))
-        #expect(try book.contentsGroups.get().map(\.heading) == [.value(value), .none])
+        #expect(try book.contentsListing.get().groups.map(\.heading) == [.value(value), .none])
     }
 
     @Test func contentsFollowsTheBook() throws {
@@ -102,11 +102,11 @@ struct ContentsTests {
     @Test(arguments: [DynamicTypeSize.large, .xxxLarge, .accessibility1, .accessibility5])
     func anEntryFitsTheNarrowestPhone(at typeSize: DynamicTypeSize) throws {
         let book = try FixtureBook.cheeses.open()
-        var rows = try book.contentsGroups.get().flatMap(\.rows)
+        var rows = try book.contentsListing.get().groups.flatMap(\.rows)
         // Roquefort once more, tasted now, for all three things that can stand at the edge.
         let roquefort = try #require(rows.last?.cheese)
         book.change { try $0.addTasting(to: roquefort) }
-        rows.append(try #require(book.contentsGroups.get().last?.rows.last))
+        rows.append(try #require(book.contentsListing.get().groups.last?.rows.last))
         #expect(rows.map(\.averageRating?.stars) == [5, 4, 4.5, nil, nil])
         #expect(rows.map(\.isTasted) == [true, true, true, false, true])
         for row in rows {
@@ -146,7 +146,7 @@ struct ContentsTests {
     @Test func onlyACheeseHasDotsAfterItsName() throws {
         let book = try TestOpenBook(cheeses: "Brie").book
         let recipe = try #require(book.change { try $0.addRecipe(named: "Fondue", kind: .dish) })
-        let row = try #require(book.contentsGroups.get().first?.rows.first)
+        let row = try #require(book.contentsListing.get().groups.first?.rows.first)
         let ofRecipe = RecipeEntry(recipe: recipe, cheeses: [row.cheese]) {}
         let ofCheese = CheeseEntry(row: row, regions: [], isLastPage: false) {}
         #expect(try drawsInTheMiddle(ofRecipe) == false)
@@ -164,7 +164,7 @@ struct ContentsTests {
 
     /// The entry of the only cheese in a book.
     private func picture(in book: OpenBook, isLastPage: Bool = false) throws -> Data {
-        let row = try #require(book.contentsGroups.get().first?.rows.first)
+        let row = try #require(book.contentsListing.get().groups.first?.rows.first)
         let entry = CheeseEntry(row: row, regions: [], isLastPage: isLastPage) {}
         return try picture(of: entry.frame(width: 300))
     }
@@ -178,7 +178,7 @@ struct ContentsTests {
 extension OpenBook {
     /// Contents as text: each heading with the names under it.
     func outline() throws -> [String] {
-        try contentsGroups.get().map { group in
+        try contentsListing.get().groups.map { group in
             let names = group.rows.map(\.cheese.displayName).joined(separator: ", ")
             return "\(contents.grouping.title(of: group.heading)): \(names)"
         }

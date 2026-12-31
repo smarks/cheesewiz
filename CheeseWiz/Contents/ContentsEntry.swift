@@ -8,11 +8,13 @@ struct CheeseEntry: View {
     let regions: [String]
     /// The page the reader came from, which is in bold.
     let isLastPage: Bool
+    /// Where a search found the cheese, if not in what the entry shows.
+    var matched: String?
     let turn: () -> Void
     @Environment(\.theme) private var theme
 
     var body: some View {
-        ContentsEntry(below: regions.inOneLine, open: turn) {
+        ContentsEntry(below: (regions + found).inOneLine, open: turn) {
             Text(row.cheese.displayName)
                 .font(isLastPage ? theme.fonts.bodyStrong : theme.fonts.body)
             if row.isMade { ContentsMark.made }
@@ -30,11 +32,13 @@ struct CheeseEntry: View {
         .accessibilityIdentifier("contents-entry")
     }
 
+    private var found: [String] { matched.map { [$0] } ?? [] }
+
     private var spokenFacts: [String] {
         var facts = regions + [spokenRating]
         if row.isMade { facts.append(String(localized: .contentsMade)) }
         if isLastPage { facts.append(String(localized: .contentsLastPage)) }
-        return facts
+        return facts + found
     }
 
     private var spokenRating: String {

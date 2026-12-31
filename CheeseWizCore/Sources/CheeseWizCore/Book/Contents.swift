@@ -88,6 +88,13 @@ public enum ContentsHeading: Hashable {
 public struct ContentsGroup {
     public let heading: ContentsHeading
     public let rows: [ContentsRow]
+
+    /// The heading with only some of its cheeses under it, in the same order. Nil when it has
+    /// none of them.
+    public func keeping(_ isKept: (Cheese) -> Bool) -> ContentsGroup? {
+        let kept = rows.filter { isKept($0.cheese) }
+        return kept.isEmpty ? nil : ContentsGroup(heading: heading, rows: kept)
+    }
 }
 
 extension BookSnapshot {

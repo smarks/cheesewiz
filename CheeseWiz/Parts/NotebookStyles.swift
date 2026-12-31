@@ -71,6 +71,13 @@ private struct PageColumn: ViewModifier {
     }
 }
 
+extension Theme.Spacing {
+    /// What a column up to `widePageWidth` leaves between its margins in a window.
+    func widePageRoom(in width: CGFloat) -> CGFloat {
+        min(width, widePageWidth) - 2 * pageMargin.width
+    }
+}
+
 private struct FieldOutline: ViewModifier {
     let isEdited: Bool
     @Environment(\.theme) private var theme

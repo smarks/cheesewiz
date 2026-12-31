@@ -131,7 +131,7 @@ struct HomeTests {
             - 2 * Theme.notebook.spacing.pageMargin.width
         let arrangement = HomeArrangement(width: width, typeSize: .xxxLarge)
         #expect(arrangement.columnCount == count)
-        let gaps = CGFloat(count - 1) * HomeArrangement.columnGap
+        let gaps = CGFloat(count - 1) * Columns.gap
         #expect(abs(arrangement.columnWidth * CGFloat(count) + gaps - width) < 0.01)
         #expect(HomeArrangement(width: width, typeSize: .accessibility1).columnCount == 1)
     }
