@@ -50,4 +50,14 @@ public struct Day: Hashable, Strideable, Sendable {
     public func formatted(_ style: Date.FormatStyle.DateStyle = .abbreviated) -> String {
         stored.formatted(Date.FormatStyle(date: style, time: .omitted, timeZone: .gmt))
     }
+
+    /// The month and the day, for where there is little room, with the year only when it is
+    /// not the one it is today.
+    public func formattedBriefly(today: Day = .today) -> String {
+        var calendar = Calendar.current
+        calendar.timeZone = .gmt
+        let style = Date.FormatStyle(timeZone: .gmt).month(.abbreviated).day()
+        let isThisYear = calendar.isDate(stored, equalTo: today.stored, toGranularity: .year)
+        return stored.formatted(isThisYear ? style : style.year())
+    }
 }

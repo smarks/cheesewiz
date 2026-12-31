@@ -10,7 +10,9 @@ extension View {
 
     /// The one column of a page: its margins, its greatest width, and its place in a wider
     /// window.
-    func pageColumn() -> some View { modifier(PageColumn()) }
+    func pageColumn(upTo width: KeyPath<Theme.Spacing, CGFloat> = \.pageWidth) -> some View {
+        modifier(PageColumn(width: width))
+    }
 
     /// The thin outline of a field.
     func fieldOutline() -> some View { modifier(FieldOutline()) }
@@ -43,13 +45,14 @@ private struct QuietInk: ViewModifier {
 }
 
 private struct PageColumn: ViewModifier {
+    let width: KeyPath<Theme.Spacing, CGFloat>
     @Environment(\.theme) private var theme
 
     func body(content: Content) -> some View {
         content
             .padding(.horizontal, theme.spacing.pageMargin.width)
             .padding(.vertical, theme.spacing.pageMargin.height)
-            .frame(maxWidth: theme.spacing.pageWidth, alignment: .leading)
+            .frame(maxWidth: theme.spacing[keyPath: width], alignment: .leading)
             .frame(maxWidth: .infinity)
             .modifier(CursorInSight())
     }

@@ -15,6 +15,7 @@ class BookTestCase: XCTestCase {
         case recipes
         case regions
         case photos
+        case rated
         /// Not a name the app knows, so that no book can be opened.
         case noSuchBook
     }
@@ -37,10 +38,13 @@ class BookTestCase: XCTestCase {
     /// waits a minute before every press, though the app is at rest. Without animations
     /// there is nothing to count, so a test has them only where it is about a movement: of
     /// the keyboard, of the page under what is typed, of a swipe or of the turned device.
+    ///
+    /// The app opens on Home. Most tests are about a page, and have it open on the page last
+    /// read or, when none was, on page 1; a test about Home or the opening does not.
     @MainActor
     func launch(
         _ fixture: Fixture, inLargestText: Bool = false, savesAtPauses: Bool = true,
-        animates: Bool = false
+        animates: Bool = false, opensAtPage: Bool = true
     ) {
         #if os(iOS)
             // A test that turned the device and then failed leaves it turned, even for the
@@ -52,6 +56,7 @@ class BookTestCase: XCTestCase {
             // Without this the Mac may reopen the windows of an earlier run.
             "-ApplePersistenceIgnoreState", "YES",
         ]
+        if opensAtPage { app.launchArguments.append("-opensAtPage") }
         if !savesAtPauses { app.launchArguments.append("-endlessTypingPause") }
         if !animates { app.launchArguments.append("-withoutAnimations") }
         if inLargestText {

@@ -14,14 +14,32 @@ struct ContentsArrangement {
 }
 
 extension OpenBook {
+    /// Opens Contents arranged for what the reader asked to see there.
+    func openContents(
+        arranged arrangement: ContentsArrangement, at heading: ContentsHeading? = nil
+    ) {
+        openContents()
+        contents = arrangement
+        headingToOpenAt = heading
+    }
+
     /// Opens Contents grouped by the value's kind, at the value. Every cheese is shown, or
     /// the heading might not be there.
     func openContents(at value: AttributeValue) {
-        openContents()
         // Pages show only values of the kinds this version knows.
-        guard let kind = kinds.kind(forKey: value.kindKey) else { return }
-        contents = ContentsArrangement(grouping: .kind(kind))
-        headingToOpenAt = .value(value)
+        guard let kind = kinds.kind(forKey: value.kindKey) else { return openContents() }
+        openContents(arranged: ContentsArrangement(grouping: .kind(kind)), at: .value(value))
+    }
+
+    /// The names of a cheese's regions, for under its name in a list.
+    func regionNames(of row: ContentsRow) -> [String] {
+        kinds.all.filter(\.geocodes).flatMap { row.values(ofKind: $0) }.map(\.name)
+    }
+
+    func regions(of cheese: Cheese) -> [AttributeValue] {
+        snapshot.values(tickedOn: cheese).filter { value in
+            kinds.kind(forKey: value.kindKey)?.geocodes == true
+        }
     }
 
     /// An empty book has nothing to put on a map.

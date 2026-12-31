@@ -67,6 +67,7 @@ private struct OpenBookView: View {
         VStack(spacing: 0) {
             TroubleList(book: book)
             switch book.place {
+            case .home: HomePage(book: book)
             case .page(let cheese):
                 // A page of its own for each cheese: scrolled to the top, no field in use.
                 CheesePage(book: book, cheese: cheese).id(cheese.recordIdentifier)
@@ -92,6 +93,7 @@ private struct OpenBookView: View {
     #if os(macOS)
         private var windowTitle: Text {
             switch book.place {
+            case .home: Text(verbatim: Bundle.main.displayName)
             case .page(let cheese): Text(cheese.displayName)
             case .contents: Text(.contentsTitle)
             }
@@ -119,6 +121,13 @@ struct UnreadableBookPage: View {
             }
             .pageColumn()
         }
+    }
+}
+
+extension Bundle {
+    /// The app's name, which is one line of the build's configuration.
+    var displayName: String {
+        infoDictionary?["CFBundleDisplayName"] as? String ?? ""  // not displayed
     }
 }
 

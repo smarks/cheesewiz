@@ -14,7 +14,7 @@ The wireframe's source is [wireframe.html](wireframe.html). It prints as four la
 
 Set by the owner, 2026-12-28:
 
-- **The app opens on a cheese page with a search box**, not on a list, with a table of contents added.
+- **The app opens on a cheese page with a search box**, not on a list, with a table of contents added. (Changed 2026-12-30: it opens on Home; see below.)
 - **A cheese page is a kind of cheese, with a tasting log and a make log beneath it.**
 - **Recipes are of two kinds**: dishes that use the cheese, and cheesemaking recipes.
 - **The make log is a dated journal.** No reminders, no measured readings (pH, temperatures, weights).
@@ -25,10 +25,13 @@ Set by the owner, 2026-12-28:
 - **$0.99 on the App Store, free from GitHub.** This repository is public.
 - **A Tags field on the cheese page**, taking any existing or new tags for a cheese.
 
+Set by the owner, 2026-12-30:
+
+- **The app opens on Home**, a front page with the ratings, in place of the page last read. Home leads on to that page with Continue. An app that was only in the background stays where it was.
+
 Design choices made while working the mockup up, open to change:
 
-- **The table of contents is a Contents page, and the app is treated as a book.** Each cheese is a page; Contents lists them, and every recipe. Navigation is search, Contents, and turning pages.
-- **The app reopens on the page last read**; with none yet, on page 1; with an empty book, on Contents.
+- **The table of contents is a Contents page, and the app is treated as a book.** Each cheese is a page; Contents lists them, and every recipe. Home is the front of the book. Navigation is Home, search, Contents, and turning pages.
 - **Page order is A to Z by name.** Contents can regroup its listing, but the previous and next arrows always turn alphabetically, so "page 9 of 40" has one meaning. Names that begin with no letter come last, as they do in Contents, so a new cheese is the last page until it has a name.
 - **The app has one window**, because it has one book, open at one page: no New Window on the Mac, no second window on iPad. Closing the Mac's window saves and quits the app, and its Dock icon opens it again.
 - **One picker serves all five attributes**, and attribute values are records, not code. A sixth attribute later (rind, age) is a line of configuration, not a schema change.
@@ -55,7 +58,7 @@ Constraints to keep in view:
 
 ## The idea
 
-CheeseWiz is a book of cheeses. Each cheese is a page. The app opens on the page last read, or on page 1 when there is none yet; an empty book opens on Contents. The page last read is remembered on each device by the cheese's record id; if that cheese has since been folded into a keeper the app opens on the keeper, and if it is in Deleted or gone, on page 1. There are three ways to move:
+CheeseWiz is a book of cheeses. Each cheese is a page, and Home is the front. A fresh start opens on Home, whatever is in the book. The page last read is remembered on each device by the cheese's record id, and Continue on Home turns to it; if that cheese has since been folded into a keeper it turns to the keeper, and if it is in Deleted or gone, or no page was read yet, there is no Continue. From Home, and back to it, there are three ways to move:
 
 1. **Search**, top right. Results are rows; picking one returns to the cheese page on that cheese.
 2. **Contents**, the table of contents: every cheese, regroupable, with the stars of the ones rated and marks for the ones tasted and made.
@@ -65,7 +68,22 @@ Everything a cheese owns hangs off its page: photos, the region map, attributes,
 
 ## Screens
 
-Letters match the wireframe.
+Letters match the wireframe, which was drawn before Home.
+
+### Home
+
+What the reader thinks of the cheeses, where Contents says where they are. It has no controls that arrange it. In order:
+
+- **The name of the book**, how many cheeses it has and how many are rated, tasted and made, and **Continue**, with the name of the page last read.
+- **Your ratings**: every rated cheese, the best first, in the order Contents has them under Rating. A row has the picture, the name, the stars, the number of tastings and the day of the latest, and turns to the page.
+- **Latest tastings**: the five newest of the whole book. One opens the tastings of its cheese.
+- **Not rated yet**: how many, the first three, with those tasted before the others, and a way to them all in Contents.
+
+**With nothing rated**, the ratings say how one is made and offer six familiar cheeses, each leading to its tastings; the list is a bundled file, `FamiliarCheeses.json`. Cheeses the reader added come first, one that is not in the book is passed over, and the first pages fill the places left. Under them are the ways to all of them, in Contents and on the Atlas, and beside or below them a few words on how the notebook works. **An empty book** says so, and offers New cheese.
+
+The width decides the arrangement. Three columns of at least 320 points: the ratings in two, the rest in the third. Two: the ratings in both, the rest side by side below. One, as on an iPhone and at the text sizes for accessibility: one part under the other. Home is wider than a page, up to the theme's `widePageWidth`.
+
+In the bar: Contents, search, New cheese and, on iPhone and iPad, Settings. A Home button, a house, is at the left of the bar on every cheese page and in Contents. On an iPhone's cheese page it and Contents are symbols only, or the bar would not hold its other buttons.
 
 ### A / D · Cheese page
 
@@ -78,7 +96,7 @@ Letters match the wireframe.
 - **Attributes**: Category, Region, Rennet, Milk, Texture. Each is a label and a field of chosen values that opens the picker.
 - **Tags**, beneath the attributes: a field you type into (see Tags field).
 - **Recipes**, **Tastings**, **Makes** and **Share** at the bottom. The first three carry their counts.
-- In the toolbar: Contents, the page-turning arrows, New cheese, and the iCloud state.
+- In the toolbar: Home, Contents, the page-turning arrows, New cheese, and the iCloud state.
 
 On iPhone the same elements stack in one column, with these differences: the thumbnails become a strip under the image; the search box becomes a magnifier button that opens the search field; Share and New cheese sit in the top bar; the tags row ends in a "+ tag" control that opens the same typing field; and the iCloud state moves to the foot of Contents. The arrows sit in a bottom bar with "page 9 of 40".
 
@@ -275,7 +293,7 @@ Seeding skips whatever is removed.
 
 **The pass** (fold, then apply rule 3) runs after seeding, at launch, on return to the foreground, and after each import where that event is available. Running it twice changes nothing.
 
-**First launch and the empty book.** On a first launch there is no page last read. With sync off, or with no iCloud account, the book is seeded at once, and the app opens on page 1. With sync on and an account, the book starts empty, and an empty book opens on Contents; when the cheeses arrive the app stays on Contents, and does not turn the page on its own. An empty book's Contents shows New cheese and a row offering the starter cheeses, whenever any of them is missing from the book. Choosing it seeds each version the book has no receipt for, with its receipt, so that the seeding that follows the first import does not add them a second time, and then restores the rest. Settings → Starter cheeses lists the starter cheeses that are missing, A to Z, and restores them, one or all: it adds a restoring record for each that was deleted and seeds again any that are gone from the store, using the attribute values the book already holds. A starter photo or attribute removed from one of them earlier stays removed. Restoring a cheese first seeds every starter version up to the cheese's own that the book has no receipt for, each whole and with its receipt, as the row on the empty book does; seeded alone, the later version would bring in an earlier version's value that its cheese is ticked with, and the earlier version would then make that value again.
+**First launch and the empty book.** On a first launch there is no page last read. With sync off, or with no iCloud account, the book is seeded at once, and Home offers familiar cheeses to rate. With sync on and an account, the book starts empty, and Home says so; when the cheeses arrive Home shows them, and the app does not turn to a page on its own. An empty book's Contents shows New cheese and a row offering the starter cheeses, whenever any of them is missing from the book. Choosing it seeds each version the book has no receipt for, with its receipt, so that the seeding that follows the first import does not add them a second time, and then restores the rest. Settings → Starter cheeses lists the starter cheeses that are missing, A to Z, and restores them, one or all: it adds a restoring record for each that was deleted and seeds again any that are gone from the store, using the attribute values the book already holds. A starter photo or attribute removed from one of them earlier stays removed. Restoring a cheese first seeds every starter version up to the cheese's own that the book has no receipt for, each whole and with its receipt, as the row on the empty book does; seeded alone, the later version would bring in an earlier version's value that its cheese is ticked with, and the earlier version would then make that value again.
 
 ## Starter cheeses
 

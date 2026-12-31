@@ -78,6 +78,8 @@ public struct Theme: Identifiable, Sendable {
     public struct Spacing: Sendable {
         /// The widest a page's column gets.
         public let pageWidth: CGFloat = 640
+        /// The widest a page gets that sets its parts side by side.
+        public let widePageWidth: CGFloat = 1200
         /// Between a page's column and the edges of the window.
         public let pageMargin = CGSize(width: 18, height: 12)
         /// Between one section of a page and the next.

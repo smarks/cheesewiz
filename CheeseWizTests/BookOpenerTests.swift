@@ -12,7 +12,8 @@ struct BookOpenerTests {
         let install = try NewInstall()
         let first = try install.launch()
         #expect(first.snapshot.cheeses.count == 40)
-        #expect(first.place == first.snapshot.cheeses.first.map(Place.page))
+        #expect(first.place == .home)
+        #expect(first.lastPage == nil)
         #expect(first.troubles.isEmpty)
         for cheese in first.snapshot.cheeses {
             #expect(cheese.hasNameToShow)
@@ -24,7 +25,7 @@ struct BookOpenerTests {
         let untouched = try install.launch()
         #expect(untouched.pageIdentifiers == first.pageIdentifiers)
 
-        let deleted = try #require(untouched.lastPage)
+        let deleted = try #require(untouched.snapshot.cheeses.first)
         untouched.delete(deleted)
         for _ in 1...2 {
             let later = try install.launch()

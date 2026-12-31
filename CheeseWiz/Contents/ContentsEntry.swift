@@ -18,9 +18,7 @@ struct CheeseEntry: View {
             if row.isMade { ContentsMark.made }
         } edge: {
             if let rating = row.averageRating {
-                StarRow(rating: rating)
-                    .font(theme.fonts.caption)
-                    .foregroundStyle(theme.colors.accent)
+                StarRow(rating: rating).inAList()
             } else if row.isTasted {
                 ContentsMark.unrated
             } else {
@@ -82,7 +80,7 @@ private struct ContentsEntry<Name: View, Edge: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Button(action: open) {
+        EntryButton(open: open) {
             VStack(alignment: .leading, spacing: 2) {
                 if typeSize.isAccessibilitySize {
                     FlowLayout { name }
@@ -92,22 +90,34 @@ private struct ContentsEntry<Name: View, Edge: View>: View {
                 }
                 if !below.isEmpty { Text(below).quietText() }
             }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 4)
-            .touchTarget()
         }
-        .buttonStyle(.plain)
     }
 
     private var line: some View {
         HStack(alignment: .lastTextBaseline, spacing: 6) {
             HStack(alignment: .lastTextBaseline, spacing: 5) { name }.layoutPriority(1)
             if Edge.self != EmptyView.self {
-                DottedLeader()
+                DottedLeader().frame(minWidth: DottedLeader.leastWidth)
                 edge.layoutPriority(1)
             }
         }
+    }
+}
+
+/// What makes a button of an entry in a list, as wide as its column.
+struct EntryButton<Content: View>: View {
+    let open: () -> Void
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        Button(action: open) {
+            content
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 4)
+                .touchTarget()
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -141,7 +151,23 @@ struct ContentsMark: View {
     }
 }
 
-private struct DottedLeader: View {
+/// What a mark stands for, where the marks are explained.
+struct KeyToMark: View {
+    let mark: ContentsMark
+    let words: LocalizedStringResource
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            mark
+            Text(words)
+        }
+    }
+}
+
+/// The dots from a name to what stands at the edge.
+struct DottedLeader: View {
+    /// Shorter than this it leads nowhere.
+    nonisolated static let leastWidth: CGFloat = 12
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -150,14 +176,15 @@ private struct DottedLeader: View {
                 theme.colors.outline,
                 style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [0, 5])
             )
-            .frame(minWidth: 12)
             .frame(height: 1.5)
             .accessibilityHidden(true)
     }
 
     private struct Line: Shape {
         func path(in rect: CGRect) -> Path {
-            Path { path in
+            // A line of no length would still have its first dot.
+            if rect.width <= 0 { return Path() }
+            return Path { path in
                 path.move(to: CGPoint(x: rect.minX, y: rect.midY))
                 path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
             }

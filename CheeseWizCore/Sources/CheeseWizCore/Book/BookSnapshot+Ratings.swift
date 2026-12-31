@@ -29,6 +29,10 @@ public struct CheesesByRating {
     /// Those tasted first, the latest tasted before the others, and then those not tasted, in
     /// page order.
     public let notRated: [ContentsRow]
+    /// How many have at least one tasting, rated or not.
+    public let tastedCount: Int
+    /// How many have at least one batch.
+    public let madeCount: Int
 }
 
 extension BookSnapshot {
@@ -37,7 +41,24 @@ extension BookSnapshot {
         let rows = ContentsRow.bestFirst(try contentsRows())
         return CheesesByRating(
             rated: rows.compactMap(RatedCheese.init),
-            notRated: rows.filter { $0.averageRating == nil }
+            notRated: rows.filter { $0.averageRating == nil },
+            tastedCount: rows.count(where: \.isTasted),
+            madeCount: rows.count(where: \.isMade)
+        )
+    }
+
+    /// The pages offered to a reader who has rated nothing, as many as the list has: first the
+    /// cheeses the reader added, in page order, then those of the list, and where these are
+    /// too few, the first of the other pages.
+    public func cheesesToRateFirst(from familiar: FamiliarCheeses) -> [Cheese] {
+        let added = cheeses.filter { $0.starterKey == nil }
+        let listed = familiar.keys.compactMap { key in
+            cheeses.first { $0.starterKey == key.text }
+        }
+        var seen = Set<ObjectIdentifier>()
+        return Array(
+            (added + listed + cheeses).filter { seen.insert(ObjectIdentifier($0)).inserted }
+                .prefix(familiar.keys.count)
         )
     }
 

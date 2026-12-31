@@ -1,8 +1,7 @@
 #if DEBUG
     import CheeseWizCore
-    import Foundation
 
-    /// One cheese of `FixtureBook.json`, which project.yml keeps out of a release build.
+    /// One cheese of `FixtureBook.json`.
     struct FixtureCheese: Decodable {
         let name: String
         let about: String
@@ -15,11 +14,7 @@
         let recipes: [String: [String]]
 
         static func addAll(to book: Book) throws {
-            let name = "FixtureBook.json"  // not displayed
-            guard let file = Bundle.main.url(forResource: name, withExtension: nil) else {
-                throw FixtureBookError.noFile(name)
-            }
-            let cheeses = try JSONDecoder().decode([FixtureCheese].self, from: Data(contentsOf: file))
+            let cheeses: [FixtureCheese] = try FixtureBook.file("FixtureBook.json")  // not displayed
             let kinds = try AttributeKinds.bundled()
             for cheese in cheeses { try cheese.add(to: book, kinds: kinds) }
         }

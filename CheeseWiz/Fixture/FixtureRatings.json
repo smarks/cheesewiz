@@ -1,0 +1,121 @@
+[
+  {
+    "cheese": "Brie de Meaux",
+    "daysAgo": 9,
+    "stars": [5, 5],
+    "notes": "Ripe to the center. Mushroom, cream.",
+    "isMade": false
+  },
+  {
+    "cheese": "Parmigiano Reggiano",
+    "daysAgo": 58,
+    "stars": [5],
+    "notes": "",
+    "isMade": false
+  },
+  {
+    "cheese": "Comté",
+    "daysAgo": 16,
+    "stars": [5, 4, 5],
+    "notes": "Hazelnuts and brown butter, from an old summer wheel that Jura’s caves kept for two years. Bought again for the holidays, and better still.",
+    "isMade": false
+  },
+  {
+    "cheese": "Humboldt Fog",
+    "daysAgo": 82,
+    "stars": [4, 5],
+    "notes": "",
+    "isMade": false
+  },
+  {
+    "cheese": "Gruyère",
+    "daysAgo": 91,
+    "stars": [5, 4],
+    "notes": "",
+    "isMade": false
+  },
+  {
+    "cheese": "Roquefort",
+    "daysAgo": 6,
+    "stars": [4],
+    "notes": "Salty, sheepy, better with pear.",
+    "isMade": false
+  },
+  {
+    "cheese": "Tomme de Savoie",
+    "daysAgo": 10,
+    "stars": [4, 4],
+    "notes": "Earthy rind, mild paste.",
+    "isMade": true
+  },
+  {
+    "cheese": "Manchego",
+    "daysAgo": 135,
+    "stars": [4],
+    "notes": "",
+    "isMade": false
+  },
+  {
+    "cheese": "Cheddar",
+    "daysAgo": 28,
+    "stars": [3, 4, 3, 4],
+    "notes": "",
+    "isMade": true
+  },
+  {
+    "cheese": "Époisses",
+    "daysAgo": 32,
+    "stars": [null, 3, 4],
+    "notes": "",
+    "isMade": false
+  },
+  {
+    "cheese": "Stilton",
+    "daysAgo": 49,
+    "stars": [3, 4],
+    "notes": "",
+    "isMade": false
+  },
+  {
+    "cheese": "Gouda",
+    "daysAgo": 88,
+    "stars": [3],
+    "notes": "",
+    "isMade": false
+  },
+  {
+    "cheese": "Morbier",
+    "daysAgo": 109,
+    "stars": [3],
+    "notes": "",
+    "isMade": false
+  },
+  {
+    "cheese": "Mozzarella di Bufala Campana",
+    "daysAgo": 325,
+    "stars": [3],
+    "notes": "",
+    "isMade": false
+  },
+  {
+    "cheese": "Havarti",
+    "daysAgo": 400,
+    "stars": [2, 3],
+    "notes": "",
+    "isMade": false
+  },
+  {
+    "cheese": "Limburger",
+    "daysAgo": 225,
+    "stars": [1, 2],
+    "notes": "",
+    "isMade": false
+  },
+  {
+    "cheese": "Camembert de Normandie",
+    "daysAgo": 20,
+    "stars": [null],
+    "notes": "",
+    "isMade": false
+  }
+]

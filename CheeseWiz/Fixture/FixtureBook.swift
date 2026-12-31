@@ -28,12 +28,17 @@
         case regions
         /// The few cheeses, in memory, the first with photos, which are added once it is open.
         case photos
+        /// The starter cheeses with their photos, in memory, sixteen of them rated.
+        case rated
 
         /// The settings of the app while a fixture book is open, such as the last page read.
         /// They are emptied when any of these books but `keptOnDisk` is opened.
         static let suite = "CheeseWizFixture"  // not displayed
 
         private static let flag = "-fixtureBook"  // not displayed
+
+        /// Has the app open the fixture on a page, for a test that begins on one.
+        static let pageFlag = "-opensAtPage"  // not displayed
 
         /// Whether the app was launched with a fixture book.
         static var isAskedFor: Bool { ProcessInfo.processInfo.arguments.contains(flag) }
@@ -48,8 +53,19 @@
             self = fixture
         }
 
+        /// On the page last read, or page 1 when there is none: most tests are about a page.
+        /// The app itself opens every book on Home.
         @MainActor
-        func open() throws -> OpenBook {
+        func open(atPage opensAtPage: Bool = true) throws -> OpenBook {
+            let book = try openOnHome()
+            if opensAtPage, let page = book.lastPage ?? book.snapshot.cheeses.first {
+                book.turn(to: page)
+            }
+            return book
+        }
+
+        @MainActor
+        private func openOnHome() throws -> OpenBook {
             guard let defaults = UserDefaults(suiteName: Self.suite) else {
                 throw FixtureBookError.noDefaults(Self.suite)
             }
@@ -77,17 +93,17 @@
                         throw BundledFileError.notFound("StarterSet.json")  // not displayed
                     }
                 )
-            case .cheeses, .empty, .fullDisk, .recipes, .regions, .photos:
+            case .cheeses, .empty, .fullDisk, .recipes, .regions, .photos, .rated:
                 container = try BookContainer.make(at: .inMemory, sync: .off)
             case .newOnDisk, .keptOnDisk:
                 container = try OpenBook.container(in: folder)
             }
             if self != .empty, self != .keptOnDisk {
                 let book = Book(container: container)
-                if self == .regions {
-                    try FixtureRegions.add(to: book)
-                } else {
-                    try FixtureCheese.addAll(to: book)
+                switch self {
+                case .regions: try FixtureRegions.add(to: book)
+                case .rated: try FixtureRatings.addAll(to: book)
+                default: try FixtureCheese.addAll(to: book)
                 }
                 if self == .recipes { try FixtureRecipes.add(to: book) }
                 try book.save()
@@ -110,5 +126,16 @@
         case unknownName(String)
         case noDefaults(String)
         case noFile(String)
+        case noCheese(String)
+    }
+
+    extension FixtureBook {
+        /// What one of the fixtures' files holds. project.yml keeps them out of a release build.
+        static func file<Contents: Decodable>(_ name: String) throws -> Contents {
+            guard let file = Bundle.main.url(forResource: name, withExtension: nil) else {
+                throw FixtureBookError.noFile(name)
+            }
+            return try JSONDecoder().decode(Contents.self, from: Data(contentsOf: file))
+        }
     }
 #endif

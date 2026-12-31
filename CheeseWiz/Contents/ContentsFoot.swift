@@ -30,14 +30,8 @@ struct ContentsFoot: View {
 
     private var keyToMarks: some View {
         FlowLayout(spacing: 14) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                ContentsMark.unrated
-                Text(.contentsUnrated)
-            }
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                ContentsMark.made
-                Text(.contentsMade)
-            }
+            KeyToMark(mark: .unrated, words: .contentsUnrated)
+            KeyToMark(mark: .made, words: .contentsMade)
             if book.lastPage != nil { Text(.contentsKeyLastPage) }
         }
         .quietText()

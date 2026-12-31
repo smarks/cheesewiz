@@ -69,27 +69,19 @@ struct PageTests {
         #expect(snapshot.page(showing: deleted) == nil)
     }
 
-    // MARK: The page the app opens on
+    // MARK: The page last read
 
-    @Test func anEmptyBookOpensOnContents() throws {
-        #expect(try book.snapshot().opening(lastRead: nil) == .contents)
-        #expect(try book.snapshot().opening(lastRead: UUID()) == .contents)
-        try book.delete(book.addCheese())
-        #expect(try book.snapshot().opening(lastRead: nil) == .contents)
-    }
-
-    @Test func theBookOpensOnThePageLastReadOrOnPageOne() throws {
+    @Test func thePageLastReadIsFoundByItsIdentifier() throws {
         let zamorano = book.addCheese(named: "Zamorano")
-        let brie = book.addCheese(named: "Brie")
+        book.addCheese(named: "Brie")
         let snapshot = try book.snapshot()
-        #expect(snapshot.opening(lastRead: zamorano.recordIdentifier) == .page(zamorano))
-        #expect(snapshot.opening(lastRead: nil) == .page(brie))
+        #expect(snapshot.page(lastRead: zamorano.recordIdentifier) == zamorano)
+        #expect(snapshot.page(lastRead: nil) == nil)
         // A page read on this device and since destroyed, here or on another.
-        #expect(snapshot.opening(lastRead: UUID()) == .page(brie))
+        #expect(snapshot.page(lastRead: UUID()) == nil)
     }
 
-    @Test func aLastReadPageThatWasFoldedOpensOnItsKeeperAndOneInDeletedOnPageOne() throws {
-        let brie = book.addCheese(named: "Brie")
+    @Test func aLastReadPageThatWasFoldedIsItsKeeperAndOneNotInTheBookIsNone() throws {
         let copies = try starterCopies()
         let deleted = book.addCheese(named: "Comté")
         try book.delete(deleted)
@@ -97,9 +89,9 @@ struct PageTests {
         testBook.insert(Removal(target: setAside.removalTarget, action: .unknown("archive")))
         let snapshot = try book.snapshot()
 
-        #expect(snapshot.opening(lastRead: copies.copy.recordIdentifier) == .page(copies.keeper))
-        #expect(snapshot.opening(lastRead: deleted.recordIdentifier) == .page(brie))
-        #expect(snapshot.opening(lastRead: setAside.recordIdentifier) == .page(brie))
+        #expect(snapshot.page(lastRead: copies.copy.recordIdentifier) == copies.keeper)
+        #expect(snapshot.page(lastRead: deleted.recordIdentifier) == nil)
+        #expect(snapshot.page(lastRead: setAside.recordIdentifier) == nil)
     }
 
     // MARK: Recipes and their cheeses

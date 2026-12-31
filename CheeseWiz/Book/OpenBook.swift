@@ -21,11 +21,12 @@ final class OpenBook {
     @ObservationIgnored private var hasPhotoToShow = false
     private(set) var place: Place
     /// The screens opened on top of the place, the one in view last. Going back takes
-    /// one off; turning to a page or to Contents closes them all.
+    /// one off; turning to a page, to Contents or to Home closes them all.
     var screens: [Screen] = [] {
         didSet { if screens.count < oldValue.count { saveEdits() } }
     }
-    /// The page last turned to, which Contents marks and leads back to.
+    /// The page last turned to, which Contents marks and leads back to, and which Home leads
+    /// on to. After a launch it is the page last read before. Nil when none was read yet.
     private(set) var lastPage: Cheese?
     var contents = ContentsArrangement()
     /// A heading of Contents to open at, until Contents has gone to it.
@@ -73,15 +74,9 @@ final class OpenBook {
         self.save = save
         kinds = try AttributeKinds.bundled()
         reading = BookReading(of: try read(book))
-        place = .contents
+        place = .home
         addNewStarterCheeses()
-        switch snapshot.opening(lastRead: lastPageRead.identifier) {
-        case .page(let cheese):
-            place = .page(cheese)
-            lastPage = cheese
-        case .contents:
-            break
-        }
+        lastPage = snapshot.page(lastRead: lastPageRead.identifier)
     }
 
     // MARK: Moving about
@@ -97,10 +92,14 @@ final class OpenBook {
         if case .page(let cheese) = pageTurn(direction) { turn(to: cheese) }
     }
 
-    func openContents() {
+    func openHome() { leavePage(for: .home) }
+
+    func openContents() { leavePage(for: .contents) }
+
+    private func leavePage(for place: Place) {
         saveEdits()
         screens = []
-        place = .contents
+        self.place = place
         cheeseAwaitingName = nil
     }
 
@@ -302,6 +301,8 @@ final class OpenBook {
 
 /// Where the reader is in the book.
 enum Place: Equatable {
+    /// The front of the book, which the app opens on.
+    case home
     case page(Cheese)
     case contents
 }

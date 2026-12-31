@@ -46,6 +46,19 @@ struct CheesesByRatingTests {
         #expect(notRated.map(\.isTasted) == [true, true, false, false])
     }
 
+    @Test func theTastedAndTheMadeAreCountedWhetherRatedOrNot() throws {
+        let rated = book.addCheese(named: "Rated and made")
+        try testBook.addTasting(to: rated, rated: .four)
+        for _ in 1...2 { _ = try testBook.addBatch(to: rated) }
+        try testBook.addTasting(to: book.addCheese(named: "Tasted"))
+        _ = try testBook.addBatch(to: book.addCheese(named: "Made"))
+        book.addCheese(named: "Neither")
+
+        let lists = try book.snapshot().cheesesByRating()
+        #expect(lists.tastedCount == 2)
+        #expect(lists.madeCount == 2)
+    }
+
     @Test func theLatestTastingsOfTheWholeBookAreTheNewestUpToTheCount() throws {
         let brie = book.addCheese(named: "Brie")
         let comte = book.addCheese(named: "Comté")

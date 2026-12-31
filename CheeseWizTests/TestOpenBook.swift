@@ -48,11 +48,13 @@ final class TestOpenBook {
     let records: Book
     let lastPageRead: LastPageRead
 
-    /// Without a starter file, the book has only the cheeses named.
+    /// Without a starter file, the book has only the cheeses named. It is turned to page 1,
+    /// as most tests are about a page; the app itself opens it on Home.
     init(
         cheeses names: String...,
         starterFile: StarterFile? = nil,
-        disk: Disk = Disk()
+        disk: Disk = Disk(),
+        opensAtPage: Bool = true
     ) throws {
         self.disk = disk
         self.starterFile = starterFile
@@ -62,6 +64,7 @@ final class TestOpenBook {
         try records.save()
         lastPageRead = LastPageRead(defaults: try Self.emptyDefaults())
         book = try Self.open(container, lastPageRead, starterFile, disk, folder)
+        if opensAtPage, let first = book.snapshot.cheeses.first { book.turn(to: first) }
     }
 
     /// The same book opened again as at the next launch: read from the disk, by a

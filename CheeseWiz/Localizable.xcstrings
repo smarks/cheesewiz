@@ -1321,6 +1321,258 @@
         }
       }
     },
+    "home.atlas" : {
+      "comment" : "Button on Home, while nothing is rated, that opens the map of all cheeses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See them on the Atlas"
+          }
+        }
+      }
+    },
+    "home.browse.all" : {
+      "comment" : "Button on Home, while nothing is rated, that opens Contents. The argument is how many cheeses the book has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "See it in Contents"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Browse all %lld in Contents"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "home.continue" : {
+      "comment" : "Button on Home that turns to the page last read. The argument is the cheese's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue: %@"
+          }
+        }
+      }
+    },
+    "home.counts" : {
+      "comment" : "Beside the title of Home. The arguments are the number of cheeses in words, such as “40 cheeses”, and how many of them are rated, tasted and made.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld rated · %3$lld tasted · %4$lld made"
+          }
+        }
+      }
+    },
+    "home.counts.none" : {
+      "comment" : "Beside the title of Home while nothing is rated. The argument is the number of cheeses in words, such as “40 cheeses”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · none rated yet"
+          }
+        }
+      }
+    },
+    "home.how" : {
+      "comment" : "Heading on Home, while nothing is rated, over three short paragraphs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How the notebook works"
+          }
+        }
+      }
+    },
+    "home.how.cheeses" : {
+      "comment" : "The last paragraph on Home on how the notebook works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first cheeses came with the book. Delete any you do not want, and add your own with New cheese."
+          }
+        }
+      }
+    },
+    "home.how.pages" : {
+      "comment" : "The first paragraph on Home on how the notebook works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each cheese is a page. Open one to read about it and to add photos, tags and recipes."
+          }
+        }
+      }
+    },
+    "home.how.ratings" : {
+      "comment" : "The second paragraph on Home on how the notebook works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rating belongs to a tasting: the day, where you bought it, your notes. A cheese’s stars are the average of its tastings."
+          }
+        }
+      }
+    },
+    "home.last.tasted" : {
+      "comment" : "Said by VoiceOver for a rated cheese on Home. The argument is a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "last tasted %@"
+          }
+        }
+      }
+    },
+    "home.latest" : {
+      "comment" : "Heading on Home over the newest tastings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest tastings"
+          }
+        }
+      }
+    },
+    "home.not.rated" : {
+      "comment" : "Heading on Home over a few of the cheeses with no rating. The argument is how many there are in all.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not rated yet · %lld"
+          }
+        }
+      }
+    },
+    "home.not.rated.all" : {
+      "comment" : "Beside the heading “Not rated yet” on Home: opens Contents at the cheeses with no rating. The argument is how many there are.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "See it in Contents"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "All %lld in Contents"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "home.ratings" : {
+      "comment" : "Heading on Home over the rated cheeses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ratings"
+          }
+        }
+      }
+    },
+    "home.ratings.none" : {
+      "comment" : "On Home while nothing is rated, above a few cheeses whose tastings can be opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is rated yet. Open a cheese you know and add a tasting with its stars, and it is listed here."
+          }
+        }
+      }
+    },
+    "home.ratings.order" : {
+      "comment" : "Beside the heading “Your ratings” on Home where there is little room.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "best first"
+          }
+        }
+      }
+    },
+    "home.ratings.order.explained" : {
+      "comment" : "Beside the heading “Your ratings” on Home.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "best first · average of each cheese’s tastings"
+          }
+        }
+      }
+    },
+    "home.tastings.and.day" : {
+      "comment" : "Under a rated cheese on Home. The arguments are the number of tastings in words, such as “2 tastings”, and the date of the latest.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "home.title" : {
+      "comment" : "Button that opens the front of the book.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        }
+      }
+    },
     "list.separator" : {
       "comment" : "Stands between the parts of a list in one line, such as the regions of a cheese. The parts may have commas in them.",
       "extractionState" : "manual",

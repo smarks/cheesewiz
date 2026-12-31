@@ -16,6 +16,7 @@ final class BookReading {
     /// The Deleted list. It has the names in it, because the list may have to be drawn when
     /// a page on it is destroyed and the book could not be read again.
     private(set) lazy var deletedPages = DeletedPage.all(in: snapshot)
+    private(set) lazy var homeLists = Self.result { try HomeLists(of: snapshot) }
     private lazy var searchIndex = Self.result { try SearchIndex(snapshot) }
     private var lastSearch: (query: String, results: Result<[SearchResult], Trouble>)?
 

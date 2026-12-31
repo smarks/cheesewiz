@@ -27,10 +27,7 @@ struct ContentsHeader: View {
                 .quietText()
                 .accessibilityIdentifier("contents-count")
             if isEmpty {
-                Button(.cheeseNew, action: book.addCheese)
-                    .buttonStyle(PillButtonStyle())
-                    .padding(.top, theme.spacing.gap)
-                    .accessibilityIdentifier("first-cheese-button")
+                FirstCheeseButton(book: book).padding(.top, theme.spacing.gap)
             } else {
                 // The Atlas is by region, whatever the list is grouped by.
                 if book.contents.layout == .list {
@@ -69,5 +66,16 @@ struct ContentsHeader: View {
         case .success(let groups): Set(groups.flatMap(\.rows).map(\.cheese)).count
         case .failure: nil
         }
+    }
+}
+
+/// Makes the first page of an empty book, beside the words that say it is empty.
+struct FirstCheeseButton: View {
+    let book: OpenBook
+
+    var body: some View {
+        Button(.cheeseNew, action: book.addCheese)
+            .buttonStyle(PillButtonStyle())
+            .accessibilityIdentifier("first-cheese-button")
     }
 }

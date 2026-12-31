@@ -5,6 +5,9 @@ import SwiftUI
 /// one turns to its page.
 struct ContentsPage: View {
     let book: OpenBook
+    @State private var width = CGFloat.infinity
+    /// What Home, New cheese and the space around them take of an iPhone's bar.
+    private let widthBesideBack: CGFloat = 180
 
     var body: some View {
         Group {
@@ -13,12 +16,16 @@ struct ContentsPage: View {
             case .atlas: ContentsAtlas(book: book)
             }
         }
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
         .toolbar {
+            ToolbarItem(placement: .navigation) { HomeButton(book: book) }
             if let cheese = book.lastPage {
                 ToolbarItem(placement: .navigation) {
                     WordedBarButton(
                         title: .contentsBack(cheese.displayName),
                         systemImage: "chevron.backward",
+                        // iOS would put Home in a menu to make room for a long name.
+                        greatestWidth: max(width - widthBesideBack, 0),
                         action: book.returnToLastPage
                     )
                     .accessibilityIdentifier("back-to-page")
@@ -67,7 +74,7 @@ private struct ContentsList: View {
                 ForEach(group.rows.map { PlacedRow(row: $0, heading: group.heading) }) { placed in
                     CheeseEntry(
                         row: placed.row,
-                        regions: regions(of: placed.row),
+                        regions: book.regionNames(of: placed.row),
                         isLastPage: placed.row.cheese == book.lastPage
                     ) {
                         book.turn(to: placed.row.cheese)
@@ -95,10 +102,6 @@ private struct ContentsList: View {
                 landing = nil
                 spokenHeading = heading
             }
-    }
-
-    private func regions(of row: ContentsRow) -> [String] {
-        book.kinds.all.filter(\.geocodes).flatMap { row.values(ofKind: $0) }.map(\.name)
     }
 }
 
