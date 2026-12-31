@@ -9,8 +9,12 @@
     /// The screens of the recipes in a window, with real events, and drawn to be looked at.
     @MainActor
     struct MacRecipeWindowTests {
-        @Test(arguments: ["Ingredients of it", "Steps of it"])
-        func aPauseSavesALongTextAndLeavesTheCursorInIt(text: String) async throws {
+        @Test(arguments: [
+            ("recipe-ingredients", "Ingredients of it"), ("recipe-steps", "Steps of it"),
+        ])
+        func aPauseSavesALongTextAndLeavesTheCursorInIt(
+            identifier: String, text: String
+        ) async throws {
             let test = try TestOpenBook(cheeses: "Comté")
             let recipe = try #require(
                 test.book.change { try $0.addRecipe(named: "Fondue", kind: .dish) }
@@ -23,12 +27,7 @@
             defer { window.close() }
             window.makeKeyAndOrderFront(nil)
 
-            func found() -> NSTextView? {
-                window.contentView?.all(NSTextView.self).first { $0.string == text }
-            }
-            try await wait { found() != nil }
-            let editor = try #require(found())
-            #expect(window.makeFirstResponder(editor))
+            let editor = try await window.edit(identifier, reading: text)
             editor.setSelectedRange(NSRange(location: 0, length: 0))
             editor.insertText("x", replacementRange: editor.selectedRange())
             try await wait { pause.begun == 1 }
@@ -74,15 +73,15 @@
             let window = window(of: test.book, height: 1_100, pause: TypingPause())
             defer { window.close() }
             window.makeKeyAndOrderFront(nil)
-            // The name is the first field; the page of a cheese has one for its tags too.
-            func name() -> String? {
-                window.contentView?.all(NSTextField.self).first?.stringValue
+            func reads(_ identifier: String, _ name: String) -> Bool {
+                window.elements(identifier).first?.value == name
             }
-            try await wait { name() == "Comté" }
+            try await wait { reads("cheese-name", "Comté") }
             let holder = window.firstResponder
             test.book.open(.recipe(recipe))
-            try await wait { name() == "Fondue" }
+            try await wait { reads("recipe-name", "Fondue") }
             #expect(window.firstResponder === holder)
+            #expect(window.contentView?.all(NSTextField.self).isEmpty == true)
         }
 
         @Test func everyControlIsReadInWords() async throws {

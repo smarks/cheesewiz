@@ -91,9 +91,7 @@
         /// Types into the box, after what is in it.
         fileprivate func search(for text: String) throws {
             try expect(true) { (try? box) != nil }
-            let box = try box
-            if box.currentEditor() == nil { window.makeFirstResponder(box) }
-            for letter in text { try press(String(letter), keyCode: 7) }
+            try type(text, into: box)
         }
 
         /// The one field outside the content of the window. The window's title, which is there
@@ -107,11 +105,6 @@
                     }
                 )
             }
-        }
-
-        private func fields(in view: NSView?) -> [NSTextField] {
-            guard let view else { return [] }
-            return ((view as? NSTextField).map { [$0] } ?? []) + view.subviews.flatMap(fields)
         }
 
         fileprivate var rows: [SpokenElement] { elements("search-result") }

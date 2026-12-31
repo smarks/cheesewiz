@@ -26,3 +26,16 @@ struct StarRow: View {
         return "star"  // not displayed
     }
 }
+
+extension StarRow {
+    /// As a list shows them: small, in the color that stands out.
+    func inAList() -> some View { modifier(StarsInAList()) }
+}
+
+private struct StarsInAList: ViewModifier {
+    @Environment(\.theme) private var theme
+
+    func body(content: Content) -> some View {
+        content.font(theme.fonts.caption).foregroundStyle(theme.colors.accent)
+    }
+}

@@ -4,6 +4,7 @@ import SwiftUI
 /// The whole window: the open book at the place the reader is at, or why it will not open.
 struct BookRoot: View {
     let opener: BookOpener
+    @State private var width = CGFloat.infinity
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -21,7 +22,12 @@ struct BookRoot: View {
             }
             // Behind the keyboard too, which lets what is under its edges show.
             .background { Rectangle().fill(theme.colors.paper).ignoresSafeArea() }
+            #if os(iOS)
+                .background { SwipeBack() }
+            #endif
         }
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
+        .environment(\.barWidth, width)
         #if os(macOS)
             // Behind the screens too, or the first field of one that opens gets the keys.
             .background { OpeningFocus() }
@@ -53,6 +59,7 @@ private struct OpenScreenView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background { Rectangle().fill(theme.colors.paper).ignoresSafeArea() }
+        .waysOut(home: book.openHome, back: book.wayBack(from: screen))
     }
 }
 
@@ -67,6 +74,7 @@ private struct OpenBookView: View {
         VStack(spacing: 0) {
             TroubleList(book: book)
             switch book.place {
+            case .home: HomePage(book: book)
             case .page(let cheese):
                 // A page of its own for each cheese: scrolled to the top, no field in use.
                 CheesePage(book: book, cheese: cheese).id(cheese.recordIdentifier)
@@ -92,8 +100,8 @@ private struct OpenBookView: View {
     #if os(macOS)
         private var windowTitle: Text {
             switch book.place {
-            case .page(let cheese): Text(cheese.displayName)
-            case .contents: Text(.contentsTitle)
+            case .home: Text(verbatim: Bundle.main.displayName)
+            case .page, .contents: Text(verbatim: book.place.title)
             }
         }
     #endif
@@ -119,6 +127,13 @@ struct UnreadableBookPage: View {
             }
             .pageColumn()
         }
+    }
+}
+
+extension Bundle {
+    /// The app's name, which is one line of the build's configuration.
+    var displayName: String {
+        infoDictionary?["CFBundleDisplayName"] as? String ?? ""  // not displayed
     }
 }
 

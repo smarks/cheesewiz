@@ -18,10 +18,8 @@
         init() async throws {
             book = try FixtureBook.photos.open()
             brie = try #require(book.snapshot.cheeses.first)
-            let limit = ContinuousClock.now + .seconds(30)
-            while book.snapshot.gallery(of: brie).count < 4 {
-                try #require(ContinuousClock.now < limit, "the photos were not added")
-                try await Task.sleep(for: .milliseconds(10))
+            try await wait(until: "the photos are added") {
+                book.snapshot.gallery(of: brie).count == 4
             }
             for photo in book.snapshot.gallery(of: brie) {
                 _ = await ThumbnailCache.shared.thumbnail(of: photo)
@@ -36,7 +34,9 @@
             let hosted = try HostedView(
                 PhotoViewer(
                     book: book, photos: photos, viewing: PhotoViewing(photos[0], among: photos)
-                ),
+                )
+                // For a screen with half as many pixels it reads a reduced picture.
+                .environment(\.displayScale, 2),
                 size: CGSize(width: 900, height: 640)
             )
             defer { hosted.close() }
@@ -89,6 +89,37 @@
             }
             #expect(window.attachedSheet?.elements("viewer-picture").first?.label == "Cut open")
             #expect(state().hasPrefix("1 photo chosen"))
+        }
+
+        /// The buttons for the last and the next photo have the bare arrow keys.
+        @Test func theArrowKeysMoveTheCursorInACaptionAndTurnThePhotosOtherwise() async throws {
+            let photos = PhotoOrder.name.sorted(book.snapshot.gallery(of: brie))
+            let viewing = PhotoViewing(photos[1], among: photos)
+            let window = NSWindow.showing(PhotoViewer(book: book, photos: photos, viewing: viewing))
+            defer { window.close() }
+            let caption = try await window.edit("photo-caption")
+            let end = caption.selectedRange().location
+            for key in [PressedKey.left, .left, .right] { try window.press(key) }
+            #expect(caption.selectedRange().location == end - 1)
+            #expect(viewing.current == photos[1].recordIdentifier)
+
+            try await window.clickAtRest { window.elements("finish-photo-caption").first }
+            try await wait { window.elements("finish-photo-caption").isEmpty }
+            for (key, photo) in [(PressedKey.right, photos[2]), (.left, photos[1])] {
+                try window.press(key)
+                try await wait { viewing.current == photo.recordIdentifier }
+            }
+        }
+
+        @Test(arguments: [640, 1100]) func backSaysWhereItLeadsHoweverNarrowTheWindow(
+            width: Int
+        ) async throws {
+            book.turn(to: brie)
+            let window = NSWindow.showing(
+                BookRoot(opener: BookOpener { [book] in book }), width: CGFloat(width), height: 674
+            )
+            defer { window.close() }
+            try await wait { window.elements("back-button").first?.label == "Back to Home" }
         }
 
         private func wheel(_ unit: CGScrollEventUnit, by distance: Int32) throws -> NSEvent {

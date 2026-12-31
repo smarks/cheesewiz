@@ -120,7 +120,7 @@ extension Book {
     /// One that is gone already, destroyed from another window, is as it was asked to be.
     public func delete(_ photos: [Photo], at date: Date = .now) throws {
         let ledger = try RemovalLedger(in: context)
-        let standing = photos.filter { $0.modelContext != nil && !$0.isDeleted }
+        let standing = photos.filter { !$0.isDestroyed }
         for photo in standing { try requireDeletable(photo, ledger) }
         for photo in standing { try delete(photo, at: date) }
     }

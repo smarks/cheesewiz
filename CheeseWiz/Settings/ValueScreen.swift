@@ -4,7 +4,11 @@ import SwiftUI
 /// One value of a list: its name, changed where it stands, how many cheeses use it, and the
 /// two ways to be rid of it.
 struct ValueScreen: View {
-    private enum Field { case name }
+    private enum Field: TypedField {
+        case name
+
+        var label: LocalizedStringResource { .pageNameLabel }
+    }
 
     @State var editor: ValueEditor
     /// Asks, on the screen that the reader goes back to, what leaving this one raised.
@@ -20,13 +24,17 @@ struct ValueScreen: View {
             // gone cannot be read.
             if !editor.isDeleted { page }
         }
-        .onSettingsPaper(of: editor.book)
-        .onChange(of: focus) { if focus == nil { editor.commitName() } }
+        .onSettingsPaper(of: editor.book, over: editor.kind.label) {
+            // The question whether to merge two values could not be asked from Home.
+            editor.commitName()
+            return editor.question == nil
+        }
         .onAppear {
             editor.book.takeTypedName = { [weak editor = editor] in editor?.saveTypedName() }
         }
         .onDisappear {
             if !editor.commitName(), let question = editor.question { askAfterLeaving(question) }
+            editor.book.textUndos.forget(Field.name)
         }
         .onChange(of: editor.isDeleted) { dismiss() }
         .asks($editor.question)
@@ -39,18 +47,15 @@ struct ValueScreen: View {
         SettingsPage(title: Text(editor.value.name), showsTitle: false) {
             Text(editor.kind.label).quietText()
             NameField(
+                book: editor.book,
                 name: $editor.typedName,
                 prompt: .pageNameLabel,
+                record: editor.value.recordIdentifier,
                 field: .name,
                 focus: $focus,
-                identifier: "value-name"  // not displayed
+                identifier: "value-name",  // not displayed
+                whenClosed: { editor.commitName() }
             )
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(theme.spacing.gap)
-            .fieldOutline()
-            // The field itself is no wider than its words.
-            .contentShape(.rect)
-            .onTapGesture { focus = .name }
             if let problem = editor.nameProblem {
                 Text(problem).quietText().accessibilityIdentifier("value-name-problem")
             }
@@ -85,11 +90,13 @@ private struct MergeSheet: View {
     var body: some View {
         let values = editor.others(matching: typed)
         VStack(alignment: .leading, spacing: theme.spacing.gap) {
-            HStack(alignment: .firstTextBaseline) {
+            CoverHead(
+                book: editor.book, hasHome: SettingsPlacement.isOverTheBook, close: { dismiss() }
+            ) {
                 Text(.settingsMergeChoose(editor.value.name))
                     .font(theme.fonts.heading)
                     .accessibilityAddTraits(.isHeader)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            } closer: {
                 Button(.cancel) { dismiss() }
                     .buttonStyle(PillButtonStyle())
                     .accessibilityIdentifier("merge-cancel")

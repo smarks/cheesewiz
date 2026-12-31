@@ -1,7 +1,7 @@
 import CheeseWizCore
 import SwiftUI
 
-/// The description, edited in place. It grows with its text and scrolls when long.
+/// The description, edited in place. The editor grows with its text and scrolls when long.
 struct DescriptionField: View {
     let book: OpenBook
     let cheese: Cheese
@@ -13,10 +13,12 @@ struct DescriptionField: View {
             text: Binding { cheese.about } set: { book.changeAbout(cheese, to: $0) },
             label: .pageDescriptionLabel,
             prompt: .pageDescriptionPrompt,
+            title: .small,
             lines: 2...10,
+            identifier: "cheese-description",  // not displayed
+            record: cheese.recordIdentifier,
             field: .description,
             focus: focus
         )
-        .accessibilityIdentifier("cheese-description")
     }
 }

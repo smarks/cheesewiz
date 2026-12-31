@@ -23,40 +23,41 @@ struct RecipeScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: theme.spacing.sectionGap) {
                 NameField(
+                    book: book,
                     name: Binding { recipe.name } set: { recipe.rename(to: $0) },
                     prompt: .recipeNamePrompt,
+                    record: recipe.recordIdentifier,
                     field: .name,
                     focus: $focus,
                     identifier: "recipe-name"  // not displayed
                 )
-                .savesAtPauses(in: recipe.name, of: book)
                 RecipeKindChoice(book: book, recipe: recipe)
                 RecipePhotos(book: book, recipe: recipe)
                 RecipeCheeses(book: book, recipe: recipe)
-                RecipePart(heading: .recipeIngredients) {
-                    TypedText(
-                        book: book,
-                        text: Binding { recipe.ingredients } set: { recipe.changeIngredients(to: $0) },
-                        label: .recipeIngredients,
-                        prompt: .recipeIngredientsPrompt,
-                        lines: 3...20,
-                        field: .ingredients,
-                        focus: $focus
-                    )
-                    .accessibilityIdentifier("recipe-ingredients")
-                }
-                RecipePart(heading: .recipeSteps) {
-                    TypedText(
-                        book: book,
-                        text: Binding { recipe.steps } set: { recipe.changeSteps(to: $0) },
-                        label: .recipeSteps,
-                        prompt: .recipeStepsPrompt,
-                        lines: 4...20,
-                        field: .steps,
-                        focus: $focus
-                    )
-                    .accessibilityIdentifier("recipe-steps")
-                }
+                TypedText(
+                    book: book,
+                    text: Binding { recipe.ingredients } set: { recipe.changeIngredients(to: $0) },
+                    label: .recipeIngredients,
+                    prompt: .recipeIngredientsPrompt,
+                    title: .heading,
+                    lines: 3...20,
+                    identifier: "recipe-ingredients",  // not displayed
+                    record: recipe.recordIdentifier,
+                    field: .ingredients,
+                    focus: $focus
+                )
+                TypedText(
+                    book: book,
+                    text: Binding { recipe.steps } set: { recipe.changeSteps(to: $0) },
+                    label: .recipeSteps,
+                    prompt: .recipeStepsPrompt,
+                    title: .heading,
+                    lines: 4...20,
+                    identifier: "recipe-steps",  // not displayed
+                    record: recipe.recordIdentifier,
+                    field: .steps,
+                    focus: $focus
+                )
                 PageRule()
                 Button(role: .destructive) {
                     question = Question(
@@ -85,10 +86,18 @@ struct RecipeScreen: View {
     }
 }
 
-private enum RecipeField {
+enum RecipeField: TypedField {
     case name
     case ingredients
     case steps
+
+    var label: LocalizedStringResource {
+        switch self {
+        case .name: .pageNameLabel
+        case .ingredients: .recipeIngredients
+        case .steps: .recipeSteps
+        }
+    }
 }
 
 /// A heading, and under it a part of the recipe.

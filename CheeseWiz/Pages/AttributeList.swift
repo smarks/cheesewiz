@@ -52,6 +52,5 @@ struct ValueRow<Content: View>: View {
                 content(.leading).padding(6).fieldOutline()
             }
         }
-        .touchTarget()
     }
 }

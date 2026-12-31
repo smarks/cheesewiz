@@ -60,6 +60,6 @@ private struct NothingFound: View {
     }
 
     private var words: LocalizedStringResource {
-        .searchNothing(search.query.trimmingCharacters(in: .whitespacesAndNewlines))
+        .searchNothing(search.query.asQuery)
     }
 }

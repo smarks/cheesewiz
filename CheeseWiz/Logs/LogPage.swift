@@ -3,12 +3,22 @@ import SwiftUI
 
 /// The fields of the logs that take typing. An entry's is told from the others' by the
 /// identifier of its record.
-enum LogField: Hashable {
+enum LogField: TypedField {
     case whereBought(UUID)
     case tastingNotes(UUID)
     case milkSource
     case journalText(UUID)
     case verdict
+
+    var label: LocalizedStringResource {
+        switch self {
+        case .whereBought: .tastingBoughtLabel
+        case .tastingNotes: .tastingNotesLabel
+        case .milkSource: .batchMilk
+        case .journalText: .batchJournalNote
+        case .verdict: .batchVerdict
+        }
+    }
 }
 
 /// A screen of the logs: one column that scrolls, headed by its title.
@@ -60,15 +70,18 @@ struct LogLine<Content: View>: View {
     let label: LocalizedStringResource
     /// VoiceOver passes the label over where the control beside it says the same.
     var readsLabel = false
+    /// The text size from which the content stands under the label. A text with its buttons
+    /// has no room beside it much sooner than a date.
+    var stacksFrom = DynamicTypeSize.accessibility1
     @ViewBuilder let content: Content
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        RowOrStack(spacing: 8) {
+        RowOrStack(spacing: 8, stacksFrom: stacksFrom) {
             Text(label).quietText().accessibilityHidden(!readsLabel)
             content.frame(
                 maxWidth: .infinity,
-                alignment: typeSize.isAccessibilitySize ? .leading : .trailing
+                alignment: typeSize >= stacksFrom ? .leading : .trailing
             )
         }
     }

@@ -6,6 +6,9 @@ import SwiftUI
 
 /// A photo's thumbnail, filling its place or shown whole in it. The full-size image is never
 /// read for it.
+///
+/// A list goes on holding a photo that was destroyed on a screen over it until the book is
+/// read again, and can be drawn before that. The photo's place is then empty.
 struct PhotoThumbnail: View {
     let photo: Photo
     var contentMode = ContentMode.fill
@@ -13,8 +16,17 @@ struct PhotoThumbnail: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
+        if photo.isDestroyed { emptyPlace } else { thumbnail }
+    }
+
+    private var emptyPlace: some View {
+        RoundedRectangle(cornerRadius: theme.shapes.cornerRadius)
+            .fill(theme.colors.rule.opacity(0.25))
+    }
+
+    private var thumbnail: some View {
         let drawn = drawn ?? ThumbnailCache.shared[photo.recordIdentifier]
-        Group {
+        return Group {
             switch drawn {
             case .image(let image):
                 Rectangle()
@@ -31,14 +43,14 @@ struct PhotoThumbnail: View {
                     .contentShape(.accessibility, .rect)
             case .unreadable:
                 EmptyFrame { Text(.photosUnreadable).quietText().minimumScaleFactor(0.5) }
-            case nil:
-                RoundedRectangle(cornerRadius: theme.shapes.cornerRadius)
-                    .fill(theme.colors.rule.opacity(0.25))
+            case nil: emptyPlace
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: spokenName(isUnreadable: drawn?.isUnreadable == true)))
         .task(id: photo.recordIdentifier) {
+            // It can be destroyed between the drawing and this.
+            guard !photo.isDestroyed else { return }
             let drawn = await ThumbnailCache.shared.thumbnail(of: photo)
             // One that has scrolled away meanwhile would keep it.
             if !Task.isCancelled { self.drawn = drawn }

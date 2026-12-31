@@ -48,7 +48,7 @@ extension OpenBook {
     ) throws -> OpenBook {
         #if DEBUG
             if let fixture = try FixtureBook(launchArguments: arguments) {
-                return try fixture.open()
+                return try fixture.open(atPage: arguments.contains(FixtureBook.pageFlag))
             }
         #endif
         PhotoExports.remove(exportFolder)

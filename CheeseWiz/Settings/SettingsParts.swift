@@ -43,12 +43,22 @@ struct SettingsPage<Content: View>: View {
 }
 
 extension View {
-    /// The paper, and the rows of trouble, for a page that Settings opens on top of itself.
-    func onSettingsPaper(of book: OpenBook) -> some View { modifier(SettingsPaper(book: book)) }
+    /// The paper, the rows of trouble, and Home and Back, for a page that Settings opens on top
+    /// of itself, or over a page it has opened. `isFreeToGo` is asked before Home is opened.
+    func onSettingsPaper(
+        of book: OpenBook, over title: LocalizedStringResource = .settingsTitle,
+        isFreeToGo: @escaping () -> Bool = { true }
+    ) -> some View {
+        modifier(SettingsPaper(book: book, below: title, isFreeToGo: isFreeToGo))
+    }
 }
 
 private struct SettingsPaper: ViewModifier {
     let book: OpenBook
+    /// What heads the page under this one.
+    let below: LocalizedStringResource
+    let isFreeToGo: () -> Bool
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
 
     func body(content: Content) -> some View {
@@ -59,7 +69,23 @@ private struct SettingsPaper: ViewModifier {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background { Rectangle().fill(theme.colors.paper).ignoresSafeArea() }
+        // These pages are not among the book's screens.
+        .waysOut(home: home, back: WayBack(name: String(localized: below)) { dismiss() })
     }
+
+    private var home: (() -> Void)? {
+        SettingsPlacement.isOverTheBook ? { if isFreeToGo() { book.openHome() } } : nil
+    }
+}
+
+enum SettingsPlacement {
+    /// Whether Home leads out of Settings. On the Mac it has a window of its own, beside the
+    /// one of the book.
+    #if os(iOS)
+        static let isOverTheBook = true
+    #else
+        static let isOverTheBook = false
+    #endif
 }
 
 struct SettingsSection<Content: View>: View {

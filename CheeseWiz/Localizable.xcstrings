@@ -145,6 +145,18 @@
         }
       }
     },
+    "back.to" : {
+      "comment" : "Button that leads back to the screen before, for VoiceOver. It shows only the argument, which is the title of that screen, such as “Contents” or the name of a cheese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to %@"
+          }
+        }
+      }
+    },
     "batch.add" : {
       "comment" : "Button that adds a batch made today and opens it.",
       "extractionState" : "manual",
@@ -625,14 +637,14 @@
         }
       }
     },
-    "contents.back" : {
-      "comment" : "Button that leads from Contents back to a cheese page. The argument is the cheese's name.",
+    "contents.clear.search" : {
+      "comment" : "Button in Contents that empties the search field and brings the whole list back.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Back to %@"
+            "value" : "Clear search"
           }
         }
       }
@@ -657,6 +669,42 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "contents.count.found" : {
+      "comment" : "How many cheeses a search in Contents finds. The arguments are that number, the number of cheeses in the book in words, such as “40 cheeses”, and what was typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld of %2$@ matches “%3$@”"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld of %2$@ match “%3$@”"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contents.count.found.shown" : {
+      "comment" : "How many cheeses Contents shows of those a search finds, while it leaves some out because they are not tasted, made or untried. The last argument is what was typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing %1$lld of %2$lld that match “%3$@”"
           }
         }
       }
@@ -710,13 +758,25 @@
       }
     },
     "contents.group.by" : {
-      "comment" : "Stands before the ways to arrange Contents: A–Z, Category, Region and so on.",
+      "comment" : "Button that opens the ways to group Contents. The argument is the one in use, such as “A–Z” or “Region”.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Group by"
+            "value" : "Group by: %@"
+          }
+        }
+      }
+    },
+    "contents.group.rating" : {
+      "comment" : "Arranges Contents under the stars of each cheese's average rating.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rating"
           }
         }
       }
@@ -753,6 +813,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Other"
+          }
+        }
+      }
+    },
+    "contents.heading.stars" : {
+      "comment" : "Heading in Contents over the cheeses with an average rating of a number of stars or half a star more. The argument, used twice, is the number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld to %1$lld½"
+          }
+        }
+      }
+    },
+    "contents.heading.stars.all" : {
+      "comment" : "Heading in Contents over the cheeses with an average rating of all five stars.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 stars"
+          }
+        }
+      }
+    },
+    "contents.heading.unrated" : {
+      "comment" : "Heading in Contents over the cheeses that were tasted and not rated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasted, not rated"
+          }
+        }
+      }
+    },
+    "contents.heading.untasted" : {
+      "comment" : "Heading in Contents, grouped by rating, over the cheeses that were not tasted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not tasted"
+          }
+        }
+      }
+    },
+    "contents.hidden.made" : {
+      "comment" : "Second sentence of contents.none.found.made: how many cheeses match and are left out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "One cheese that is not made does."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheeses that are not made do."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contents.hidden.tasted" : {
+      "comment" : "Second sentence of contents.none.found.tasted: how many cheeses match and are left out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "One cheese that is not tasted does."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheeses that are not tasted do."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contents.hidden.untried" : {
+      "comment" : "Second sentence of contents.none.found.untried: how many cheeses match and are left out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "One cheese already tasted or made does."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cheeses already tasted or made do."
+                }
+              }
+            }
           }
         }
       }
@@ -813,6 +993,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "made"
+          }
+        }
+      }
+    },
+    "contents.none.found.atlas" : {
+      "comment" : "In place of the map of Contents, when a search finds no cheese but at least one recipe. The argument is what was typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cheese matches “%@”. A recipe in the list does."
+          }
+        }
+      }
+    },
+    "contents.none.found.made" : {
+      "comment" : "In place of the list of Contents, when a search finds only cheeses that are left out. The arguments are what was typed, and the sentence with how many cheeses match.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cheese you have made matches “%1$@”. %2$@"
+          }
+        }
+      }
+    },
+    "contents.none.found.tasted" : {
+      "comment" : "In place of the list of Contents, when a search finds only cheeses that are left out. The arguments are what was typed, and the sentence with how many cheeses match.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tasted cheese matches “%1$@”. %2$@"
+          }
+        }
+      }
+    },
+    "contents.none.found.untried" : {
+      "comment" : "In place of the list of Contents, when a search finds only cheeses that are left out. The arguments are what was typed, and the sentence with how many cheeses match.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cheese still to try matches “%1$@”. %2$@"
           }
         }
       }
@@ -901,14 +1129,26 @@
         }
       }
     },
-    "contents.show" : {
-      "comment" : "Stands before the choices of which cheeses Contents shows: All, Tasted, Made, Not yet tried.",
+    "contents.search.prompt" : {
+      "comment" : "The field in Contents that narrows its list to what is typed, while it is empty.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show"
+            "value" : "Find in Contents"
+          }
+        }
+      }
+    },
+    "contents.show" : {
+      "comment" : "Button that opens the choices of which cheeses Contents shows. The argument is the one in use, such as “All” or “Tasted”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show: %@"
           }
         }
       }
@@ -921,6 +1161,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All"
+          }
+        }
+      }
+    },
+    "contents.show.all.cheeses" : {
+      "comment" : "Button in Contents, offered when the cheeses a search finds are left out because only those tasted, made or not yet tried are shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all cheeses"
           }
         }
       }
@@ -961,18 +1213,6 @@
         }
       }
     },
-    "contents.tasted" : {
-      "comment" : "At the foot of Contents, explains the dot beside a cheese; for VoiceOver, says it.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tasted"
-          }
-        }
-      }
-    },
     "contents.title" : {
       "comment" : "The book's table of contents, as a heading and as the button that opens it.",
       "extractionState" : "manual",
@@ -981,6 +1221,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contents"
+          }
+        }
+      }
+    },
+    "contents.unrated" : {
+      "comment" : "At the foot of Contents, explains the dot at the end of a cheese's line; for VoiceOver, says it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tasted, not rated"
+          }
+        }
+      }
+    },
+    "contents.untasted" : {
+      "comment" : "At the end of a cheese's line in Contents, where the stars of a rated cheese stand.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not tasted"
           }
         }
       }
@@ -1237,14 +1501,362 @@
         }
       }
     },
-    "editing.done" : {
-      "comment" : "Button in the bar above the page that ends typing.",
+    "editing.begin" : {
+      "comment" : "Button with the picture of a pencil beside a text that opens it for typing, for VoiceOver. The argument is the name of the field, such as “description”.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Done"
+            "value" : "Edit %@"
+          }
+        }
+      }
+    },
+    "editing.done" : {
+      "comment" : "Button with the picture of a check mark, beside the open field or in the bar above the page, that ends the typing, for VoiceOver. The argument is the name of the field, such as “description”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish editing %@"
+          }
+        }
+      }
+    },
+    "editing.redo" : {
+      "comment" : "The same button after it was pressed, for VoiceOver: puts the change back. The argument is the name of the field, such as “description”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redo changes to %@"
+          }
+        }
+      }
+    },
+    "editing.undo" : {
+      "comment" : "Button with a turned-back arrow beside a text, for VoiceOver: puts back the text as it was before the last change. The argument is the name of the field, such as “description”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo changes to %@"
+          }
+        }
+      }
+    },
+    "home.atlas" : {
+      "comment" : "Button on Home, while nothing is rated, that opens the map of all cheeses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See them on the Atlas"
+          }
+        }
+      }
+    },
+    "home.browse.all" : {
+      "comment" : "Button on Home, while nothing is rated, that opens Contents. The argument is how many cheeses the book has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "See it in Contents"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Browse all %lld in Contents"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "home.continue" : {
+      "comment" : "Button on Home that turns to the page last read. The argument is the cheese's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue: %@"
+          }
+        }
+      }
+    },
+    "home.counts" : {
+      "comment" : "Beside the title of Home. The arguments are the number of cheeses in words, such as “40 cheeses”, and how many of them are rated, tasted and made.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld rated · %3$lld tasted · %4$lld made"
+          }
+        }
+      }
+    },
+    "home.counts.none" : {
+      "comment" : "Beside the title of Home while nothing is rated. The argument is the number of cheeses in words, such as “40 cheeses”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · none rated yet"
+          }
+        }
+      }
+    },
+    "home.how" : {
+      "comment" : "Heading on Home, while nothing is rated, over three short paragraphs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How the notebook works"
+          }
+        }
+      }
+    },
+    "home.how.cheeses" : {
+      "comment" : "The last paragraph on Home on how the notebook works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first cheeses came with the book. Delete any you do not want, and add your own with New cheese."
+          }
+        }
+      }
+    },
+    "home.how.pages" : {
+      "comment" : "The first paragraph on Home on how the notebook works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each cheese is a page. Open one to read about it and to add photos, tags and recipes."
+          }
+        }
+      }
+    },
+    "home.how.ratings" : {
+      "comment" : "The second paragraph on Home on how the notebook works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rating belongs to a tasting: the day, where you bought it, your notes. A cheese’s stars are the average of its tastings."
+          }
+        }
+      }
+    },
+    "home.last.tasted" : {
+      "comment" : "Said by VoiceOver for a rated cheese on Home. The argument is a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "last tasted %@"
+          }
+        }
+      }
+    },
+    "home.latest" : {
+      "comment" : "Heading on Home over the newest tastings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest tastings"
+          }
+        }
+      }
+    },
+    "home.not.rated" : {
+      "comment" : "Heading on Home over a few of the cheeses with no rating. The argument is how many there are in all.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not rated yet · %lld"
+          }
+        }
+      }
+    },
+    "home.not.rated.all" : {
+      "comment" : "Beside the heading “Not rated yet” on Home: opens Contents at the cheeses with no rating. The argument is how many there are.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "See it in Contents"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "All %lld in Contents"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "home.not.rated.stars" : {
+      "comment" : "On Home, under a few cheeses with stars to press.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press a star to add a tasting dated today."
+          }
+        }
+      }
+    },
+    "home.notes.add" : {
+      "comment" : "Button beside the stars just given to a cheese on Home: opens the tasting that has them, to write its notes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add notes"
+          }
+        }
+      }
+    },
+    "home.notes.add.on" : {
+      "comment" : "The button “Add notes” for VoiceOver. The argument is the cheese’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add notes on %@"
+          }
+        }
+      }
+    },
+    "home.rating.of" : {
+      "comment" : "Name of the five stars beside a cheese on Home, for VoiceOver. The argument is the cheese’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rating of %@"
+          }
+        }
+      }
+    },
+    "home.ratings" : {
+      "comment" : "Heading on Home over the rated cheeses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ratings"
+          }
+        }
+      }
+    },
+    "home.ratings.given" : {
+      "comment" : "On Home, in place of “Nothing is rated yet”, once the first stars are pressed there. “Here” is under the heading “Your ratings”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stars are kept as tastings. They are listed here when you next open Home."
+          }
+        }
+      }
+    },
+    "home.ratings.none" : {
+      "comment" : "On Home while nothing is rated, above a few cheeses with stars to press. “Here” is under the heading “Your ratings”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is rated yet. Press a star beside a cheese you know, and it is listed here."
+          }
+        }
+      }
+    },
+    "home.ratings.order" : {
+      "comment" : "Beside the heading “Your ratings” on Home where there is little room.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "best first"
+          }
+        }
+      }
+    },
+    "home.ratings.order.explained" : {
+      "comment" : "Beside the heading “Your ratings” on Home.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "best first · average of each cheese’s tastings"
+          }
+        }
+      }
+    },
+    "home.tastings.and.day" : {
+      "comment" : "Under a rated cheese on Home. The arguments are the number of tastings in words, such as “2 tastings”, and the date of the latest.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "home.title" : {
+      "comment" : "Button that opens the front of the book.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
           }
         }
       }
@@ -1454,7 +2066,7 @@
       }
     },
     "page.description.label" : {
-      "comment" : "Name of the description field, for VoiceOver.",
+      "comment" : "Label above the description, and the name of its field for VoiceOver.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -4514,7 +5126,7 @@
       }
     },
     "tags.add" : {
-      "comment" : "Prompt and name of the field that adds a tag, and the name of the button that opens it, for VoiceOver.",
+      "comment" : "Prompt and name of the field that adds a tag, and the name of the button with a plus that opens it, for VoiceOver.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -4545,6 +5157,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "existing tag"
+          }
+        }
+      }
+    },
+    "tags.label" : {
+      "comment" : "Name of the field for tags. It stands in a sentence in place of “description” in “Finish editing description”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
           }
         }
       }
@@ -4597,18 +5221,6 @@
         }
       }
     },
-    "tags.open" : {
-      "comment" : "Button at the end of the tags of a cheese that opens a field to type one in.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ tag"
-          }
-        }
-      }
-    },
     "tags.open.contents" : {
       "comment" : "What pressing a tag does, for VoiceOver.",
       "extractionState" : "manual",
@@ -4653,6 +5265,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bought"
+          }
+        }
+      }
+    },
+    "tasting.bought.label" : {
+      "comment" : "Name of the field for where a tasted cheese was bought. It stands in a sentence in place of “description” in “Finish editing description”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where it was bought"
           }
         }
       }
@@ -4725,6 +5349,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notes"
+          }
+        }
+      }
+    },
+    "tasting.notes.label" : {
+      "comment" : "Name of the field for the notes on a tasting, for VoiceOver. It stands in a sentence in place of “description” in “Finish editing description”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasting notes"
           }
         }
       }

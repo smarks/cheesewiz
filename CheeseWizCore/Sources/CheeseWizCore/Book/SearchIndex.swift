@@ -61,6 +61,8 @@ public struct SearchIndex {
 
     /// In page order.
     private let pages: [Page]
+    /// Every recipe of the book, in name order.
+    private let recipes: [(recipe: Recipe, name: FoldedText)]
     /// The pages are records, which cannot be read once their container is gone, and
     /// an index is kept while the reader types, perhaps past the snapshot it was made of.
     private let container: ModelContainer
@@ -73,6 +75,7 @@ public struct SearchIndex {
             let text = [recipe.name, recipe.ingredients, recipe.steps].joined(separator: "\n")
             recipeTexts[ObjectIdentifier(recipe)] = FoldedText(folding: text)
         }
+        recipes = snapshot.recipes.map { ($0, FoldedText(folding: $0.name)) }
         var valueTexts: [ObjectIdentifier: FoldedText] = [:]
 
         pages = snapshot.cheeses.map { cheese in
@@ -150,6 +153,14 @@ public struct SearchIndex {
             ranked.append((rank, SearchResult(cheese: page.cheese, matches: matches)))
         }
         return ranked.sorted { $0.rank < $1.rank }.map(\.result)
+    }
+
+    /// The recipes with each word of a query in their names, in name order. The words are
+    /// compared as they are for a cheese.
+    public func recipes(named query: String) -> [Recipe] {
+        let words = FoldedText(folding: query).words
+        guard !words.isEmpty else { return [] }
+        return recipes.filter { words.allSatisfy($0.name.holds) }.map(\.recipe)
     }
 }
 

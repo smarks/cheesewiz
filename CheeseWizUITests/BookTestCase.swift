@@ -15,6 +15,7 @@ class BookTestCase: XCTestCase {
         case recipes
         case regions
         case photos
+        case rated
         /// Not a name the app knows, so that no book can be opened.
         case noSuchBook
     }
@@ -23,6 +24,8 @@ class BookTestCase: XCTestCase {
     var patience: TimeInterval = 60
 
     @MainActor let app = XCUIApplication()
+    /// Whether anything has been pressed since the app was launched.
+    @MainActor private var hasPressed = false
 
     override func setUp() {
         continueAfterFailure = false
@@ -37,10 +40,13 @@ class BookTestCase: XCTestCase {
     /// waits a minute before every press, though the app is at rest. Without animations
     /// there is nothing to count, so a test has them only where it is about a movement: of
     /// the keyboard, of the page under what is typed, of a swipe or of the turned device.
+    ///
+    /// The app opens on Home. Most tests are about a page, and have it open on the page last
+    /// read or, when none was, on page 1; a test about Home or the opening does not.
     @MainActor
     func launch(
         _ fixture: Fixture, inLargestText: Bool = false, savesAtPauses: Bool = true,
-        animates: Bool = false
+        animates: Bool = false, opensAtPage: Bool = true
     ) {
         #if os(iOS)
             // A test that turned the device and then failed leaves it turned, even for the
@@ -52,14 +58,26 @@ class BookTestCase: XCTestCase {
             // Without this the Mac may reopen the windows of an earlier run.
             "-ApplePersistenceIgnoreState", "YES",
         ]
-        if !savesAtPauses { app.launchArguments.append("-endlessTypingPause") }
-        if !animates { app.launchArguments.append("-withoutAnimations") }
+        // Each has a value. One without takes the next name for its value, and the Mac takes
+        // the word that is then left over for a file to open: it shows no window.
+        if opensAtPage { app.launchArguments += ["-opensAtPage", "YES"] }
+        if !savesAtPauses { app.launchArguments += ["-endlessTypingPause", "YES"] }
+        if !animates { app.launchArguments += ["-withoutAnimations", "YES"] }
         if inLargestText {
             app.launchArguments += [
                 "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
             ]
         }
         app.launch()
+        hasPressed = false
+        #if os(macOS)
+            // On a busy Mac it can start behind another app, and then has no window and
+            // takes no cursor.
+            app.activate()
+            wait(until: "the app is in front with its window") {
+                app.state == .runningForeground && app.windows.firstMatch.exists
+            }
+        #endif
     }
 
     // MARK: Parts of a page
@@ -85,16 +103,74 @@ class BookTestCase: XCTestCase {
 
     @MainActor
     func press(_ element: XCUIElement) {
-        if !comesTrue({ element.exists }) {
-            keepScreenshot(named: "Nothing to press")
-            XCTFail("\(element) is not there")
-        }
+        let place = placeAtRest(of: element)
         #if os(macOS)
-            element.click()
+            if let spot = spot(on: element, at: place) { spot.click() } else { element.click() }
         #else
-            element.tap()
+            if place != nil { element.tap() }
         #endif
     }
+
+    @MainActor
+    func doublePress(_ element: XCUIElement) {
+        let place = placeAtRest(of: element)
+        #if os(macOS)
+            if let spot = spot(on: element, at: place) {
+                spot.doubleClick()
+            } else {
+                element.doubleClick()
+            }
+        #else
+            if place != nil { element.doubleTap() }
+        #endif
+    }
+
+    /// Waits until the element stands still. A page that has just opened still moves its rows
+    /// as its pictures and its map come, and a press would land on another. Nil if there is
+    /// none.
+    ///
+    /// On GitHub's Macs the rows of the first page were seen to stand still for a second or
+    /// more, and to move then.
+    @MainActor
+    private func placeAtRest(of element: XCUIElement) -> CGRect? {
+        #if os(macOS)
+            let rest: TimeInterval = hasPressed ? 0 : 2
+        #else
+            let rest: TimeInterval = 0
+        #endif
+        hasPressed = true
+        var place: CGRect?
+        var arrival = Date()
+        let isAtRest = comesTrue {
+            let last = place
+            place = try? element.snapshot().frame
+            guard place != nil, place == last else {
+                arrival = Date()
+                return false
+            }
+            return Date().timeIntervalSince(arrival) >= rest
+        }
+        if !isAtRest {
+            logWhatIsThere()
+            keepScreenshot(named: "Nothing to press")
+            XCTFail("\(element) is not there, or does not stand still")
+        }
+        return place
+    }
+
+    #if os(macOS)
+        /// Where to click an element that does not count as hittable, though the mouse reaches
+        /// it: an AppKit view lies over it, as over the pictures for what is dropped on them.
+        /// Nil for one that does count, or that is out of the window or under one of its bars.
+        @MainActor
+        private func spot(on element: XCUIElement, at place: CGRect?) -> XCUICoordinate? {
+            let window = app.windows["book"].firstMatch.frame
+            guard let place, !element.isHittable, window.contains(CGPoint(x: place.midX, y: place.midY)),
+                (window.minY + 52...window.maxY - 35).contains(place.midY)
+            else { return nil }
+            return element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        }
+    #endif
 
     /// Scrolls a screen up or down until all of this part of it is in sight: clear of the bar
     /// above, of the keyboard, and of the bar at the foot of a cheese's page. What lies under
@@ -120,6 +196,8 @@ class BookTestCase: XCTestCase {
             let step = max(-longest, min(distance, longest))
             #if os(macOS)
                 window.scroll(byDeltaX: 0, deltaY: -step)
+                // The page goes on for a moment after the wheel.
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
             #else
                 // In the page's margin, where a finger presses nothing.
                 let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
@@ -135,7 +213,7 @@ class BookTestCase: XCTestCase {
 
     /// Where what can be pressed ends: at the bar at the foot, if the screen has one, or at
     /// the keyboard over it.
-    @MainActor private var footOfSight: CGFloat {
+    @MainActor var footOfSight: CGFloat {
         var foot = app.windows.firstMatch.frame.maxY
         let bar = button("previous-page")
         if bar.exists { foot = min(foot, bar.frame.minY) }
@@ -163,13 +241,7 @@ class BookTestCase: XCTestCase {
     }
 
     @MainActor
-    func goBack() {
-        #if os(iOS)
-            press(app.navigationBars.buttons["BackButton"].firstMatch)
-        #else
-            press(app.toolbars.buttons["Back"].firstMatch)
-        #endif
-    }
+    func goBack() { press(button("back-button")) }
 
     #if os(iOS)
         @MainActor
@@ -180,15 +252,6 @@ class BookTestCase: XCTestCase {
         }
     #endif
 
-    @MainActor
-    func doublePress(_ element: XCUIElement) {
-        #if os(macOS)
-            element.doubleClick()
-        #else
-            element.doubleTap()
-        #endif
-    }
-
     /// Types once the field has the cursor, and fails if it does not get it.
     @MainActor
     func type(_ text: String, into field: XCUIElement) {
@@ -198,30 +261,83 @@ class BookTestCase: XCTestCase {
 
     @MainActor
     func waitUntilTypingEnds(in field: XCUIElement) {
-        XCTAssertTrue(comesTrue { !hasCursor(field) }, "\(field) kept the cursor")
+        XCTAssertTrue(
+            comesTrue { field.exists && !hasCursor(field) },
+            "\(field) kept the cursor or is gone")
+    }
+
+    /// Whether what has the cursor is the field or lies in it. iOS 26 also finds the prompt of
+    /// an empty field by the field's identifier, and that never has the cursor. On the Mac
+    /// the identifier finds the field alone, and more than the field can say it has it.
+    @MainActor
+    private func hasCursor(_ field: XCUIElement) -> Bool {
+        #if os(macOS)
+            if NSPredicate(format: "hasKeyboardFocus == true").evaluate(with: field) { return true }
+            // Of several entries with a field of this name another can be the first found.
+            // The cursor is meant for the one that is highest on the page.
+            guard let found = try? field.snapshot(), !found.identifier.isEmpty else { return false }
+            let focused = app.descendants(matching: .any).matching(
+                NSPredicate(
+                    format: "identifier == %@ AND hasKeyboardFocus == true", found.identifier)
+            ).firstMatch
+            guard let cursor = try? focused.snapshot() else { return false }
+            return cursor.frame.minY <= found.frame.minY
+        #else
+            return isWhereTheCursorIs(field)
+        #endif
     }
 
     @MainActor
-    private func hasCursor(_ field: XCUIElement) -> Bool {
-        NSPredicate(format: "hasKeyboardFocus == true").evaluate(with: field)
+    private func isWhereTheCursorIs(_ field: XCUIElement) -> Bool {
+        let focused = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
+        // Each read in one look: between two, the cursor can leave, and a question to what is
+        // no longer there ends the test.
+        guard let cursor = try? focused.snapshot(), let place = try? field.snapshot() else {
+            return false
+        }
+        if !place.identifier.isEmpty, cursor.identifier == place.identifier { return true }
+        return place.frame.contains(CGPoint(x: cursor.frame.midX, y: cursor.frame.midY))
+    }
+
+    /// Opens a saved text for typing: at rest it is words, which take no cursor.
+    @MainActor
+    func edit(_ field: XCUIElement) {
+        wait(until: "\(field) is there") { field.exists }
+        press(button("edit-\(field.identifier)"))
+    }
+
+    /// What ends the typing: the check mark in the bar when there is one, which on iOS is found
+    /// before the page, or else the one beside the field. One question for both: as a field
+    /// opens the page is scrolled to it, and the check mark can go from the bar to the field.
+    @MainActor var checkMark: XCUIElement {
+        app.buttons.matching(
+            NSPredicate(format: "identifier == 'editing-done' OR identifier BEGINSWITH 'finish-'")
+        ).firstMatch
     }
 
     /// On iOS the keyboard covers the arrows until it is put away.
     @MainActor
     func endTyping() {
         #if os(iOS)
-            press(button("editing-done"))
+            press(checkMark)
         #endif
     }
 
-    /// iOS gives a text's words as its label, the Mac as its value, and both give those of
-    /// a field as its value.
+    /// iOS gives a text's words as its label, the Mac as its value.
+    @MainActor
+    func words(of text: XCUIElement) -> String {
+        [text.label, text.value as? String ?? ""].joined()
+    }
+
+    /// Both give the words of a field as its value.
     @MainActor
     func expect(_ element: XCUIElement, toRead text: String) {
         let reads = comesTrue {
             element.exists && (element.value as? String == text || element.label == text)
         }
         if reads { return }
+        logWhatIsThere()
         keepScreenshot(named: "Found instead")
         let found = element.exists ? "\(element.label) / \(element.value ?? "")" : "nothing"
         XCTFail("expected “\(text)”, found \(found)")
@@ -230,7 +346,26 @@ class BookTestCase: XCTestCase {
     /// For what the layout has to come to while a keyboard leaves or the device turns.
     @MainActor
     func wait(until description: String, _ condition: () -> Bool) {
-        XCTAssertTrue(comesTrue(condition), "never came true: \(description)")
+        let isTrue = comesTrue(condition)
+        if !isTrue { logWhatIsThere() }
+        XCTAssertTrue(isTrue, "never came true: \(description)")
+    }
+
+    /// Writes what is on the screen into the log, which `tools/gate.sh` lets through: of a run
+    /// on GitHub the log is what there is to read without a download.
+    @MainActor
+    private func logWhatIsThere() {
+        guard let screen = try? app.snapshot() else {
+            print("On screen: nothing can be read")
+            return
+        }
+        var parts: [any XCUIElementSnapshot] = [screen]
+        while let part = parts.popLast() {
+            parts += part.children.reversed()
+            guard !part.identifier.isEmpty, !part.identifier.hasPrefix("_") else { continue }
+            let words = [part.label, part.value as? String ?? ""].joined(separator: " / ")
+            print("On screen: \(part.identifier), \(words.prefix(60)), \(part.frame)")
+        }
     }
 
     /// Looks until the condition holds. On a loaded machine one look can take longer than

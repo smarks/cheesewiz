@@ -348,12 +348,4 @@ struct PhotoImportsTests {
         }
         try await wait { hasEnded }
     }
-
-    private func wait(until isTrue: () -> Bool) async throws {
-        let limit = ContinuousClock.now + .seconds(30)
-        while !isTrue() {
-            try #require(ContinuousClock.now < limit, "what the test waits for did not come")
-            try await Task.sleep(for: .milliseconds(10))
-        }
-    }
 }

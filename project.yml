@@ -60,9 +60,9 @@ targets:
         "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Config/Mac.entitlements
         ENABLE_HARDENED_RUNTIME: YES
       configs:
-        # The cheeses the UI tests open the app with.
+        # The cheeses and the ratings the UI tests open the app with.
         Release:
-          EXCLUDED_SOURCE_FILE_NAMES: FixtureBook.json
+          EXCLUDED_SOURCE_FILE_NAMES: FixtureBook.json FixtureRatings.json
   CheeseWizTests:
     type: bundle.unit-test
     platform: auto

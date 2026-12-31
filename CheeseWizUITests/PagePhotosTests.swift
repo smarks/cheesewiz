@@ -26,8 +26,9 @@ final class PagePhotosTests: BookTestCase {
 
         addFixturePhotos()
         expect(picture, toRead: "Wedge")
-        XCTAssertTrue(refusal.label.contains("“Torn.jpg” was not added."), refusal.label)
-        XCTAssertTrue(refusal.label.contains("damaged"), refusal.label)
+        let reason = words(of: refusal)
+        XCTAssertTrue(reason.contains("“Torn.jpg” was not added."), reason)
+        XCTAssertTrue(reason.contains("damaged"), reason)
         keepScreenshot(named: "Photos added, one refused")
         press(button("photo-refused-dismiss"))
         wait(until: "the refusal is dismissed") { !refusal.exists }
@@ -106,7 +107,7 @@ final class PagePhotosTests: BookTestCase {
         addFixturePhotos()
         XCTAssertTrue(showAll.isEnabled)
         #if os(iOS)
-            XCTAssertTrue(button("editing-done").exists)
+            XCTAssertTrue(checkMark.exists)
         #endif
         type("genkäse", into: nameField)
         expect(nameField, toRead: "Ziegenkäse")

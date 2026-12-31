@@ -41,25 +41,17 @@
             }
         }
 
-        private func captionField(of sheet: NSWindow) throws -> NSTextField {
-            try #require(HostedView.views(NSTextField.self, in: sheet.contentView).first)
-        }
-
-        /// Puts the cursor in the caption, as a click there does.
+        /// Puts the cursor in the caption, by its pencil.
         private func editor(in sheet: NSWindow, of hosted: HostedView) async throws -> NSText {
-            let field = try captionField(of: sheet)
-            sheet.makeFirstResponder(field)
-            try await hosted.wait(until: "the caption has the cursor") {
-                field.currentEditor() != nil
-            }
+            let editor = try await sheet.edit("photo-caption")
             hosted.layOut()
-            return try #require(field.currentEditor())
+            return editor
         }
 
         @Test func theKeysAreForThePhotosFromTheStart() async throws {
             let (hosted, sheet) = try await opened(at: 1)
             defer { hosted.close() }
-            #expect(try captionField(of: sheet).currentEditor() == nil)
+            #expect(HostedView.views(NSTextField.self, in: sheet.contentView).isEmpty)
             for key in [PressedKey.letterX, .space, .enter, .delete] { try sheet.press(key) }
             for (arrow, number) in [
                 (PressedKey.right, 3), (.right, 3), (.left, 2), (.left, 1), (.left, 1), (.right, 2),

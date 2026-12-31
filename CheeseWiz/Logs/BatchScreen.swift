@@ -41,8 +41,7 @@ struct BatchScreen: View {
             confirm: .logDeleteConfirm
         ) {
             isDeleted = true
-            book.screens.removeAll { $0 == .batch(batch) }
-            book.change { try $0.delete(batch) }
+            book.delete(batch)
         }
     }
 }
@@ -59,16 +58,17 @@ private struct BatchFacts: View {
                 LogDate(label: .batchMadeOn, day: book.binding(to: \.dayMade, of: batch))
             }
             LogLine(label: .batchRecipe) { RecipeFollowedField(book: book, batch: batch) }
-            LogLine(label: .batchMilk) {
+            LogLine(label: .batchMilk, stacksFrom: .xxLarge) {
                 TypedText(
                     book: book,
                     text: $batch.milkSource,
                     label: .batchMilk,
                     prompt: .batchMilkPrompt,
+                    identifier: "milk-source",  // not displayed
+                    record: batch.recordIdentifier,
                     field: .milkSource,
                     focus: focus
                 )
-                .accessibilityIdentifier("milk-source")
             }
             LogLine(label: .batchAging, readsLabel: true) { AgingText(batch: batch) }
                 .accessibilityElement(children: .combine)
@@ -97,10 +97,11 @@ private struct BatchVerdict: View {
                 label: .batchVerdict,
                 prompt: .batchVerdictPrompt,
                 lines: 2...10,
+                identifier: "verdict-notes",  // not displayed
+                record: batch.recordIdentifier,
                 field: .verdict,
                 focus: focus
             )
-            .accessibilityIdentifier("verdict-notes")
         }
     }
 

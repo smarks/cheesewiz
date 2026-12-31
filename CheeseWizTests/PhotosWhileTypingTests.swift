@@ -24,6 +24,7 @@
         private struct Typing {
             let owner: PhotoOwner
             let text: () -> String
+            let field: AnyHashable
             let screen: AnyView
         }
 
@@ -32,12 +33,11 @@
             let test = try TestOpenBook(cheeses: "Brie", "Comté")
             let book = test.book
             let typing = try typing(typed, in: test)
-            let window = try UIWindow.showing(typing.screen)
+            let pencil = Pencil()
+            let window = try UIWindow.showing(WithPencil(pencil: pencil, root: typing.screen))
             defer { window.isHidden = true }
-            func field() -> UITextView? { window.all(UITextView.self).first { $0.text == "Firm" } }
-            try await wait { field() != nil }
-            let editor = try #require(field())
-            try await wait { editor.becomeFirstResponder() }
+            let editor = try await pencil.open(typing.field, in: window)
+            #expect(editor.text == "Firm")
             editor.selectedRange = NSRange(location: 2, length: 0)
             let photo = try ChosenPhoto(#require(FixturePhotos.files().first))
             /// How far down the screen the cursor is, once the page and the keyboard stand still.
@@ -90,10 +90,16 @@
             switch typed {
             case .name:
                 book.change { _ in brie.rename(to: "Firm") }
-                return Typing(owner: .cheese(brie), text: { brie.name }, screen: root)
+                return Typing(
+                    owner: .cheese(brie), text: { brie.name }, field: CheesePageField.name,
+                    screen: root
+                )
             case .description:
                 book.change { _ in brie.changeAbout(to: "Firm") }
-                return Typing(owner: .cheese(brie), text: { brie.about }, screen: root)
+                return Typing(
+                    owner: .cheese(brie), text: { brie.about },
+                    field: CheesePageField.description, screen: root
+                )
             case .recipe:
                 let recipe = try #require(book.change { try $0.addRecipe(kind: .dish) })
                 book.change { _ in
@@ -101,18 +107,27 @@
                     recipe.changeIngredients(to: "Firm")
                 }
                 book.open(.recipe(recipe))
-                return Typing(owner: .recipe(recipe), text: { recipe.ingredients }, screen: root)
+                return Typing(
+                    owner: .recipe(recipe), text: { recipe.ingredients },
+                    field: RecipeField.ingredients, screen: root
+                )
             case .tasting:
                 let tasting = try #require(book.change { try $0.addTasting(to: brie) })
                 book.change { _ in tasting.notes = "Firm" }
                 book.open(.tastings(brie))
-                return Typing(owner: .tasting(tasting), text: { tasting.notes }, screen: root)
+                return Typing(
+                    owner: .tasting(tasting), text: { tasting.notes },
+                    field: LogField.tastingNotes(tasting.recordIdentifier), screen: root
+                )
             case .journalNote:
                 let batch = try #require(book.change { try $0.addBatch(to: brie) })
                 let entry = try #require(book.change { try $0.addJournalEntry(to: batch) })
                 book.change { _ in entry.text = "Firm" }
                 book.open(.batch(batch))
-                return Typing(owner: .journalEntry(entry), text: { entry.text }, screen: root)
+                return Typing(
+                    owner: .journalEntry(entry), text: { entry.text },
+                    field: LogField.journalText(entry.recordIdentifier), screen: root
+                )
             case .caption:
                 let photos = try test.addPhotos(
                     "Firm", to: .cheese(brie), picture: .made(width: 400, height: 300)
@@ -121,7 +136,8 @@
                     book: book, cheese: brie, opened: PhotoViewing(photos[0], among: photos)
                 )
                 return Typing(
-                    owner: .cheese(brie), text: { photos[0].caption }, screen: AnyView(page)
+                    owner: .cheese(brie), text: { photos[0].caption },
+                    field: PhotoField.caption, screen: AnyView(page)
                 )
             }
         }

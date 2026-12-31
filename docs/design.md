@@ -8,13 +8,13 @@ This document is the design. The order of work is in [plan.md](plan.md).
 
 ![Wireframe of the Mac cheese page, Contents, search and eight iPhone screens](wireframe.png)
 
-The wireframe's source is [wireframe.html](wireframe.html). It prints as four landscape pages.
+The wireframe's source is [wireframe.html](wireframe.html). It prints as four landscape pages. Home, Contents with its search and the fields that wait for their pencil were drawn later, in [home-wireframe.png](home-wireframe.png) ([source](home-wireframe.html)), and take the place of what the first one shows of them.
 
 ## Decisions
 
 Set by the owner, 2026-12-28:
 
-- **The app opens on a cheese page with a search box**, not on a list, with a table of contents added.
+- **The app opens on a cheese page with a search box**, not on a list, with a table of contents added. (Changed 2026-12-30: it opens on Home; see below.)
 - **A cheese page is a kind of cheese, with a tasting log and a make log beneath it.**
 - **Recipes are of two kinds**: dishes that use the cheese, and cheesemaking recipes.
 - **The make log is a dated journal.** No reminders, no measured readings (pH, temperatures, weights).
@@ -25,10 +25,13 @@ Set by the owner, 2026-12-28:
 - **$0.99 on the App Store, free from GitHub.** This repository is public.
 - **A Tags field on the cheese page**, taking any existing or new tags for a cheese.
 
+Set by the owner, 2026-12-30:
+
+- **The app opens on Home**, a front page with the ratings, in place of the page last read. Home leads on to that page with Continue. An app that was only in the background stays where it was.
+
 Design choices made while working the mockup up, open to change:
 
-- **The table of contents is a Contents page, and the app is treated as a book.** Each cheese is a page; Contents lists them, and every recipe. Navigation is search, Contents, and turning pages.
-- **The app reopens on the page last read**; with none yet, on page 1; with an empty book, on Contents.
+- **The table of contents is a Contents page, and the app is treated as a book.** Each cheese is a page; Contents lists them, and every recipe. Home is the front of the book. Navigation is Home, search, Contents, and turning pages.
 - **Page order is A to Z by name.** Contents can regroup its listing, but the previous and next arrows always turn alphabetically, so "page 9 of 40" has one meaning. Names that begin with no letter come last, as they do in Contents, so a new cheese is the last page until it has a name.
 - **The app has one window**, because it has one book, open at one page: no New Window on the Mac, no second window on iPad. Closing the Mac's window saves and quits the app, and its Dock icon opens it again.
 - **One picker serves all five attributes**, and attribute values are records, not code. A sixth attribute later (rind, age) is a line of configuration, not a schema change.
@@ -55,40 +58,73 @@ Constraints to keep in view:
 
 ## The idea
 
-CheeseWiz is a book of cheeses. Each cheese is a page. The app opens on the page last read, or on page 1 when there is none yet; an empty book opens on Contents. The page last read is remembered on each device by the cheese's record id; if that cheese has since been folded into a keeper the app opens on the keeper, and if it is in Deleted or gone, on page 1. There are three ways to move:
+CheeseWiz is a book of cheeses. Each cheese is a page, and Home is the front. A fresh start opens on Home, whatever is in the book. The page last read is remembered on each device by the cheese's record id, and Continue on Home turns to it; if that cheese has since been folded into a keeper it turns to the keeper, and if it is in Deleted or gone, or no page was read yet, there is no Continue. From Home, and back to it, there are three ways to move:
 
 1. **Search**, top right. Results are rows; picking one returns to the cheese page on that cheese.
-2. **Contents**, the table of contents: every cheese, regroupable, with marks for the ones tasted and made.
+2. **Contents**, the table of contents: every cheese, regroupable, with the stars of the ones rated and marks for the ones tasted and made.
 3. **Turning pages**, with previous and next arrows, A to Z.
 
 Everything a cheese owns hangs off its page: photos, the region map, attributes, tags, recipes, tastings, makes.
 
 ## Screens
 
-Letters match the wireframe.
+Letters match the first wireframe, which was drawn before Home.
+
+### Home
+
+What the reader thinks of the cheeses, where Contents says where they are. It has no controls that arrange it. In order:
+
+- **The name of the book**, how many cheeses it has and how many are rated, tasted and made, and **Continue**, with the name of the page last read.
+- **Your ratings**: every rated cheese, the best first, in the order Contents has them under Rating. A row has the picture, the name, the stars, the number of tastings and the day of the latest, and turns to the page.
+- **Latest tastings**: the five newest of the whole book. One opens the tastings of its cheese.
+- **Not rated yet**: how many, the first three with five stars each to press, those tasted before the others, and a way to them all in Contents. A cheese here turns to its page.
+
+**A star pressed on Home** adds a tasting dated today, and Add notes comes beside it, which opens that tasting with the cursor in its notes. Another star changes the same tasting; the same star takes the rating off and leaves the tasting. The next star adds another if that one was deleted meanwhile. A tasting of today that says nothing yet takes the stars, and none is added. The counts follow at once, and everything else stays where it is, so that nothing moves from under the finger: the cheese keeps its row, and joins Your ratings and Latest tastings when Home is opened anew, from another place, by its button, or by coming back to the app on another day. Back from the tastings is not that.
+
+**With nothing rated**, the ratings say how one is made and offer six familiar cheeses with stars to press; the list is a bundled file, `FamiliarCheeses.json`. Cheeses the reader added come first, one that is not in the book is passed over, and the first pages fill the places left. Under them are the ways to all of them, in Contents and on the Atlas, and beside or below them a few words on how the notebook works. **An empty book** says so, and offers New cheese.
+
+The width decides the arrangement. Three columns of at least 320 points: the ratings in two, the rest in the third. Two: the ratings in both, the rest side by side below. One, as on an iPhone and at the text sizes for accessibility: one part under the other. Home is wider than a page, up to the theme's `widePageWidth`.
+
+In the bar: Contents, search, New cheese and, on iPhone and iPad, Settings.
+
+### Home and Back
+
+Every screen but Home begins its bar with the same two buttons: **Home**, a house, and **Back**, an arrow with the name of the screen it leads to. Back goes to the screen the reader was on before: Contents or the Atlas as it was arranged, the page a search was made from, the recipe a cheese was opened from with the screens under it. Turning pages with the arrows is no step on that way. Home forgets it. A page, recipe or batch deleted meanwhile is passed over. Both buttons save what is being typed; only a new value in a list of Settings waits for Add or Return.
+
+- The name is cut short where the bar is narrow, and on an iPhone's cheese page Home, Back and Contents are symbols only, and Settings is on Home and in Contents. VoiceOver always reads the name.
+- **What lies over a screen** has a Home button at its left, and what closes it is its Back: Done in a picker, Close in the photo viewer, Cancel in the search of an iPhone and when values are merged. The system's own panels, such as the camera, are as the system makes them.
+- **The Mac's Settings window** stands beside the book and has no Home. Its pages have Back.
+- **A saved text is words on the page until its pencil is pressed.** The pencil stands beside every one of them: names, descriptions, recipes, tasting notes, the journal, captions. It opens the field with the cursor behind the last letter, and is then a check mark that ends the typing. The field being typed in has an outline in the accent color, which goes when the typing ends. Leaving it in any other way ends the typing too, and every way saves. The first field of a new cheese, recipe, tasting or journal entry is open from the start. A field that searches, or that adds something, is always open.
+- **Undo stands beside the pencil** while the text differs from what it was when the field was opened, and puts that back, saved. It is then Redo. Each field has one step, forgotten when the page is turned or the screen or panel closed.
+- **On iPhone and iPad the bar has a check mark too, while the field's own is out of sight**, as it is beside a long text, and while a tag is typed, whose field has none. Until then it takes the place of Settings on an iPad's cheese page, and of search and New cheese on that of a narrow iPhone.
 
 ### A / D · Cheese page
 
-- **Name**, free text, edited in place. Beside it, a summary of the logs: average rating, number of tastings, number of makes.
+- **Name**, free text, with its pencil. Beside it, a summary of the logs: average rating, number of tastings, number of makes.
 - **Search box**, top right.
 - **Three thumbnails** down the left, with plus (add from camera, Photos or Files), minus (remove the selected thumbnail) and Show all (opens Photos). Clicking a thumbnail shows it in the image area; double-clicking opens the viewer.
 - **Default image** and **Region map**, side by side. Each has an expand control that makes it fill the whole media area, and collapses it again.
 - **Map**: a pin for every region picked below, framed to show them all, each with the name of its region beside it. Pins too near each other to be told apart, or for their names to be read, are joined into one pin that shows how many regions it stands for; pressing it goes closer until they part, and Show all regions goes back. At the largest text sizes the names stand in a line under the map instead, and name the regions in sight. One map shows half the earth at the most: of regions spread wider than that it shows as many as fit, and names the others under it. Regions on one spot, whose pin never parts, are named there too. A map is made no taller than shows its regions from west to east, so a tall one can leave its page blank below it. Show in Maps opens Apple Maps there.
-- **Description**, free text, scrolling when long.
+- **Description**, free text, shown whole; while it is edited, the field scrolls when long.
 - **Attributes**: Category, Region, Rennet, Milk, Texture. Each is a label and a field of chosen values that opens the picker.
-- **Tags**, beneath the attributes: a field you type into (see Tags field).
+- **Tags**, beneath the attributes: a plus after the last one opens a field you type into (see Tags field).
 - **Recipes**, **Tastings**, **Makes** and **Share** at the bottom. The first three carry their counts.
-- In the toolbar: Contents, the page-turning arrows, New cheese, and the iCloud state.
+- In the toolbar: Home, Back, Contents, the page-turning arrows, New cheese, and the iCloud state.
 
-On iPhone the same elements stack in one column, with these differences: the thumbnails become a strip under the image; the search box becomes a magnifier button that opens the search field; Share and New cheese sit in the top bar; the tags row ends in a "+ tag" control that opens the same typing field; and the iCloud state moves to the foot of Contents. The arrows sit in a bottom bar with "page 9 of 40".
+On iPhone the same elements stack in one column, with these differences: the thumbnails become a strip under the image; the search box becomes a magnifier button that opens the search field; Share and New cheese sit in the top bar; the field for a tag opens on a line of its own; and the iCloud state moves to the foot of Contents. The arrows sit in a bottom bar with "page 9 of 40".
 
 ### B / E · Contents
 
-A page that reads like a book's table of contents: group headings, cheese names, dotted leaders, and a region at the right edge.
+A page that reads like a book's table of contents: group headings, cheese names, dotted leaders, and the stars of each cheese at the right edge, with its region under the name. At the text sizes for accessibility the stars go under the name too.
 
-- **Group by**: A–Z, Category, Region, Milk, Texture, Rennet, Tag. A cheese with two categories is listed under both; a cheese with none is listed under "No category". The same holds for the other groupings. Headings are in name order, with the one for no value last, and a heading with no cheese to show is left out. Under A–Z the headings are the first letters of the names, compared as page order compares them, so Époisses is under E; names that begin with no letter, and cheeses not yet named, share one heading at the end.
+- **One bar stays in sight** while the list scrolls: the search field, Group by and Show as menus that say what is chosen, and List or Atlas. A wide window has it in one line with the title; on an iPhone the field has a line of its own under the title, and the menus show only what is chosen. At the text sizes for accessibility the field alone stays, and the rest scrolls with the list.
+- **The search field** narrows the list where it stands, with the search a cheese page has: a cheese is listed when the search finds it and Show lets it through, under the same headings. Recipes are found by their names, and the pins of the Atlas narrow too. A cheese found by something its entry does not show says where. A line above the list counts ("13 of 40 cheeses match “france”") and has Clear search. The words are part of how Contents is arranged: they are still there after a visit to a page, and a tag pressed on a page opens Contents without them.
+- **Nothing found** is said in place of the list, or of the map, until the search changes. If Show is what hides the cheeses found, it says how many there are and offers Show all cheeses.
+- **Columns**: under each heading the entries fill as many columns of at least 340 points as the page has room for, down the first and then the next: three on a 13-inch iPad on its side, two upright, and one on an upright iPhone and at the text sizes for accessibility.
+- **Group by**: A–Z, Rating, Category, Region, Milk, Texture, Rennet, Tag. A cheese with two categories is listed under both; a cheese with none is listed under "No category". The same holds for the other groupings. Headings are in name order, with the one for no value last, and a heading with no cheese to show is left out. Under A–Z the headings are the first letters of the names, compared as page order compares them, so Époisses is under E; names that begin with no letter, and cheeses not yet named, share one heading at the end.
+- **Group by Rating** goes by the average the cheese's page shows. The headings are 5 stars, 4 to 4½, 3 to 3½, 2 to 2½, 1 to 1½, Tasted, not rated, and Not tasted. Under each the best comes first; of equals, the one tasted most recently, and then page order.
 - **Show**: All, Tasted, Made, Not yet tried. Tasted is at least one tasting, Made at least one batch, and Not yet tried neither.
-- **Marks**: a dot for tasted, a triangle for made; the page you came from is in bold.
+- **Marks**: a dot, where the stars would be, for tasted and not rated; a triangle for made; the page you came from is in bold.
 - **List or Atlas**: Atlas puts the same cheeses on a world map as pins; a pin lists the cheeses from that region. Regions close together share one pin, with the number of regions on it: pressing it goes closer until they part, and Show all regions goes back. Beside the map, or under it where there is no room beside, the same regions stand as a list, each with the number of its cheeses; choosing one there does what pressing its pin does, and brings the pin into sight.
 - **Recipes**, a section after the cheeses: every recipe, A to Z, with its kind and its cheeses. A recipe with no cheese is listed here and nowhere else.
 - **Deleted** at the foot, with a count. It lists deleted cheeses and recipes, each with Restore and Delete permanently.
@@ -274,7 +310,7 @@ Seeding skips whatever is removed.
 
 **The pass** (fold, then apply rule 3) runs after seeding, at launch, on return to the foreground, and after each import where that event is available. Running it twice changes nothing.
 
-**First launch and the empty book.** On a first launch there is no page last read. With sync off, or with no iCloud account, the book is seeded at once, and the app opens on page 1. With sync on and an account, the book starts empty, and an empty book opens on Contents; when the cheeses arrive the app stays on Contents, and does not turn the page on its own. An empty book's Contents shows New cheese and a row offering the starter cheeses, whenever any of them is missing from the book. Choosing it seeds each version the book has no receipt for, with its receipt, so that the seeding that follows the first import does not add them a second time, and then restores the rest. Settings → Starter cheeses lists the starter cheeses that are missing, A to Z, and restores them, one or all: it adds a restoring record for each that was deleted and seeds again any that are gone from the store, using the attribute values the book already holds. A starter photo or attribute removed from one of them earlier stays removed. Restoring a cheese first seeds every starter version up to the cheese's own that the book has no receipt for, each whole and with its receipt, as the row on the empty book does; seeded alone, the later version would bring in an earlier version's value that its cheese is ticked with, and the earlier version would then make that value again.
+**First launch and the empty book.** On a first launch there is no page last read. With sync off, or with no iCloud account, the book is seeded at once, and Home offers familiar cheeses to rate. With sync on and an account, the book starts empty, and Home says so; when the cheeses arrive Home shows them, and the app does not turn to a page on its own. An empty book's Contents shows New cheese and a row offering the starter cheeses, whenever any of them is missing from the book. Choosing it seeds each version the book has no receipt for, with its receipt, so that the seeding that follows the first import does not add them a second time, and then restores the rest. Settings → Starter cheeses lists the starter cheeses that are missing, A to Z, and restores them, one or all: it adds a restoring record for each that was deleted and seeds again any that are gone from the store, using the attribute values the book already holds. A starter photo or attribute removed from one of them earlier stays removed. Restoring a cheese first seeds every starter version up to the cheese's own that the book has no receipt for, each whole and with its receipt, as the row on the empty book does; seeded alone, the later version would bring in an earlier version's value that its cheese is ticked with, and the earlier version would then make that value again.
 
 ## Starter cheeses
 

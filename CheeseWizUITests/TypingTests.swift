@@ -86,14 +86,17 @@
             type("Gouda\n", into: nameField)
             waitUntilTypingEnds(in: nameField)
             scrollIntoReach(rowBelow)
-            gapBelow = rowBelow.frame.minY - descriptionField.frame.maxY
-            // An empty description has room for two.
-            lineHeight = descriptionField.frame.height / 2
-            press(descriptionField)
+            edit(descriptionField)
+            type("", into: descriptionField)
             XCTAssertTrue(
                 comesTrue { heightOfKeyboard > 100 },
                 "no keyboard on the screen: has this simulator seen a hardware keyboard?"
             )
+            // Now that it is a field, and all of it above the keyboard.
+            scrollIntoReach(rowBelow)
+            gapBelow = rowBelow.frame.minY - descriptionField.frame.maxY
+            // An empty description has room for two.
+            lineHeight = descriptionField.frame.height / 2
         }
 
         /// The cursor is on the last line, and that is at the foot of the field.

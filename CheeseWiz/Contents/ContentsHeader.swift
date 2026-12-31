@@ -1,73 +1,88 @@
 import CheeseWizCore
 import SwiftUI
 
-/// The top of Contents: its title, how many cheeses it shows, and how they are arranged.
+/// What the list can be scrolled to, besides its headings.
+enum ContentsPart {
+    case whole
+    /// How many cheeses there are, or why there are none.
+    case summary
+}
+
+/// What stands above the list or the map and scrolls with it: how many cheeses there are, or
+/// why there are none, and what the bar has no room for.
 struct ContentsHeader: View {
     let book: OpenBook
+    let fit: ContentsFit
     @Environment(\.theme) private var theme
 
     var body: some View {
-        let isEmpty = book.snapshot.cheeses.isEmpty
         VStack(alignment: .leading, spacing: 4) {
-            FlowLayout(spacing: 16) {
-                Text(.contentsTitle)
-                    .font(theme.fonts.title)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("page-title")
-                if !isEmpty {
-                    ChoicePills(
-                        title: .contentsLayout,
-                        choices: ContentsArrangement.Layout.allCases,
-                        chosen: book.contents.layout,
-                        name: \.title
-                    ) { book.contents.layout = $0 }
-                }
-            }
-            Text(isEmpty ? .contentsEmpty : count)
-                .quietText()
-                .accessibilityIdentifier("contents-count")
-            if isEmpty {
-                Button(.cheeseNew, action: book.addCheese)
-                    .buttonStyle(PillButtonStyle())
-                    .padding(.top, theme.spacing.gap)
-                    .accessibilityIdentifier("first-cheese-button")
+            if book.snapshot.cheeses.isEmpty {
+                ContentsTitle()
+                Text(.contentsEmpty).quietText().accessibilityIdentifier("contents-count")
+                FirstCheeseButton(book: book).padding(.top, theme.spacing.gap)
             } else {
-                // The Atlas is by region, whatever the list is grouped by.
-                if book.contents.layout == .list {
-                    ChoicePills(
-                        title: .contentsGroupBy,
-                        showsTitle: true,
-                        choices: [.alphabetical] + book.kinds.all.map(ContentsGrouping.kind),
-                        chosen: book.contents.grouping,
-                        name: \.title
-                    ) { book.contents.grouping = $0 }
+                if fit.bar == .fieldOnly {
+                    ContentsTitle()
+                    ContentsControls(book: book, fit: fit)
                 }
-                ChoicePills(
-                    title: .contentsShow,
-                    showsTitle: true,
-                    choices: ContentsFilter.allCases,
-                    chosen: book.contents.filter,
-                    name: \.title
-                ) { book.contents.filter = $0 }
-                if shownCount == 0, let words = book.contents.filter.emptyWords {
-                    Text(words).accessibilityIdentifier("contents-none")
-                }
+                VStack(alignment: .leading, spacing: 4) { summary }.id(ContentsPart.summary)
             }
         }
     }
 
-    private var count: LocalizedStringResource {
-        let all = book.snapshot.cheeses.count
-        // Nil when the cheeses could not be read, which a row below then says.
-        guard book.contents.filter != .all, let shownCount else { return .contentsCount(all) }
-        return .contentsCountShown(shownCount, all)
-    }
-
-    /// A cheese under two headings is one cheese.
-    private var shownCount: Int? {
-        switch book.contentsGroups {
-        case .success(let groups): Set(groups.flatMap(\.rows).map(\.cheese)).count
-        case .failure: nil
+    @ViewBuilder private var summary: some View {
+        switch book.contentsSummary {
+        case .success(let summary):
+            SummaryOfContents(book: book, summary: summary)
+            if let words = summary.wordsForNone {
+                Text(words).accessibilityIdentifier("contents-none")
+            }
+        case .failure:
+            // The cheeses could not be read, which a row below says.
+            let count = LocalizedStringResource.contentsCount(book.snapshot.cheeses.count)
+            SummaryOfContents(book: book, summary: ContentsSummary(words: String(localized: count)))
         }
+    }
+}
+
+private struct SummaryOfContents: View {
+    let book: OpenBook
+    let summary: ContentsSummary
+    @Environment(\.announcer) private var announcer
+
+    var body: some View {
+        FlowLayout(spacing: 8) {
+            if let nothing = summary.nothing {
+                Text(summary.words)
+                    .accessibilityIdentifier("contents-nothing")
+                    // Again when the reason is another, but not for every letter typed.
+                    .onChange(of: nothing, initial: true) { announcer.say(summary.words) }
+            } else {
+                Text(summary.words).quietText().accessibilityIdentifier("contents-count")
+            }
+            Group {
+                if summary.offersAllCheeses {
+                    Button(.contentsShowAllCheeses) { book.contents.filter = .all }
+                        .accessibilityIdentifier("show-all-cheeses")
+                }
+                if summary.offersToClearSearch {
+                    Button(.contentsClearSearch) { book.contents.query = "" }
+                        .accessibilityIdentifier("clear-search")
+                }
+            }
+            .buttonStyle(PillButtonStyle())
+        }
+    }
+}
+
+/// Makes the first page of an empty book, beside the words that say it is empty.
+struct FirstCheeseButton: View {
+    let book: OpenBook
+
+    var body: some View {
+        Button(.cheeseNew, action: book.addCheese)
+            .buttonStyle(PillButtonStyle())
+            .accessibilityIdentifier("first-cheese-button")
     }
 }

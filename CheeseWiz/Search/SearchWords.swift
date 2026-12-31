@@ -15,8 +15,23 @@ struct SearchWords {
     }
 
     /// Where each word of the query was found.
-    var matched: String {
-        String(localized: .searchMatched(result.matches.map(words(for:)).inOneLine))
+    var matched: String { words(for: result.matches) }
+
+    /// The same for an entry of Contents, which shows the name and the regions. Nil when every
+    /// word was found in those.
+    var matchedOutOfSight: String? {
+        let outOfSight = result.matches.filter { match in
+            switch match {
+            case .name: false
+            case .attribute(let value): kinds.kind(forKey: value.kindKey)?.geocodes != true
+            case .description, .recipe, .tasting, .journalEntry: true
+            }
+        }
+        return outOfSight.isEmpty ? nil : words(for: outOfSight)
+    }
+
+    private func words(for matches: [SearchMatch]) -> String {
+        String(localized: .searchMatched(matches.map(words(for:)).inOneLine))
     }
 
     private func words(for match: SearchMatch) -> String {

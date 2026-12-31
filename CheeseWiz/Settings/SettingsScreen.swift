@@ -95,10 +95,9 @@ private struct BookOnThisDevice: View {
 private struct AboutTheApp: View {
     var body: some View {
         let app = Bundle.main.infoDictionary ?? [:]
-        let name = app["CFBundleDisplayName"] as? String ?? ""  // not displayed
         let version = app["CFBundleShortVersionString"] as? String ?? ""  // not displayed
         let build = app["CFBundleVersion"] as? String ?? ""  // not displayed
-        Text(.settingsAboutVersion(name, version, build)).accessibilityIdentifier("app-version")
+        Text(.settingsAboutVersion(Bundle.main.displayName, version, build)).accessibilityIdentifier("app-version")
         Text(.settingsAboutLine)
         WebLink(title: Text(.settingsAboutSource), address: WebAddress.source)
         WebLink(title: Text(.settingsAboutLicense), address: WebAddress.license)

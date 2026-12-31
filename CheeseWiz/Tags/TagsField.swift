@@ -1,17 +1,23 @@
 import CheeseWizCore
 import SwiftUI
 
-/// The tags of a cheese, and the field that adds one. On a narrow page "+ tag" opens the
-/// field on a line of its own, where it stays; elsewhere it stands after the last tag.
+/// The tags of a cheese, and the field that adds one. The plus after the last tag opens it:
+/// on a narrow page on a line of its own, elsewhere in the place of the plus. When the typing
+/// ends with nothing in the field, the plus is back.
 struct TagsField: View {
     let book: OpenBook
     let cheese: Cheese
     let row: CheeseValues.OfKind
     let focus: FocusState<CheesePageField?>.Binding
 
-    @State private var isOpen = false
+    /// From the press of the plus until the field has the cursor.
+    @State private var isOpening = false
+    /// From the Return that ended the typing until the field has the cursor anew. `FocusState`
+    /// can go on saying that the field has it.
+    @State private var isEndedByReturn = false
     @ScaledMetric(relativeTo: .body) private var entryWidth: CGFloat = 160
     @Environment(\.announcer) private var announcer
+    @Environment(\.fieldAwaitingCursor) private var fieldAwaitingCursor
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.theme) private var theme
 
@@ -22,15 +28,22 @@ struct TagsField: View {
                     ForEach(row.values) { tag in
                         TagChip(book: book, cheese: cheese, tag: tag)
                     }
-                    if width != .compact {
-                        entry.frame(width: entryWidth)
-                    } else if !isOpen {
+                    if !isOpen {
                         opener
+                    } else if width != .compact {
+                        entry.frame(width: entryWidth)
+                            // As tall as the plus was, so that nothing below it moves.
+                            #if os(iOS)
+                                .frame(minHeight: FingerTall.height)
+                            #endif
                     }
                 }
-                .contentShape(.rect)
-                .onTapGesture(perform: startTyping)
             }
+            // As tall as the rows above it. It has no shape to be pressed in: that would pass
+            // for the shape of the plus, when it is alone in the row.
+            #if os(iOS)
+                .frame(minHeight: FingerTall.height)
+            #endif
             if offer != nil || (isOpen && width == .compact) {
                 VStack(alignment: .leading, spacing: theme.spacing.gap) {
                     if width == .compact { entry.padding(10).fieldOutline() }
@@ -46,10 +59,9 @@ struct TagsField: View {
                 .id(TagTypingInSight.place)
             }
         }
-        .onChange(of: isOpen) { focus.wrappedValue = .tags }
-        // A phone turned upright again has a narrow page, with what was typed on the wide one.
+        .putCursor(in: .tags, of: focus, when: isOpening)
         .onChange(of: focus.wrappedValue) { _, field in
-            if field == .tags { isOpen = true }
+            if field == .tags { (isOpening, isEndedByReturn) = (false, false) }
         }
         // Not as the text is set: a field given another text than it has just taken goes
         // on showing its own. An input method may yet make other letters of its text.
@@ -65,14 +77,23 @@ struct TagsField: View {
         book.typedTag.flatMap { $0.cheese == cheese && $0.kind == row.kind ? $0 : nil }
     }
 
+    /// What was typed and is no tag yet keeps the field open when the keyboard is put away.
+    private var isOpen: Bool {
+        isOpening || focus.wrappedValue == .tags || typed != nil
+            || fieldAwaitingCursor == AnyHashable(CheesePageField.tags)
+    }
+
     private var offer: TagOffer? { typed == nil ? nil : book.tagOffer }
 
     private var opener: some View {
-        Button(action: startTyping) { Text(.tagsOpen).touchTarget() }
-            .buttonStyle(.plain)
-            .foregroundStyle(theme.colors.accent)
-            .accessibilityLabel(Text(.tagsAdd))
-            .accessibilityIdentifier("open-tag-field")
+        Button {
+            isOpening = true
+        } label: {
+            Image(systemName: "plus").smallSymbol()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(.tagsAdd))
+        .accessibilityIdentifier("open-tag-field")
     }
 
     private var entry: some View {
@@ -94,21 +115,15 @@ struct TagsField: View {
                 .onReturnKey(perform: addTyped)
                 // As that keyboard is taken away the field can hear Return let go once more, and
                 // gives up the cursor. It is to have it back unless Return ended the typing.
-                .onSubmit { if focus.wrappedValue == .tags { focus.wrappedValue = .tags } }
+                .onSubmit {
+                    if focus.wrappedValue == .tags, !isEndedByReturn { focus.wrappedValue = .tags }
+                }
         }
     #else
         private var field: some View {
             TextField(text: text, prompt: Text(verbatim: "")) {}.onSubmit(addTyped)
         }
     #endif
-
-    private func startTyping() {
-        if width == .compact, !isOpen {
-            isOpen = true
-        } else {
-            focus.wrappedValue = .tags
-        }
-    }
 
     private var text: Binding<String> {
         Binding {
@@ -120,7 +135,7 @@ struct TagsField: View {
 
     /// What a comma ends, or Return where that is a line break.
     private func addEnded() {
-        if typed?.isReturnInEmptyField == true { focus.wrappedValue = nil }
+        if typed?.isReturnInEmptyField == true { endTyping() }
         announcer.say(added: book.addTagsEnded())
     }
 
@@ -129,7 +144,17 @@ struct TagsField: View {
     private func addTyped() {
         let endsTyping = typed?.isBlank ?? true
         announcer.say(added: book.addTagByReturn())
-        focus.wrappedValue = endsTyping ? nil : .tags
+        if endsTyping {
+            endTyping()
+        } else {
+            isEndedByReturn = false
+            focus.wrappedValue = .tags
+        }
+    }
+
+    private func endTyping() {
+        isEndedByReturn = true
+        focus.wrappedValue = nil
     }
 
     /// VoiceOver stays with the field, and has to be told what Return is now for.

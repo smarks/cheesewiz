@@ -59,8 +59,13 @@ struct TestBook {
         return photo
     }
 
-    func addTasting(to cheese: Cheese) throws -> Tasting {
-        try book.addTasting(to: cheese)
+    @discardableResult
+    func addTasting(
+        to cheese: Cheese, rated rating: StarRating? = nil, on day: Day = .today
+    ) throws -> Tasting {
+        let tasting = try book.addTasting(to: cheese, on: day)
+        tasting.rating = rating
+        return tasting
     }
 
     func addBatch(to cheese: Cheese, following recipe: Recipe? = nil) throws -> Batch {

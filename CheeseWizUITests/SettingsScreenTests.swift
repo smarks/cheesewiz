@@ -70,9 +70,11 @@ final class SettingsScreenTests: BookTestCase {
             type("\(name)\n", into: field)
             wait(until: "\(name) is in the list") { value("\(name), 0 cheeses").exists }
         }
-        // With nothing in the field Return ends the typing.
+        // With nothing in the field Return ends the typing. On the Mac it never does.
         type("\n", into: field)
-        waitUntilTypingEnds(in: field)
+        #if os(iOS)
+            waitUntilTypingEnds(in: field)
+        #endif
     }
 
     /// By going back and by leaving the app, without Return. A name that another tag has is
@@ -138,6 +140,11 @@ extension BookTestCase {
     @MainActor
     fileprivate func openSettings() {
         #if os(iOS)
+            // The bar of a page has it on an iPad only.
+            wait(until: "a page or Home is open") {
+                button("home-button").exists || button("settings-button").exists
+            }
+            if !button("settings-button").exists { goHome() }
             press(button("settings-button"))
         #else
             app.typeKey(",", modifierFlags: .command)
@@ -172,13 +179,8 @@ extension BookTestCase {
     fileprivate func rename(to typed: String) {
         let field = element("value-name")
         wait(until: "the name is there") { field.exists }
-        #if os(iOS)
-            // In the last letters, from where the cursor goes to the end of the word.
-            field.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-        #else
-            field.click()
-            app.typeKey(.rightArrow, modifierFlags: .command)
-        #endif
+        // The cursor is at the end of the name then.
+        edit(field)
         let count = (field.value as? String)?.count ?? 0
         let delete = XCUIKeyboardKey.delete.rawValue
         type(String(repeating: delete, count: count) + typed, into: field)
@@ -208,6 +210,10 @@ extension BookTestCase {
             goBack()
             wait(until: "Settings is back") { button("theme-plain").exists }
             goBack()
+            wait(until: "a page or Home is back") {
+                button("continue-button").exists || button("next-page").exists
+            }
+            if button("continue-button").exists { press(button("continue-button")) }
         #else
             app.typeKey("w", modifierFlags: .command)
         #endif

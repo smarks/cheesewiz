@@ -167,13 +167,11 @@ public struct BookSnapshot {
         return cheeses[number - 2]
     }
 
-    /// What the app opens on, given the record identifier of the page last read on this
-    /// device: that page, or the keeper it has since been folded into; page 1 when there
-    /// is none, or it is no longer in the book; Contents when the book is empty.
-    public func opening(lastRead identifier: UUID?) -> Opening {
-        guard let first = cheeses.first else { return .contents }
-        let lastRead = identifier.flatMap(cheeseStates.record(withIdentifier:))
-        return .page(lastRead.flatMap(cheeseStates.keeper(of:)) ?? first)
+    /// The page last read on this device, given its record identifier: that page, or the
+    /// keeper it has since been folded into. Nil when none was read yet, and when it is no
+    /// longer in the book.
+    public func page(lastRead identifier: UUID?) -> Cheese? {
+        identifier.flatMap(cheeseStates.record(withIdentifier:)).flatMap(cheeseStates.keeper(of:))
     }
 
     // MARK: Deleted
@@ -217,7 +215,7 @@ public struct BookSnapshot {
     /// The page's summary rating: the mean of its rated tastings, to the half star. Nil
     /// when none of them is rated.
     public func averageRating(of cheese: Cheese) -> AverageRating? {
-        AverageRating(of: tastings(of: cheese).compactMap(\.rating))
+        AverageRating(ofTastings: tastings(of: cheese))
     }
 
     /// The batches a cheese's page lists, the latest made first.
@@ -254,11 +252,4 @@ public struct BookSnapshot {
     public func photos(of entry: JournalEntry) -> [Photo] {
         (entry.photos ?? []).filter(ledger.shows)
     }
-}
-
-/// What the app opens on.
-public enum Opening: Equatable {
-    case page(Cheese)
-    /// The book is empty.
-    case contents
 }

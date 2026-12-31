@@ -78,6 +78,17 @@
             RunLoop.main.run(until: .now)
         }
 
+        /// Types after what is in the field.
+        func type(_ text: String, into field: NSTextField) throws {
+            if field.currentEditor() == nil { window.makeFirstResponder(field) }
+            for letter in text { try press(String(letter), keyCode: 7) }
+        }
+
+        func fields(in view: NSView?) -> [NSTextField] {
+            guard let view else { return [] }
+            return ((view as? NSTextField).map { [$0] } ?? []) + view.subviews.flatMap(fields)
+        }
+
         /// Clicks where the element was when it was read. The second click of two in one place
         /// has a count of two.
         func click(_ element: SpokenElement?, count: Int = 1) throws {

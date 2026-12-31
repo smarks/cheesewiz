@@ -22,7 +22,7 @@ final class Search {
     private var picked: Cheese?
 
     /// Whether anything is typed that could be looked for or said to be missing.
-    var hasQuery: Bool { query.contains { !$0.isWhitespace } }
+    var hasQuery: Bool { !query.asQuery.isEmpty }
 
     /// The row that Return turns to. Nil when nothing was found.
     func pickedCheese(in results: [SearchResult]) -> Cheese? {
@@ -43,6 +43,12 @@ final class Search {
         isOpen = false
         query = ""
     }
+}
+
+extension String {
+    /// What a field for searching has in it, without the spaces around it. Empty when that is
+    /// nothing that could be looked for.
+    var asQuery: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }
 
 extension OpenBook {

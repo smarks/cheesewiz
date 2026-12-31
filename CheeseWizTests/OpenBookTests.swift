@@ -8,31 +8,62 @@ import Testing
 struct OpenBookTests {
     // MARK: Opening
 
-    @Test func aFirstLaunchOpensOnPageOne() throws {
-        let test = try TestOpenBook(cheeses: "Comté", "Brie")
-        #expect(test.book.openName == "Brie")
-        #expect(test.book.lastPage?.name == "Brie")
+    @Test(arguments: [[], ["Comté", "Brie"]])
+    func aFirstLaunchOpensOnHomeWithNoPageToGoOnTo(names: [String]) throws {
+        let test = try TestOpenBook(opensAtPage: false)
+        for name in names { test.book.change { $0.addCheese(named: name) } }
+        let reopened = try test.reopened()
+        #expect(reopened.snapshot.cheeses.count == names.count)
+        #expect(reopened.place == .home)
+        #expect(reopened.lastPage == nil)
+        reopened.returnToLastPage()
+        #expect(reopened.place == .home)
     }
 
-    @Test func theBookReopensOnThePageLastRead() throws {
+    @Test func theBookReopensOnHomeWhichLeadsToThePageLastRead() throws {
         let test = try TestOpenBook(cheeses: "Brie", "Comté", "Edam")
         test.book.turnPage(.next)
         test.book.openContents()
-        #expect(try test.reopened().openName == "Comté")
+        test.book.openHome()
+        let reopened = try test.reopened()
+        #expect(reopened.place == .home)
+        #expect(reopened.lastPage?.name == "Comté")
+        reopened.returnToLastPage()
+        #expect(reopened.openName == "Comté")
     }
 
-    @Test func anEmptyBookOpensOnContents() throws {
-        let test = try TestOpenBook()
-        #expect(test.book.place == .contents)
-        #expect(test.book.lastPage == nil)
+    @Test func aPageLastReadThatWasDeletedIsNotGoneOnTo() throws {
+        let test = try TestOpenBook(cheeses: "Brie", "Comté")
+        try test.records.delete(#require(test.records.snapshot().cheeses.first))
+        try test.records.save()
+        let reopened = try test.reopened()
+        #expect(reopened.pageIdentifiers.count == 1)
+        #expect(reopened.lastPage == nil)
+    }
+
+    @Test func goingHomeSavesWhatWasTypedAndClosesTheScreens() throws {
+        let test = try TestOpenBook(cheeses: "Brie")
+        let brie = try #require(test.book.lastPage)
+        test.book.open(.tastings(brie))
+        test.book.rename(brie, to: "Feta")
+        test.book.openHome()
+        #expect(test.book.place == .home)
+        #expect(test.book.screens.isEmpty)
+        #expect(try test.savedNames() == ["Feta"])
+        #expect(test.book.pageTurn(.next) == .blocked(.noPageOpen))
+
+        test.book.addCheese()
+        test.book.openHome()
+        #expect(test.book.cheeseAwaitingName == nil)
     }
 
     // MARK: Starter cheeses
 
-    @Test func aNewBookIsFilledSavedAndOpensOnPageOne() throws {
-        let test = try TestOpenBook(starterFile: .init())
+    @Test func aNewBookIsFilledSavedAndOpensOnHome() throws {
+        let test = try TestOpenBook(starterFile: .init(), opensAtPage: false)
         #expect(test.book.snapshot.cheeses.count == 40)
-        #expect(test.book.place == test.book.snapshot.cheeses.first.map(Place.page))
+        #expect(test.book.place == .home)
+        #expect(test.book.lastPage == nil)
         #expect(test.book.troubles.isEmpty)
         #expect(try test.saved().count == 40)
     }
@@ -159,8 +190,10 @@ struct OpenBookTests {
         #expect(test.book.place == .page(made))
         #expect(made.name == "")
         #expect(try test.saved().count == 2)
-        #expect(try test.reopened().pageIdentifiers == test.book.pageIdentifiers)
-        #expect(try test.reopened().openName == "")
+        // Its records cannot be read once it is gone.
+        let reopened = try test.reopened()
+        #expect(reopened.pageIdentifiers == test.book.pageIdentifiers)
+        #expect(reopened.lastPage?.name == "")
 
         test.book.fieldTookCursor()
         #expect(test.book.cheeseAwaitingName == nil)
@@ -191,7 +224,7 @@ struct OpenBookTests {
         #expect(book.lastPage == nil)
         #expect(book.snapshot.deletedCheeses.map(\.name) == ["Brie", "Comté", "Edam"])
         #expect(book.troubles.isEmpty)
-        #expect(try test.reopened().place == .contents)
+        #expect(try test.reopened().lastPage == nil)
     }
 
     // MARK: Trouble

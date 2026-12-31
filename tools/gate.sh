@@ -104,6 +104,7 @@ run_simulator_tests() {
 # run_tests <step> <destination> [xcodebuild arguments]
 run_tests() {
     local step="$1" destination="$2" results="build/results/$1.xcresult" old_results
+    local exit_code=0
     shift 2
     # xcodebuild does not write over an old result. macOS empties /tmp by itself.
     if [ -e "$results" ]; then
@@ -112,7 +113,10 @@ run_tests() {
     fi
     # A test that stands still fails after seven minutes. The longest takes a minute and a
     # half on a busy Mac.
-    xcodebuild test -quiet \
+    # Of the many lines it writes, those that say what is wrong and how long a test took:
+    # GitHub keeps no more than the log of a job that runs out of time. A test of Swift
+    # Testing is written when it starts, too: one that stands still has no other line.
+    xcodebuild test \
         -project CheeseWiz.xcodeproj \
         -scheme CheeseWiz \
         -destination "$destination" \
@@ -120,14 +124,19 @@ run_tests() {
         -resultBundlePath "$results" \
         -test-timeouts-enabled YES \
         -default-test-execution-time-allowance 420 \
-        "$@"
+        "$@" 2>&1 \
+        | { grep --line-buffered -E \
+            "^Test Case .*(passed|failed)|^On screen: |^[^ ]+ Test .*(started\.|(passed|failed) after)|: (error|warning): |^(xcodebuild: )?error: |^\*\* " || true; } \
+        || exit_code=$?
     # xcodebuild succeeds when no test matched, so the count is checked too. A skipped
     # test is a check that did not run, and fails the step.
     xcrun xcresulttool get test-results summary --path "$results" \
         | jq --raw-output '
+            (.testFailures[]? | "Failed: \(.testIdentifierString // .testName): \(.failureText)"),
             "\(.result): \(.passedTests) passed, \(.failedTests) failed, \(.skippedTests) skipped",
             if .result == "Passed" and .passedTests > 0 and .skippedTests == 0 then empty
             else error("this step did not pass") end'
+    return "$exit_code"
 }
 
 step_project() { xcodegen generate; }
@@ -153,7 +162,9 @@ step_iphone() {
 step_ipad() {
     run_simulator_tests ipad "$ipad_name" \
         -only-testing:CheeseWizUITests/LaunchTests \
-        -only-testing:CheeseWizUITests/MapUITests
+        -only-testing:CheeseWizUITests/HomeUITests \
+        -only-testing:CheeseWizUITests/MapUITests \
+        -only-testing:CheeseWizUITests/PickerAndTagsTests/testReturnTakesTheRowTheArrowsHaveReached
 }
 
 step_mac() {

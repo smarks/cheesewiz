@@ -5,6 +5,7 @@ import SwiftUI
 struct SearchField: View {
     @Binding var query: String
     let focus: FocusState<Bool>.Binding
+    var prompt: LocalizedStringResource = .searchTitle
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -15,11 +16,15 @@ struct SearchField: View {
                 .submitLabel(.search)
                 .autocorrectionDisabled()
                 .focused(focus)
-                .accessibilityLabel(Text(.searchTitle))
+                .accessibilityLabel(Text(prompt))
                 .accessibilityIdentifier("search-field")
                 // The system's own prompt is fainter than the theme's quiet text.
                 .background(alignment: .leading) {
-                    if query.isEmpty { Text(.searchTitle).quietInk().accessibilityHidden(true) }
+                    if query.isEmpty {
+                        // Smaller where it does not fit, as in the largest text on an iPhone.
+                        Text(prompt).lineLimit(1).minimumScaleFactor(0.5)
+                            .quietInk().accessibilityHidden(true)
+                    }
                 }
             if !query.isEmpty {
                 Button {

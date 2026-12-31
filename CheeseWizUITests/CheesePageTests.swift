@@ -29,6 +29,7 @@ final class CheesePageTests: BookTestCase {
         press(button("next-page"))
         expect(nameField, toRead: "Comté")
         // One word, so this selects the whole name.
+        edit(nameField)
         doublePress(nameField)
         type("Cheddar\n", into: nameField)
         expect(nameField, toRead: "Cheddar")
@@ -36,7 +37,7 @@ final class CheesePageTests: BookTestCase {
 
         press(button("next-page"))
         expect(nameField, toRead: "Mozzarella di Bufala Campana")
-        press(descriptionField)
+        edit(descriptionField)
         type("Best the day it is made.", into: descriptionField)
         keepScreenshot(named: "Typing")
         endTyping()
@@ -69,7 +70,8 @@ final class CheesePageTests: BookTestCase {
         func testReturnInsideANameEndsTheTypingAndAddsNothing() {
             launch(.cheeses)
             expect(nameField, toRead: "Brie de Meaux")
-            doublePress(nameField)
+            edit(nameField)
+            nameField.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).doubleTap()
             type("Brie\n", into: nameField)
             waitUntilTypingEnds(in: nameField)
             XCTAssertEqual(nameField.value as? String, "Brie de Meaux")
@@ -103,7 +105,7 @@ final class CheesePageTests: BookTestCase {
     @MainActor
     func testAFailedSaveIsShownAndCanBeAnsweredInTheLargestText() {
         launch(.fullDisk, inLargestText: true, animates: true)
-        press(nameField)
+        edit(nameField)
         type("s\n", into: nameField)
         expectRoomForTheTroubleAndThePage(named: "Trouble upright")
         press(button("trouble-remedy"))
@@ -171,15 +173,15 @@ final class CheesePageTests: BookTestCase {
         XCTAssertEqual(
             entries.map { $0.value as? String ?? "" },
             [
-                "Île-de-France; tasted",
-                "Jura, France; tasted; made; the page you came from",
-                "Campania; Lazio; Puglia; tasted; made",
-                "Occitanie",
+                "Île-de-France; Rated 5 out of 5",
+                "Jura, France; Rated 4 out of 5; made; the page you came from",
+                "Campania; Lazio; Puglia; Rated 4.5 out of 5; made",
+                "Occitanie; not tasted",
             ]
         )
         keepScreenshot(named: "Contents")
 
-        press(button("back-to-page"))
+        goBack()
         expect(nameField, toRead: "Comté")
         press(button("contents-button"))
         press(app.buttons["Roquefort"].firstMatch)

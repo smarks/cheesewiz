@@ -18,13 +18,17 @@ protocol LogEntry: AnyObject {
 struct LogEditing {
     /// An entry for the page to scroll to.
     var entryToShow: UUID?
-    /// An entry just added, until its first field has taken the cursor.
-    fileprivate var added: UUID?
+    /// An entry that is to have the cursor and which of its fields, until one has taken it.
+    fileprivate var awaitingCursor: (entry: UUID, field: LogField)?
     var question: Question?
 
     mutating func begin(_ entry: some LogEntry) {
-        added = entry.recordIdentifier
-        entryToShow = entry.recordIdentifier
+        begin(entry.recordIdentifier, in: entry.firstField)
+    }
+
+    mutating func begin(_ entry: UUID, in field: LogField) {
+        awaitingCursor = (entry, field)
+        entryToShow = entry
     }
 }
 
@@ -41,23 +45,25 @@ struct LogEntries<Entry: LogEntry, Beside: View, Fields: View>: View {
 
     var body: some View {
         LogList(entries: entries, identifier: \.recordIdentifier) { entry in
-            RowOrStack(spacing: theme.spacing.gap) {
-                FlowLayout(spacing: theme.spacing.gap) {
-                    LogDate(label: .logDate, day: day(of: entry))
-                    beside(entry)
+            VStack(alignment: .leading, spacing: theme.spacing.gap) {
+                RowOrStack(spacing: theme.spacing.gap) {
+                    FlowLayout(spacing: theme.spacing.gap) {
+                        LogDate(label: .logDate, day: day(of: entry))
+                        beside(entry)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    deleteButton(for: entry)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                deleteButton(for: entry)
+                fields(entry)
             }
             .putCursor(
-                in: entry.firstField,
+                in: editing.awaitingCursor?.field ?? entry.firstField,
                 of: focus,
-                when: editing.added == entry.recordIdentifier
+                when: editing.awaitingCursor?.entry == entry.recordIdentifier
             )
-            fields(entry)
         }
         .onChange(of: focus.wrappedValue) { _, field in
-            if field != nil { editing.added = nil }
+            if field != nil { editing.awaitingCursor = nil }
         }
     }
 

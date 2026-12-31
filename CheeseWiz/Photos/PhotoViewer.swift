@@ -29,7 +29,9 @@ extension View {
     ) -> some View {
         // However it is closed: on the Mac, Escape in the caption does not press its button.
         onChange(of: viewing.wrappedValue == nil) { _, isClosed in
-            if isClosed { book.saveEdits() }
+            guard isClosed else { return }
+            book.saveEdits()
+            book.textUndos.forget(PhotoField.caption)
         }
         #if os(macOS)
             .sheet(item: viewing) { viewing in
@@ -63,9 +65,8 @@ struct PhotoViewer: View {
     let photos: [Photo]
     @Bindable var viewing: PhotoViewing
     @State private var isWide = false
-    @FocusState private var isTyping: Bool
+    @FocusState private var focus: PhotoField?
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -78,7 +79,7 @@ struct PhotoViewer: View {
             layout {
                 pictures.frame(maxWidth: .infinity, maxHeight: .infinity)
                 if let index {
-                    PhotoFacts(book: book, photo: photos[index], isWide: isWide, focus: $isTyping)
+                    PhotoFacts(book: book, photo: photos[index], isWide: isWide, focus: $focus)
                         .id(viewing.current)
                 }
             }
@@ -86,14 +87,18 @@ struct PhotoViewer: View {
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isWide = $0 }
         .background { Rectangle().fill(theme.colors.paper).ignoresSafeArea() }
         #if os(macOS)
-            // The arrows are for the photos until the caption is clicked.
+            // The arrows are for the photos until the caption's pencil is pressed.
             .background { OpeningFocus() }
         #endif
         .font(theme.fonts.body)
         .foregroundStyle(theme.colors.ink)
         .tint(theme.colors.accent)
-        .onChange(of: isTyping) { if !isTyping { book.saveEdits() } }
-        .onChange(of: viewing.current) { book.saveEdits() }
+        .onChange(of: focus) { if focus == nil { book.saveEdits() } }
+        .onChange(of: viewing.current) {
+            book.saveEdits()
+            // Or the caption of the next photo takes the cursor, and is open.
+            focus = nil
+        }
         .onChange(of: photos.map(\.recordIdentifier)) { before, now in
             if !now.contains(viewing.current) { leavePhoto(standingIn: before, for: now) }
         }
@@ -101,22 +106,51 @@ struct PhotoViewer: View {
 
     // MARK: Moving between the photos
 
+    /// The word Close gives way to a cross where the two sides do not fit beside each other
+    /// with it, and in large text one stands above the other.
     private func bar(index: Int?) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                waysOut(isWorded: true)
+                Spacer(minLength: 0)
+                arrows(index: index)
+            }
+            HStack(spacing: 8) {
+                waysOut(isWorded: false)
+                Spacer(minLength: 0)
+                arrows(index: index)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                waysOut(isWorded: false)
+                arrows(index: index)
+            }
+        }
+        .buttonStyle(PillButtonStyle())
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, theme.spacing.pageMargin.width)
+        .padding(.vertical, 4)
+    }
+
+    private func waysOut(isWorded: Bool) -> some View {
         HStack(spacing: 8) {
+            HomeOnCover(book: book) { dismiss() }
             Button {
                 dismiss()
             } label: {
-                // The word would break in two beside the arrows.
-                if typeSize.isAccessibilitySize {
-                    Image(systemName: "xmark")
+                if isWorded {
+                    Text(.photosClose).lineLimit(1)
                 } else {
-                    Text(.photosClose)
+                    Image(systemName: "xmark")
                 }
             }
             .keyboardShortcut(.cancelAction)
             .accessibilityLabel(Text(.photosClose))
             .accessibilityIdentifier("close-viewer")
-            Spacer()
+        }
+    }
+
+    private func arrows(index: Int?) -> some View {
+        HStack(spacing: 8) {
             if let index, photos.count > 1 {
                 arrow(.previous, to: index - 1)
                 Text(.photosPosition(index + 1, photos.count))
@@ -127,9 +161,6 @@ struct PhotoViewer: View {
                 arrow(.next, to: index + 1)
             }
         }
-        .buttonStyle(PillButtonStyle())
-        .padding(.horizontal, theme.spacing.pageMargin.width)
-        .padding(.vertical, 4)
     }
 
     /// Disabled at either end, which "1 of 5" between the two arrows explains.
@@ -144,8 +175,13 @@ struct PhotoViewer: View {
             .labelStyle(.iconOnly)
         }
         .disabled(!photos.indices.contains(index))
-        // The caption takes the arrow keys first while it has the cursor.
-        .keyboardShortcut(direction == .previous ? .leftArrow : .rightArrow, modifiers: [])
+        // Not while the caption has the cursor: the Mac gives a key to the buttons first.
+        .keyboardShortcut(
+            focus == nil
+                ? KeyboardShortcut(
+                    direction == .previous ? .leftArrow : .rightArrow, modifiers: [])
+                : nil
+        )
         .accessibilityIdentifier(direction == .previous ? "previous-photo" : "next-photo")
     }
 
@@ -156,7 +192,7 @@ struct PhotoViewer: View {
         else { return }
         let other = direction == .previous ? index - 1 : index + 1
         guard photos.indices.contains(other) else { return }
-        isTyping = false
+        focus = nil
         withAnimation { viewing.current = photos[other].recordIdentifier }
     }
 

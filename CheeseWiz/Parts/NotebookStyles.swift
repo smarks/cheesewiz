@@ -10,10 +10,33 @@ extension View {
 
     /// The one column of a page: its margins, its greatest width, and its place in a wider
     /// window.
-    func pageColumn() -> some View { modifier(PageColumn()) }
+    func pageColumn(upTo width: KeyPath<Theme.Spacing, CGFloat> = \.pageWidth) -> some View {
+        modifier(PageColumn(width: width))
+    }
 
-    /// The thin outline of a field.
-    func fieldOutline() -> some View { modifier(FieldOutline()) }
+    /// The thin outline of a field. While the reader types in it, it is stronger and in the
+    /// accent color, so that the end of the typing is seen even where no keyboard goes.
+    func fieldOutline(isEdited: Bool = false) -> some View {
+        modifier(FieldOutline(isEdited: isEdited))
+    }
+
+    /// The same for words that have no outline at rest. It takes no room, so nothing moves.
+    func outlinedWhileEdited(_ isEdited: Bool) -> some View {
+        overlay {
+            if isEdited {
+                Rectangle().hidden().fieldOutline(isEdited: true)
+                    .padding(-6).allowsHitTesting(false)
+            }
+        }
+    }
+
+    /// The symbol of a small round button beside what it works on. Filled, it is the one that
+    /// ends what is going on there.
+    func smallSymbol(isFilled: Bool = false) -> some View {
+        modifier(SmallSymbol(isFilled: isFilled))
+            // Two of them stand side by side on the narrowest phone in the largest text.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
 
     /// Room around a small control for a finger. A pointer needs none.
     func touchTarget() -> some View {
@@ -43,26 +66,66 @@ private struct QuietInk: ViewModifier {
 }
 
 private struct PageColumn: ViewModifier {
+    let width: KeyPath<Theme.Spacing, CGFloat>
     @Environment(\.theme) private var theme
 
     func body(content: Content) -> some View {
         content
             .padding(.horizontal, theme.spacing.pageMargin.width)
             .padding(.vertical, theme.spacing.pageMargin.height)
-            .frame(maxWidth: theme.spacing.pageWidth, alignment: .leading)
+            .frame(maxWidth: theme.spacing[keyPath: width], alignment: .leading)
             .frame(maxWidth: .infinity)
             .modifier(CursorInSight())
     }
 }
 
+extension Theme.Spacing {
+    /// What a column up to `widePageWidth` leaves between its margins in a window.
+    func widePageRoom(in width: CGFloat) -> CGFloat {
+        min(width, widePageWidth) - 2 * pageMargin.width
+    }
+}
+
 private struct FieldOutline: ViewModifier {
+    let isEdited: Bool
     @Environment(\.theme) private var theme
 
     func body(content: Content) -> some View {
         content.overlay {
             RoundedRectangle(cornerRadius: theme.shapes.cornerRadius)
-                .strokeBorder(theme.colors.outline)
+                .strokeBorder(
+                    isEdited ? theme.colors.accent : theme.colors.outline,
+                    lineWidth: isEdited ? 2 : 1
+                )
         }
+    }
+}
+
+private struct SmallSymbol: ViewModifier {
+    let isFilled: Bool
+    @ScaledMetric private var size: CGFloat = {
+        #if os(iOS)
+            30
+        #else
+            22
+        #endif
+    }()
+    @Environment(\.theme) private var theme
+
+    func body(content: Content) -> some View {
+        content
+            .font(theme.fonts.caption)
+            .imageScale(.large)
+            .foregroundStyle(isFilled ? theme.colors.paper : theme.colors.ink)
+            .frame(width: size, height: size)
+            .background {
+                if isFilled {
+                    Circle().fill(theme.colors.accent)
+                } else {
+                    Circle().strokeBorder(theme.colors.outline)
+                }
+            }
+            .touchTarget()
     }
 }
 

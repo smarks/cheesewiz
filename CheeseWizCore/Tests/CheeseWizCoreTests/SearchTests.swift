@@ -30,6 +30,21 @@ struct SearchTests {
         #expect(try search("époisses").map(\.cheese) == [plain])
     }
 
+    /// By the name alone, whatever a recipe has in it and whether a cheese has it or not.
+    @Test func recipesAreFoundByTheWordsOfTheirNamesInNameOrder() throws {
+        let gratin = try book.addRecipe(named: "Gratin d’Époisses", kind: .dish)
+        let fondue = try book.addRecipe(named: "Fondue, Époisses", kind: .dish)
+        fondue.changeSteps(to: "Grate")
+        let brie = book.addCheese(named: "Brie")
+        try book.link(fondue, to: brie)
+        let index = try SearchIndex(book.snapshot())
+        #expect(index.recipes(named: "epoisses") == [fondue, gratin])
+        #expect(index.recipes(named: "ÉPOISSES gratin") == [gratin])
+        for query in ["grate", "brie", "fondue gratin", "", " ,"] {
+            #expect(index.recipes(named: query) == [], "\(query)")
+        }
+    }
+
     @Test func aQueryWithNoWordInItFindsNothing() throws {
         book.addCheese(named: "Comté")
         for query in ["", "   ", "\n", "\u{200B}"] {

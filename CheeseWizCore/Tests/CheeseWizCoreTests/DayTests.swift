@@ -132,6 +132,12 @@ struct DayTests {
 
     // MARK: What is stored
 
+    @Test func aBriefDateHasItsYearOnlyWhenThatIsNotThisYear() throws {
+        let newYearsEve = try day("2026-12-31")
+        #expect(!newYearsEve.formattedBriefly(today: try day("2026-01-01")).contains("2026"))
+        #expect(newYearsEve.formattedBriefly(today: newYearsEve.advanced(by: 1)).contains("2026"))
+    }
+
     @Test func aRecordStoresNoonInGMT() throws {
         #expect(try day("2026-10-03").stored == Self.moment("2026-10-03 12:00", in: .gmt))
     }

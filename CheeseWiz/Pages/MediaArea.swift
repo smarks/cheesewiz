@@ -153,9 +153,7 @@ struct MediaArea: View {
 
     /// Still while it stands beside the picture or under it, so that a drag scrolls the page.
     private func map(isStill: Bool) -> some View {
-        let regions = book.snapshot.values(tickedOn: cheese).filter { value in
-            book.kinds.kind(forKey: value.kindKey)?.geocodes == true
-        }
+        let regions = book.regions(of: cheese)
         return RegionMap(
             regions: regions.compactMap(MappedRegion.init),
             unplaced: regions.filter { $0.place == nil }.map(\.name),

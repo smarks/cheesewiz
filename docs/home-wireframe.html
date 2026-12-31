@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CheeseWiz wireframe: Home, Contents, fields</title>
+<style>
+:root{--paper:#FBF6E9;--desk:#EDE6D3;--ink:#2E2A24;--soft:#8A7F68;--rule:#CFC4A8;--edge:#BFB399;--rind:#C8871E;--chip:#F3E2B8;--chipink:#6B4A0E;--ph:#EFE7D2;--pale:#DDD2B6}
+*{box-sizing:border-box}
+body{margin:0;padding:32px;background:var(--desk);color:var(--ink);font:13px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;width:1368px}
+h1,h2,.serif,.sec{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-weight:600}
+h1{font-size:26px;margin:0 0 2px}
+h2{font-size:16px;margin:0 0 8px}
+.sub{color:var(--soft);margin:0 0 6px;max-width:1040px}
+.win{background:var(--paper);border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+.tb{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rule)}
+.btn{border:1px solid var(--edge);border-radius:14px;padding:2px 10px;font-size:12px;background:#FFFDF6;white-space:nowrap}
+.btn.on{background:var(--chip);border-color:var(--rind);color:var(--chipink)}
+.ph{background:var(--ph);border:1px dashed #B9AD92;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:11px;text-align:center}
+.th{width:28px;height:28px;flex:none}
+.f{border:1px solid var(--rule);border-radius:6px;padding:3px 8px;min-height:26px;display:flex;gap:5px;align-items:center;background:#FFFDF6;font-size:12px}
+.chip{background:var(--chip);color:var(--chipink);border-radius:10px;padding:1px 8px;font-size:11px;white-space:nowrap}
+.lab{color:var(--soft);font-size:11px}
+.n{display:inline-flex;width:17px;height:17px;border-radius:50%;background:var(--rind);color:#fff;font-size:10px;font-weight:600;align-items:center;justify-content:center;flex:none}
+.grid{display:grid;gap:8px}
+.shot{display:grid;grid-template-columns:900px 1fr;gap:28px;margin-bottom:30px;align-items:start}
+.pad{padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.phone{background:var(--paper);border:1px solid var(--edge);border-radius:26px;padding:14px 12px;display:flex;flex-direction:column;gap:7px}
+.bar{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:6px}
+.lnk{color:var(--rind)}
+.row{display:flex;align-items:center;gap:8px;min-width:0}
+.row>span:first-child,.nm{min-width:0}
+.lead{flex:1;border-bottom:1px dotted #B9AD92;height:10px;min-width:12px}
+.sec{font-size:14px;border-bottom:1px solid var(--rule);padding-bottom:2px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec .lab,.sec .lnk{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;font-weight:400;font-size:11px}
+.card{border:1px solid var(--rule);border-radius:8px;padding:6px 8px;background:#FFFDF6;font-size:12px}
+.c2{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+.c3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 22px}
+.hr{display:flex;align-items:center;gap:8px;padding:4px 0;min-width:0}
+.cr{padding:3px 0}
+.st{position:relative;display:inline-block;color:var(--pale);font-size:13px;white-space:nowrap;flex:none;line-height:1.2}
+.st::after{content:"★★★★★";position:absolute;left:0;top:0;width:var(--w);overflow:hidden;color:var(--rind)}
+.tap{font-size:16px;letter-spacing:2px;white-space:nowrap;flex:none;line-height:1}
+.ic{display:inline-flex;width:24px;height:24px;border:1px solid var(--edge);border-radius:50%;align-items:center;justify-content:center;font-size:15px;line-height:1;background:#FFFDF6;flex:none}
+.ic.go{background:var(--rind);border-color:var(--rind);color:#fff}
+.mk{color:var(--soft);font-size:10px}
+ol{margin:0;padding:0;list-style:none}
+ol li{display:flex;gap:8px;margin-bottom:8px}
+</style></head><body>
+
+<h1>CheeseWiz wireframe: Home, Contents, and fields that wait for the pencil</h1>
+<p class="sub">30 December 2026. For issues 43 and 44 and the read-only fields. Drawn in the manner of the app's own wireframe: dashed boxes stand for pictures, yellow is a chosen value, numbered dots match the notes beside a screen. The cheese names are from the 40 starter cheeses. <b>Every rating, date, region, tasting note and recipe drawn here is a made-up example.</b></p>
+<p class="sub" style="margin-bottom:22px">How the places connect: Home ⇄ Contents ⇄ a cheese page, and Home → a cheese page. The page arrows turn among cheese pages only, A to Z, as now. Every screen but Home has Home and Back at the left of its bar. Back names the screen you were on before and goes there; Tastings, recipes and the other screens have both too.</p>
+
+<h2>A · Home on an iPad held sideways, with ratings. The app opens here</h2>
+<div class="shot">
+<div class="win">
+  <div class="tb"><span class="btn">☰ Contents</span><span class="n">1</span><span style="flex:1"></span><div class="f" style="width:220px;color:var(--soft)">⌕ Search</div><span class="btn">+ New cheese</span><span class="btn">⚙</span></div>
+  <div class="pad">
+    <div class="row" style="justify-content:space-between">
+      <div class="row" style="align-items:baseline"><span class="serif" style="font-size:24px">CheeseWiz</span><span class="lab">40 cheeses · 16 rated · 18 tasted · 2 made</span></div>
+      <div class="row"><span class="n">2</span><span class="btn">Continue: Brie de Meaux ›</span></div>
+    </div>
+    <div class="grid" style="grid-template-columns:2fr 1fr;gap:24px;align-items:start">
+      <div>
+        <div class="sec"><span>Your ratings <span class="n">3</span></span><span class="lab">best first · average of each cheese's tastings</span></div>
+        <div class="c2">
+          <div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Brie de Meaux</div><div class="lab">2 tastings · Dec 21</div></div><span class="lead"></span><span class="st" style="--w:100%">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Parmigiano Reggiano</div><div class="lab">1 tasting · Nov 2</div></div><span class="lead"></span><span class="st" style="--w:100%">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Comté</div><div class="lab">3 tastings · Dec 14</div></div><span class="lead"></span><span class="st" style="--w:90%">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Humboldt Fog</div><div class="lab">2 tastings · Oct 9</div></div><span class="lead"></span><span class="st" style="--w:90%">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Gruyère</div><div class="lab">2 tastings · Sep 30</div></div><span class="lead"></span><span class="st" style="--w:90%">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Roquefort</div><div class="lab">1 tasting · Dec 24</div></div><span class="lead"></span><span class="st" style="--w:80%">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Tomme de Savoie</div><div class="lab">2 tastings · Dec 20</div></div><span class="lead"></span><span class="st" style="--w:80%">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Manchego</div><div class="lab">1 tasting · Aug 17</div></div><span class="lead"></span><span class="st" style="--w:80%">★★★★★</span></div>
+          </div>
+          <div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Cheddar</div><div class="lab">4 tastings · Dec 2</div></div><span class="lead"></span><span class="st" style="--w:70%">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Époisses</div><div class="lab">1 tasting · Nov 28</div></div><span class="lead"></span><span class="st" style="--w:70%">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Stilton</div><div class="lab">2 tastings · Nov 11</div></div><span class="lead"></span><span class="st" style="--w:70%">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Gouda</div><div class="lab">1 tasting · Oct 3</div></div><span class="lead"></span><span class="st" style="--w:60%">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Morbier</div><div class="lab">1 tasting · Sep 12</div></div><span class="lead"></span><span class="st" style="--w:60%">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Raclette</div><div class="lab">1 tasting · Feb 8</div></div><span class="lead"></span><span class="st" style="--w:60%">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Havarti</div><div class="lab">1 tasting · Jul 4</div></div><span class="lead"></span><span class="st" style="--w:50%">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm"><div>Limburger</div><div class="lab">1 tasting · May 19</div></div><span class="lead"></span><span class="st" style="--w:30%">★★★★★</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <div class="sec"><span>Latest tastings <span class="n">4</span></span></div>
+        <div class="card"><div><b>Dec 24</b> · Roquefort <span class="st" style="--w:80%">★★★★★</span></div><div class="lab">Salty, sheepy, better with pear.</div></div>
+        <div class="card"><div><b>Dec 21</b> · Brie de Meaux <span class="st" style="--w:100%">★★★★★</span></div><div class="lab">Ripe to the center. Mushroom, cream.</div></div>
+        <div class="card"><div><b>Dec 20</b> · Tomme de Savoie <span class="st" style="--w:80%">★★★★★</span></div><div class="lab">Earthy rind, mild paste.</div></div>
+        <div class="sec" style="margin-top:6px"><span>Not rated yet · 24 <span class="n">5</span></span><span class="lnk">All 24 in Contents ›</span></div>
+        <div class="hr"><span class="nm" style="flex:1">Camembert de Normandie <span class="mk">●</span></span><span class="tap">☆☆☆☆☆</span></div>
+        <div class="hr"><span class="nm" style="flex:1">Feta</span><span class="tap">☆☆☆☆☆</span></div>
+        <div class="hr"><span class="nm" style="flex:1">Gorgonzola</span><span class="tap">☆☆☆☆☆</span></div>
+        <div class="lab">Press a star to rate. ● tasted, not rated.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<ol>
+  <li><span class="n">1</span><span>The bar: Contents, the same search box a cheese page has, New cheese, Settings. Home has no back button and no page number; it is the front of the book.</span></li>
+  <li><span class="n">2</span><span>Continue turns to the page last read. It is there only when there is such a page.</span></li>
+  <li><span class="n">3</span><span>Every rated cheese, best first. The stars are the average of the cheese's rated tastings, to the half star, the same figure its page shows beside the name. Under the name: how many tastings, and the day of the latest. Pressing a row turns to that page. Forty rated cheeses are twenty rows a column.</span></li>
+  <li><span class="n">4</span><span>The five newest tastings (three drawn), each with its own stars and the start of its notes. Pressing one opens that cheese's Tastings.</span></li>
+  <li><span class="n">5</span><span>Three cheeses not yet rated, with stars to press: those tasted and not rated first. A pressed star adds a tasting dated today. The row stays where it is until Home is opened again. All 24 opens Contents grouped by rating, at Not rated.</span></li>
+  <li><span class="n" style="background:var(--soft)">↕</span><span>iPad upright: block 3 across the whole width in two columns; blocks 4 and 5 side by side under it. At the largest text sizes: one column, as on the iPhone (screen C).</span></li>
+</ol>
+</div>
+
+<h2>B · The same page with nothing rated yet: what a new book shows first</h2>
+<div class="shot">
+<div class="win">
+  <div class="tb"><span class="btn">☰ Contents</span><span style="flex:1"></span><div class="f" style="width:220px;color:var(--soft)">⌕ Search</div><span class="btn">+ New cheese</span><span class="btn">⚙</span></div>
+  <div class="pad">
+    <div class="row" style="align-items:baseline"><span class="serif" style="font-size:24px">CheeseWiz</span><span class="lab">40 cheeses · none rated yet</span></div>
+    <div class="grid" style="grid-template-columns:2fr 1fr;gap:24px;align-items:start">
+      <div>
+        <div class="sec"><span>Your ratings <span class="n">1</span></span></div>
+        <div style="margin:6px 0 4px">Nothing is rated yet. Press a star beside a cheese you know, and it is listed here.</div>
+        <div class="c2">
+          <div>
+            <div class="hr"><span class="ph th"></span><div class="nm" style="flex:1"><div>Cheddar <span class="n">3</span></div><div class="lab">Tasting added today · <span class="lnk">Add notes ›</span></div></div><span class="st" style="--w:80%;font-size:16px;letter-spacing:2px">★★★★★</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm" style="flex:1"><div>Brie de Meaux</div><div class="lab">Brie, France</div></div><span class="tap">☆☆☆☆☆</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm" style="flex:1"><div>Mozzarella di Bufala Campana</div><div class="lab">Campania, Italy</div></div><span class="tap">☆☆☆☆☆</span></div>
+          </div>
+          <div>
+            <div class="hr"><span class="ph th"></span><div class="nm" style="flex:1"><div>Parmigiano Reggiano <span class="n">2</span></div><div class="lab">Emilia-Romagna, Italy</div></div><span class="tap">☆☆☆☆☆</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm" style="flex:1"><div>Gouda</div><div class="lab">South Holland, Netherlands</div></div><span class="tap">☆☆☆☆☆</span></div>
+            <div class="hr"><span class="ph th"></span><div class="nm" style="flex:1"><div>Feta</div><div class="lab">Greece</div></div><span class="tap">☆☆☆☆☆</span></div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px"><span class="n">4</span><span class="btn">Browse all 40 in Contents</span><span class="btn">See them on the Atlas</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <div class="sec"><span>How the notebook works</span></div>
+        <div>Each cheese is a page. Open one to read about it and to add photos, tags and recipes.</div>
+        <div>A rating belongs to a tasting: the day, where you bought it, your notes. A cheese's stars are the average of its tastings.</div>
+        <div>The 40 cheeses came with the book. Delete any you do not want, and add your own with New cheese.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<ol>
+  <li><span class="n">1</span><span>The ratings block is not left as an empty box: it holds the way to a first rating. Once one cheese is rated, Home is screen A the next time it is opened.</span></li>
+  <li><span class="n">2</span><span>Six cheeses most people have eaten, named in a list that ships with the app. Cheeses the reader added come before them, and one that was deleted is passed over.</span></li>
+  <li><span class="n">3</span><span>Cheddar after its fourth star was pressed: a tasting dated today holds the rating, the row stays where it is, and Add notes opens that tasting. Another star changes the same tasting.</span></li>
+  <li><span class="n">4</span><span>For any other cheese: search in the bar, Contents, or the Atlas. A book with no cheeses at all says so here and offers New cheese, as Contents does today.</span></li>
+</ol>
+</div>
+
+<h2>D · Contents on an iPad held sideways, with the search field in use</h2>
+<div class="shot">
+<div>
+<div class="win">
+  <div class="tb"><span class="btn">⌂ Home</span><span class="btn">‹ Brie de Meaux</span><span class="n">1</span><span style="flex:1"></span><span class="btn">+ New cheese</span></div>
+  <div style="padding:10px 18px;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:6px">
+    <div class="row"><span class="serif" style="font-size:22px">Contents</span><span class="n">2</span>
+      <div class="f" style="width:250px;border-color:var(--rind)">⌕ france<span class="lnk">|</span><span style="flex:1"></span><span class="lab">✕</span></div>
+      <span class="btn">Group by: A–Z ▾</span><span class="btn">Show: All ▾</span><span style="flex:1"></span><span class="btn on">List</span><span class="btn">Atlas</span></div>
+    <div class="row"><span class="n">3</span><span class="lab">13 of 40 cheeses match “france”</span><span class="btn">Clear search</span></div>
+  </div>
+  <div class="pad" style="gap:6px">
+    <div class="sec"><span>B</span></div>
+    <div class="c3">
+      <div class="cr"><div class="row"><span><b>Brie de Meaux</b></span><span class="lead"></span><span class="st" style="--w:100%">★★★★★</span></div><div class="lab">Brie, France</div></div>
+      <div class="cr"><div class="row"><span>Brillat-Savarin</span><span class="lead"></span><span class="lab">not tasted</span></div><div class="lab">Burgundy, France</div></div>
+    </div>
+    <div class="sec"><span>C</span></div>
+    <div class="c3">
+      <div class="cr"><div class="row"><span>Camembert de Normandie</span><span class="lead"></span><span class="mk">●</span></div><div class="lab">Normandy, France</div></div>
+      <div class="cr"><div class="row"><span>Chèvre</span><span class="lead"></span><span class="lab">not tasted</span></div><div class="lab">Loire Valley, France</div></div>
+      <div class="cr"><div class="row"><span>Comté <span class="n">4</span></span><span class="lead"></span><span class="st" style="--w:90%">★★★★★</span></div><div class="lab">Franche-Comté, France</div></div>
+    </div>
+    <div class="sec"><span>E</span></div>
+    <div class="c3">
+      <div class="cr"><div class="row"><span>Époisses</span><span class="lead"></span><span class="st" style="--w:70%">★★★★★</span></div><div class="lab">Burgundy, France</div></div>
+    </div>
+    <div class="sec"><span>H</span></div>
+    <div class="c3">
+      <div class="cr"><div class="row"><span>Humboldt Fog <span class="n">5</span></span><span class="lead"></span><span class="st" style="--w:90%">★★★★★</span></div><div class="lab">California · matched: tasting note “like the goat logs we had in France”</div></div>
+    </div>
+    <div class="sec"><span>M</span></div>
+    <div class="c3">
+      <div class="cr"><div class="row"><span>Mimolette</span><span class="lead"></span><span class="lab">not tasted</span></div><div class="lab">Lille, France</div></div>
+      <div class="cr"><div class="row"><span>Morbier</span><span class="lead"></span><span class="st" style="--w:60%">★★★★★</span></div><div class="lab">Franche-Comté, France</div></div>
+      <div class="cr"><div class="row"><span>Munster</span><span class="lead"></span><span class="lab">not tasted</span></div><div class="lab">Alsace, France</div></div>
+    </div>
+    <div class="sec"><span>R</span></div>
+    <div class="c3">
+      <div class="cr"><div class="row"><span>Raclette</span><span class="lead"></span><span class="st" style="--w:60%">★★★★★</span></div><div class="lab">Savoie, France</div></div>
+      <div class="cr"><div class="row"><span>Reblochon</span><span class="lead"></span><span class="lab">not tasted</span></div><div class="lab">Savoie, France</div></div>
+      <div class="cr"><div class="row"><span>Roquefort</span><span class="lead"></span><span class="st" style="--w:80%">★★★★★</span></div><div class="lab">Aveyron, France</div></div>
+    </div>
+    <div class="sec"><span>T</span></div>
+    <div class="c3">
+      <div class="cr"><div class="row"><span>Tomme de Savoie <span class="mk">▲</span></span><span class="lead"></span><span class="st" style="--w:80%">★★★★★</span></div><div class="lab">Savoie, France</div></div>
+    </div>
+    <div class="sec"><span>Recipes <span class="n">6</span></span></div>
+    <div class="c3">
+      <div class="cr"><div class="row"><span>Tartiflette, as made in France <span class="lab">dish</span></span><span class="lead"></span></div><div class="lab">Reblochon</div></div>
+    </div>
+    <div class="lab">● tasted, not rated · ▲ made · bold is the page you came from · Deleted (0) · Settings</div>
+  </div>
+</div>
+<div class="win" style="margin-top:12px">
+  <div style="padding:10px 18px;display:flex;flex-direction:column;gap:7px">
+    <div class="row"><span class="lab">When nothing matches</span><span class="n">7</span></div>
+    <div class="row" style="flex-wrap:wrap"><span class="lab" style="width:190px">“feta” typed, Show set to Tasted:</span><span>No tasted cheese matches “feta”. One cheese that is not tasted does.</span><span class="btn">Show all cheeses</span><span class="btn">Clear search</span></div>
+    <div class="row" style="flex-wrap:wrap"><span class="lab" style="width:190px">“wensleydale” typed:</span><span>Nothing in the book matches “wensleydale”.</span><span class="btn">Clear search</span></div>
+  </div>
+</div>
+</div>
+<ol>
+  <li><span class="n">1</span><span>Home and Back lead the bar of every screen but Home. Back names the screen it goes to: the one you were on before.</span></li>
+  <li><span class="n">2</span><span>One bar that stays in sight while the list scrolls: the search field, Group by, Show, and List or Atlas. Group by and Show are menus that show what is chosen; Group by gains Rating. Today these are thirteen pills in three rows that scroll away with the list.</span></li>
+  <li><span class="n">3</span><span>Typing narrows the list where it stands, under the same headings and in page order. A cheese is listed when the search finds it and Show lets it through. It is the search the cheese page has: same words, accents ignored, notes and recipes read. The count says how many are left. On the Atlas the pins narrow the same way.</span></li>
+  <li><span class="n">4</span><span>A row: the name, the dots, and the rating at the edge; the region under the name. A cheese tasted and not rated keeps the dot.</span></li>
+  <li><span class="n">5</span><span>A cheese found by something the row does not show says where.</span></li>
+  <li><span class="n">6</span><span>Recipes narrow by their names, so one with no cheese can still be found.</span></li>
+  <li><span class="n">7</span><span>Nothing found is said in place of the list and stays until the search changes. Show all cheeses is offered only when it would find something. Two cases are drawn.</span></li>
+  <li><span class="n" style="background:var(--soft)">↔</span><span>Rows fill three columns on a 13-inch iPad sideways, two upright, one on an iPhone and at the largest text sizes. All 40 cheeses then fit one sideways screen.</span></li>
+</ol>
+</div>
+
+<div class="grid" style="grid-template-columns:300px 300px 1fr;gap:28px;margin-bottom:30px;align-items:start">
+<div><h2>C · Home on an iPhone</h2><div class="phone">
+  <div class="bar"><span class="btn">☰ Contents</span><span class="row"><span class="btn">⌕</span><span class="btn">+</span><span class="btn">⚙</span></span></div>
+  <div><span class="serif" style="font-size:21px">CheeseWiz</span></div>
+  <div class="lab">40 cheeses · 16 rated · 18 tasted · 2 made</div>
+  <div><span class="btn">Continue: Brie de Meaux ›</span></div>
+  <div class="sec"><span>Your ratings</span><span class="lab">best first</span></div>
+  <div class="hr"><span class="ph th"></span><div class="nm"><div>Brie de Meaux</div><div class="lab">2 tastings · Dec 21</div></div><span class="lead"></span><span class="st" style="--w:100%">★★★★★</span></div>
+  <div class="hr"><span class="ph th"></span><div class="nm"><div>Parmigiano Reggiano</div><div class="lab">1 tasting · Nov 2</div></div><span class="lead"></span><span class="st" style="--w:100%">★★★★★</span></div>
+  <div class="hr"><span class="ph th"></span><div class="nm"><div>Comté</div><div class="lab">3 tastings · Dec 14</div></div><span class="lead"></span><span class="st" style="--w:90%">★★★★★</span></div>
+  <div class="hr"><span class="ph th"></span><div class="nm"><div>Humboldt Fog</div><div class="lab">2 tastings · Oct 9</div></div><span class="lead"></span><span class="st" style="--w:90%">★★★★★</span></div>
+  <div class="hr"><span class="ph th"></span><div class="nm"><div>Gruyère</div><div class="lab">2 tastings · Sep 30</div></div><span class="lead"></span><span class="st" style="--w:90%">★★★★★</span></div>
+  <div class="lab">… the other 11, down to Limburger</div>
+  <div class="sec"><span>Latest tastings</span></div>
+  <div class="card"><div><b>Dec 24</b> · Roquefort <span class="st" style="--w:80%">★★★★★</span></div><div class="lab">Salty, sheepy, better with pear.</div></div>
+  <div class="lab">… four more</div>
+  <div class="sec"><span>Not rated yet · 24</span><span class="lnk">All 24 ›</span></div>
+  <div class="hr"><span class="nm" style="flex:1">Feta</span><span class="tap">☆☆☆☆☆</span></div>
+  <div class="hr"><span class="nm" style="flex:1">Gorgonzola</span><span class="tap">☆☆☆☆☆</span></div>
+</div></div>
+
+<div><h2>E · Contents on an iPhone</h2><div class="phone">
+  <div class="bar"><span class="row"><span class="btn">⌂</span><span class="btn">‹ Brie de Meaux</span></span><span class="btn">+</span></div>
+  <div><span class="serif" style="font-size:21px">Contents</span></div>
+  <div class="f" style="color:var(--soft)">⌕ Find in Contents</div>
+  <div class="row" style="gap:5px"><span class="btn">A–Z ▾</span><span class="btn">All ▾</span><span style="flex:1"></span><span class="btn on">List</span><span class="btn">Atlas</span></div>
+  <div class="lab" style="border-bottom:1px solid var(--rule);padding-bottom:6px">40 cheeses · the rows above stay while the list scrolls</div>
+  <div class="sec"><span>B</span></div>
+  <div class="cr"><div class="row"><span><b>Brie de Meaux</b></span><span class="lead"></span><span class="st" style="--w:100%">★★★★★</span></div><div class="lab">Brie, France</div></div>
+  <div class="cr"><div class="row"><span>Brillat-Savarin</span><span class="lead"></span><span class="lab">not tasted</span></div><div class="lab">Burgundy, France</div></div>
+  <div class="cr"><div class="row"><span>Brunost</span><span class="lead"></span><span class="lab">not tasted</span></div><div class="lab">Gudbrandsdalen, Norway</div></div>
+  <div class="cr"><div class="row"><span>Burrata</span><span class="lead"></span><span class="mk">●</span></div><div class="lab">Puglia, Italy</div></div>
+  <div class="sec"><span>C</span></div>
+  <div class="cr"><div class="row"><span>Cabrales</span><span class="lead"></span><span class="lab">not tasted</span></div><div class="lab">Asturias, Spain</div></div>
+  <div class="cr"><div class="row"><span>Camembert de Normandie</span><span class="lead"></span><span class="mk">●</span></div><div class="lab">Normandy, France</div></div>
+  <div class="cr"><div class="row"><span>Cheddar</span><span class="lead"></span><span class="st" style="--w:70%">★★★★★</span></div><div class="lab">Somerset, England</div></div>
+  <div class="cr"><div class="row"><span>Comté</span><span class="lead"></span><span class="st" style="--w:90%">★★★★★</span></div><div class="lab">Franche-Comté, France</div></div>
+  <div class="lab">… then Recipes, the key to the marks, Deleted and Settings</div>
+</div></div>
+
+<div>
+<h2>Notes on the two phones</h2>
+<ol>
+  <li><span class="n">C</span><span>One column, in the order of screen A: the counts, Continue, every rated cheese, the latest tastings, then the cheeses not rated yet. The ratings start in the first screenful. Search is the magnifier, which opens the search over the page as it does on a cheese page.</span></li>
+  <li><span class="n">C</span><span>With nothing rated the phone shows screen B in one column: the sentence, the six cheeses with stars to press, the two buttons, then how the notebook works.</span></li>
+  <li><span class="n">E</span><span>The field on a line of its own, then Group by, Show and List or Atlas on one line; the menus show only what is chosen. Today the pills wrap to four or five lines here before the first cheese.</span></li>
+  <li><span class="n">E</span><span>At the largest text sizes the field alone stays in sight and the menus scroll with the list, or the bar would cover the page. Each row puts its stars under the name.</span></li>
+  <li><span class="n" style="background:var(--soft)">♿</span><span>VoiceOver reads a row as one button: “Comté, 4.5 stars, 3 tastings, last tasted December 14.” The stars to press are the rating control the Tastings screen has, turned up and down as one control.</span></li>
+</ol>
+</div>
+</div>
+
+<h2>F · A cheese page on an iPad held sideways: one field at rest, one being edited</h2>
+<div class="shot">
+<div class="win">
+  <div class="tb"><span class="btn">⌂ Home</span><span class="btn">‹ Contents</span><span class="btn">☰</span><span style="flex:1"></span><div class="f" style="width:200px;color:var(--soft)">⌕ Search</div><span class="btn">+ New cheese</span><span class="btn">⚙</span><span class="btn on">✓</span><span class="n">4</span></div>
+  <div class="pad">
+    <div class="row"><span class="serif" style="font-size:24px">Comté</span><span class="ic">✎</span><span class="n">1</span><span class="lab" style="margin-left:8px"><span class="st" style="--w:90%">★★★★★</span> · 3 tastings · 0 makes</span></div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><div class="ph" style="height:70px">Default image</div><div class="ph" style="height:70px">● Franche-Comté, France</div></div>
+    <div>
+      <div class="row" style="margin-bottom:4px"><span class="lab">Description</span><span style="flex:1"></span><span class="ic">↶</span><span class="n">3</span><span class="ic go">✓</span><span class="n">2</span></div>
+      <div class="f" style="min-height:52px;align-items:flex-start;border-color:var(--rind);display:block;padding:6px 8px">Pressed, cooked cow's milk cheese from the Jura, aged 8 to 36 months. The summer wheels are the yellow ones<span class="lnk">|</span></div>
+    </div>
+    <div class="grid" style="grid-template-columns:70px 1fr;gap:6px 10px;align-items:center">
+      <span class="lab">Milk</span><div class="f"><span class="chip">Cow</span><span style="flex:1"></span>▾</div>
+      <span class="lab">Tags</span><div class="row"><span class="chip">holiday board ×</span><span class="chip">favorite ×</span><span class="ic">+</span><span class="n">5</span></div>
+    </div>
+    <div style="border-top:1px solid var(--rule);padding-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:18px">
+      <div><div class="row" style="margin-bottom:3px"><span class="lab">The same field once it is left</span><span style="flex:1"></span><span class="ic">↶</span><span class="ic">✎</span></div><div>Pressed, cooked cow's milk cheese from the Jura, aged 8 to 36 months. The summer wheels are the yellow ones.</div></div>
+      <div><div class="row" style="margin-bottom:3px"><span class="lab">And after Undo is pressed</span><span style="flex:1"></span><span class="ic">↷</span><span class="ic">✎</span></div><div>Pressed, cooked cow's milk cheese from the Jura, aged 8 to 36 months.</div></div>
+    </div>
+  </div>
+</div>
+<ol>
+  <li><span class="n">1</span><span>At rest a text is words on the page, with no box. Touching it does nothing, so a touch meant to scroll never brings up the keyboard. The pencil beside it starts the editing. A field never changed in this visit has the pencil alone.</span></li>
+  <li><span class="n">2</span><span>Being edited, the field has its outline and the cursor, and the pencil is a check mark. Pressing it ends the typing and saves, which leaving the field any other way also does.</span></li>
+  <li><span class="n">3</span><span>Undo stands beside the pencil only while it has something to put back: the text as it was when the pencil was pressed. It stays after the field is left, until the page is turned. Pressed, it puts the old text back and becomes Redo, so a wrong press loses nothing.</span></li>
+  <li><span class="n">4</span><span>The word Done is gone. While a field is being edited the bar has the same check mark as the field, for a long text that pushes the other out of sight. Pressing either takes the outline and the cursor away and brings the pencil back.</span></li>
+  <li><span class="n">5</span><span>Tags are added, not edited: the plus opens the entry on every width, and a tag's × takes it off. No pencil and no undo here.</span></li>
+  <li><span class="n" style="background:var(--soft)">▯</span><span>iPhone: the icons stand in the same place, at the right end of the field's first line or of its label's line. Each is a small symbol with a full-size touch area.</span></li>
+</ol>
+</div>
+
+</body></html>
