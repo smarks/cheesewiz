@@ -107,6 +107,12 @@
                 let end = NSRange(location: (editor.string as NSString).length, length: 0)
                 return editor.selectedRange() == end && !elements("finish-\(identifier)").isEmpty
             }
+            // `FocusState`, by which a screen lets go of the arrow keys, follows the cursor of
+            // the window a moment later. No hand is as fast as a test.
+            for _ in 1...3 {
+                try await Task.sleep(for: .milliseconds(50))
+                layoutIfNeeded()
+            }
             return try #require(opened)
         }
 

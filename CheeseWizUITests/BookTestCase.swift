@@ -98,10 +98,35 @@ class BookTestCase: XCTestCase {
 
     // MARK: Working them
 
-    /// Presses what stands still. A page that has just opened still moves its rows as its
-    /// pictures and its map come, and the press would land on another.
     @MainActor
     func press(_ element: XCUIElement) {
+        let place = placeAtRest(of: element)
+        #if os(macOS)
+            if let spot = spot(on: element, at: place) { spot.click() } else { element.click() }
+        #else
+            if place != nil { element.tap() }
+        #endif
+    }
+
+    @MainActor
+    func doublePress(_ element: XCUIElement) {
+        let place = placeAtRest(of: element)
+        #if os(macOS)
+            if let spot = spot(on: element, at: place) {
+                spot.doubleClick()
+            } else {
+                element.doubleClick()
+            }
+        #else
+            if place != nil { element.doubleTap() }
+        #endif
+    }
+
+    /// Waits until the element stands still. A page that has just opened still moves its rows
+    /// as its pictures and its map come, and a press would land on another. Nil if there is
+    /// none.
+    @MainActor
+    private func placeAtRest(of element: XCUIElement) -> CGRect? {
         var place: CGRect?
         let isAtRest = comesTrue {
             let last = place
@@ -112,26 +137,20 @@ class BookTestCase: XCTestCase {
             keepScreenshot(named: "Nothing to press")
             XCTFail("\(element) is not there, or does not stand still")
         }
-        #if os(macOS)
-            // What has an AppKit view over it, as the pictures have for what is dropped on
-            // them, does not count as hittable, though the mouse reaches it.
-            if let place, !element.isHittable, isBetweenTheBars(place) {
-                element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
-            } else {
-                element.click()
-            }
-        #else
-            element.tap()
-        #endif
+        return place
     }
 
     #if os(macOS)
-        /// Whether the middle of this place is in the window, and under neither of its bars.
+        /// Where to click an element that does not count as hittable, though the mouse reaches
+        /// it: an AppKit view lies over it, as over the pictures for what is dropped on them.
+        /// Nil for one that does count, or that is out of the window or under one of its bars.
         @MainActor
-        private func isBetweenTheBars(_ place: CGRect) -> Bool {
+        private func spot(on element: XCUIElement, at place: CGRect?) -> XCUICoordinate? {
             let window = app.windows["book"].firstMatch.frame
-            return window.contains(CGPoint(x: place.midX, y: place.midY))
-                && (window.minY + 52...window.maxY - 35).contains(place.midY)
+            guard let place, !element.isHittable, window.contains(CGPoint(x: place.midX, y: place.midY)),
+                (window.minY + 52...window.maxY - 35).contains(place.midY)
+            else { return nil }
+            return element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         }
     #endif
 
@@ -159,6 +178,8 @@ class BookTestCase: XCTestCase {
             let step = max(-longest, min(distance, longest))
             #if os(macOS)
                 window.scroll(byDeltaX: 0, deltaY: -step)
+                // The page goes on for a moment after the wheel.
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
             #else
                 // In the page's margin, where a finger presses nothing.
                 let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
@@ -213,15 +234,6 @@ class BookTestCase: XCTestCase {
         }
     #endif
 
-    @MainActor
-    func doublePress(_ element: XCUIElement) {
-        #if os(macOS)
-            element.doubleClick()
-        #else
-            element.doubleTap()
-        #endif
-    }
-
     /// Types once the field has the cursor, and fails if it does not get it.
     @MainActor
     func type(_ text: String, into field: XCUIElement) {
@@ -244,10 +256,14 @@ class BookTestCase: XCTestCase {
         #if os(macOS)
             if NSPredicate(format: "hasKeyboardFocus == true").evaluate(with: field) { return true }
             // Of several entries with a field of this name another can be the first found.
-            guard let name = (try? field.snapshot())?.identifier, !name.isEmpty else { return false }
-            return app.descendants(matching: .any).matching(
-                NSPredicate(format: "identifier == %@ AND hasKeyboardFocus == true", name)
-            ).firstMatch.exists
+            // The cursor is meant for the one that is highest on the page.
+            guard let found = try? field.snapshot(), !found.identifier.isEmpty else { return false }
+            let focused = app.descendants(matching: .any).matching(
+                NSPredicate(
+                    format: "identifier == %@ AND hasKeyboardFocus == true", found.identifier)
+            ).firstMatch
+            guard let cursor = try? focused.snapshot() else { return false }
+            return cursor.frame.minY <= found.frame.minY
         #else
             return isWhereTheCursorIs(field)
         #endif

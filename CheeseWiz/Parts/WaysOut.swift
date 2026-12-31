@@ -81,12 +81,16 @@ private struct BackButton: View {
 
     var body: some View {
         let showsName = room >= 70
-        BarButton(
-            // The bar of a Mac window reads the title of a button that shows only its symbol
+        #if os(macOS)
+            // The bar of a window reads the title of a button that shows only its symbol
             // aloud, and not its label.
-            title: showsName ? back.name : String(localized: .backTo(back.name)),
-            systemImage: "chevron.backward", showsTitle: showsName, greatestWidth: room,
-            action: back.go
+            let title = showsName ? back.name : String(localized: .backTo(back.name))
+        #else
+            let title = back.name
+        #endif
+        BarButton(
+            title: title, systemImage: "chevron.backward", showsTitle: showsName,
+            greatestWidth: room, action: back.go
         )
         .accessibilityLabel(Text(.backTo(back.name)))
         .help(Text(.backTo(back.name)))
@@ -99,6 +103,9 @@ private struct BackButton: View {
 struct CoverHead<Middle: View, Closer: View>: View {
     let book: OpenBook
     var hasHome = true
+    /// Whether the middle is a word or two, which has room beside the buttons in any size of
+    /// text on a phone on its side. The keyboard leaves no room there for a second line.
+    var isShort = false
     let close: () -> Void
     @ViewBuilder let middle: Middle
     @ViewBuilder let closer: Closer
@@ -107,8 +114,7 @@ struct CoverHead<Middle: View, Closer: View>: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        // On a phone on its side the keyboard leaves no room for a second line.
-        if typeSize.isAccessibilitySize, height != .compact {
+        if typeSize.isAccessibilitySize, !(isShort && height == .compact) {
             VStack(alignment: .leading, spacing: theme.spacing.gap) {
                 HStack(spacing: theme.spacing.gap) {
                     home

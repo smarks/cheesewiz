@@ -59,10 +59,11 @@ struct PhotoGalleryScrollTests {
         #expect(held.count { $0 } < 60)
         // SwiftUI itself was seen to hold on to one screenful, and on iOS 26 to some 60 to 75
         // of the 200, the last ones shown.
+        let limit = if #available(iOS 27, macOS 27, *) { 40 } else { 100 }
         var kept = 0
         try await hosted.wait(until: "most views keep none the cache has let go, not \(kept)") {
             kept = zip(photos, held).count { !$1 && images[$0.recordIdentifier]?.image != nil }
-            return kept < 100
+            return kept < limit
         }
         // Other tests run beside this one and take memory of their own, which they give back.
         // What the gallery held on to would still be there.

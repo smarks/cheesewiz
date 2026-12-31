@@ -54,7 +54,7 @@ struct PickerFrame<Row: Hashable, Rows: View>: View {
     }
 
     private var heading: some View {
-        CoverHead(book: book, close: { dismiss() }) {
+        CoverHead(book: book, isShort: true, close: { dismiss() }) {
             Text(title)
                 .font(theme.fonts.heading)
                 .accessibilityAddTraits(.isHeader)

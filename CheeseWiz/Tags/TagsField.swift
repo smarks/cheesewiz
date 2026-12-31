@@ -144,7 +144,12 @@ struct TagsField: View {
     private func addTyped() {
         let endsTyping = typed?.isBlank ?? true
         announcer.say(added: book.addTagByReturn())
-        if endsTyping { endTyping() } else { focus.wrappedValue = .tags }
+        if endsTyping {
+            endTyping()
+        } else {
+            isEndedByReturn = false
+            focus.wrappedValue = .tags
+        }
     }
 
     private func endTyping() {

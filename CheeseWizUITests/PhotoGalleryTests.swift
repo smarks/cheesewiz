@@ -101,8 +101,10 @@ final class PhotoGalleryTests: BookTestCase {
         wait(until: "the note's photo is there") { viewed.label.hasPrefix("Photo taken") }
         let caption = element("photo-caption")
         edit(caption)
-        type("urd", into: caption)
-        // While the cursor is in the caption, the arrow keys move it and turn no photo.
+        type("urd ", into: caption)
+        // While the cursor is in the caption, Delete takes a letter and no photo, and the arrow
+        // keys move the cursor and turn no photo.
+        app.typeKey(.delete, modifierFlags: [])
         for _ in 1...3 { app.typeKey(.leftArrow, modifierFlags: []) }
         app.typeText("C")
         app.typeKey(.downArrow, modifierFlags: [])
