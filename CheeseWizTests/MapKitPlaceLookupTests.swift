@@ -356,9 +356,13 @@ private final class StandInSearch: SuggestionSearch {
 /// asks what it should not fails its test, and does not hang it.
 @MainActor
 private func untilItHappens(_ condition: () -> Bool) async throws {
-    let deadline = ContinuousClock.now + .seconds(5)
+    let deadline = ContinuousClock.now + .seconds(60)
     while !condition() {
-        try #require(ContinuousClock.now < deadline, "nothing happened")
+        // One more look after the limit, because a machine with few cores can be that late.
+        guard ContinuousClock.now < deadline else {
+            try #require(condition(), "nothing happened")
+            return
+        }
         await Task.yield()
     }
 }

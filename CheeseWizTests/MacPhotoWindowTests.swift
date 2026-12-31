@@ -18,10 +18,8 @@
         init() async throws {
             book = try FixtureBook.photos.open()
             brie = try #require(book.snapshot.cheeses.first)
-            let limit = ContinuousClock.now + .seconds(30)
-            while book.snapshot.gallery(of: brie).count < 4 {
-                try #require(ContinuousClock.now < limit, "the photos were not added")
-                try await Task.sleep(for: .milliseconds(10))
+            try await wait(until: "the photos are added") {
+                book.snapshot.gallery(of: brie).count == 4
             }
             for photo in book.snapshot.gallery(of: brie) {
                 _ = await ThumbnailCache.shared.thumbnail(of: photo)
@@ -36,7 +34,9 @@
             let hosted = try HostedView(
                 PhotoViewer(
                     book: book, photos: photos, viewing: PhotoViewing(photos[0], among: photos)
-                ),
+                )
+                // For a screen with half as many pixels it reads a reduced picture.
+                .environment(\.displayScale, 2),
                 size: CGSize(width: 900, height: 640)
             )
             defer { hosted.close() }

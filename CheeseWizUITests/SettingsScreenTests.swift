@@ -70,9 +70,11 @@ final class SettingsScreenTests: BookTestCase {
             type("\(name)\n", into: field)
             wait(until: "\(name) is in the list") { value("\(name), 0 cheeses").exists }
         }
-        // With nothing in the field Return ends the typing.
+        // With nothing in the field Return ends the typing. On the Mac it never does.
         type("\n", into: field)
-        waitUntilTypingEnds(in: field)
+        #if os(iOS)
+            waitUntilTypingEnds(in: field)
+        #endif
     }
 
     /// By going back and by leaving the app, without Return. A name that another tag has is

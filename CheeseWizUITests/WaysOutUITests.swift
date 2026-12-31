@@ -11,7 +11,7 @@ final class WaysOutUITests: BookTestCase {
         openFromPage("make-count", titled: "Makes · Brie de Meaux")
         press(button("batch-row"))
         wait(until: "the batch is open") { button("open-recipe").exists }
-        let batch = element("page-title").label
+        let batch = words(of: element("page-title"))
         scrollIntoReach(button("open-recipe"))
         press(button("open-recipe"))
         wait(until: "the recipe is open") { element("recipe-name").exists }

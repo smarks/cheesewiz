@@ -4,7 +4,8 @@ final class PickerAndTagsTests: BookTestCase {
     /// The app is ended without warning, and everything chosen is there when it opens again.
     @MainActor
     func testANewCheeseIsGivenValuesAndTagsAndKeepsThem() {
-        launch(.newOnDisk)
+        // Without animations a Return in the name ends the app on iPadOS 27, inside UIKit.
+        launch(.newOnDisk, animates: true)
         press(button("new-cheese-button"))
         type("Gouda\n", into: nameField)
         waitUntilTypingEnds(in: nameField)
@@ -39,6 +40,8 @@ final class PickerAndTagsTests: BookTestCase {
         openTagField()
         // In the book already, with a small letter.
         type("Favorite\n", into: tagField)
+        // Typing on without a pause has a test of its own.
+        wait(until: "the first tag is on the page") { tagNames == ["favorite"] }
         type("winter,", into: tagField)
         wait(until: "both tags are on the page") { tagNames == ["favorite", "winter"] }
         type(" gift", into: tagField)
@@ -186,7 +189,9 @@ final class PickerAndTagsTests: BookTestCase {
                     && button("add-new-tag").frame.maxY <= keyboardTop
             }
             keepScreenshot(named: "A long tag")
-            app.typeText("\n")
+            // On the keys of the screen, as a person does. `typeText` sends the Return of a
+            // keyboard with a plug, and an iPad passes over one on the screen right after that.
+            keys["\n"]?.tap()
             wait(until: "the long one is a tag") { tagNames.contains(long) }
 
             // Return in a field that is empty again.
