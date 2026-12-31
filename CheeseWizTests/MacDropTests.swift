@@ -96,6 +96,17 @@
             #expect(test.book.photoImports.countAtRisk == 0)
         }
 
+        /// The small picture and the thumbnails lie unseen and disabled under an enlarged map.
+        @Test(arguments: [true, false])
+        func whatIsDisabledTakesNoDrops(isDisabled: Bool) throws {
+            let page = MediaArea(book: test.book, cheese: brie).disabled(isDisabled)
+            let hosted = try HostedView(page, size: CGSize(width: 700, height: 500))
+            defer { hosted.close() }
+            let targets = hosted.views(DropView.self)
+            #expect(targets.count == 2)
+            for target in targets { #expect(target.registeredDraggedTypes.isEmpty == isDisabled) }
+        }
+
         @Test(arguments: Place.allCases)
         func aTargetIsOutlinedWhileSomethingIsHeldOverIt(place: Place) async throws {
             let (hosted, target) = try host(place)

@@ -77,15 +77,17 @@ final class PagePhotosTests: BookTestCase {
         addFixturePhotos()
         let map = button("show-in-maps")
         XCTAssertTrue(map.exists)
-        let small = picture.frame.height
+        let small = picture.frame.size
 
         press(button("enlarge-picture"))
         wait(until: "the picture has the map's place") { !map.exists }
-        XCTAssertGreaterThan(picture.frame.height, small * 1.5)
+        // Mostly higher where the two are one under the other, and mostly wider side by side.
+        let large = picture.frame.size
+        XCTAssertGreaterThan(large.width * large.height, small.width * small.height * 1.5)
         keepScreenshot(named: "Picture enlarged")
         press(button("enlarge-picture"))
         wait(until: "the map is back") { map.exists }
-        XCTAssertEqual(picture.frame.height, small, accuracy: 1)
+        XCTAssertEqual(picture.frame.height, small.height, accuracy: 1)
 
         press(button("enlarge-map"))
         wait(until: "the map has the picture's place") { !picture.exists }

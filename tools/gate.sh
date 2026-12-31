@@ -6,6 +6,9 @@
 #
 # Steps: project, core, iphone, ipad, mac, mac-ui
 #
+# iphone and mac-ui can be run in parts, on as many machines: iphone-1-of-3 is the first
+# third of the UI test classes, and the unit tests with it.
+#
 # After `project`, the steps do not depend on each other and may run at the same time,
 # each in its own shell: every one builds in its own folder under build/. When another
 # checkout is testing on the same simulator, a step waits for it to finish.
@@ -47,6 +50,30 @@ hold_simulator() {
         # lockf can wait by itself, but given a descriptor it keeps a processor busy.
         sleep 2
     done
+}
+
+# ui_tests_of_part <part> <parts>
+#
+# The -only-testing arguments for one part of the UI test classes, one on a line. The
+# class with the most tests goes first, each to the part with the fewest so far. The classes
+# are read from the sources, so a new one is in a part without being listed anywhere.
+ui_tests_of_part() {
+    awk '
+        /^ *(final )?class [A-Za-z0-9_]+: BookTestCase/ {
+            class = $1 == "final" ? $3 : $2
+            sub(":", "", class)
+        }
+        /^ *func test/ { tests[class]++ }
+        END { for (class in tests) print class, tests[class] }' CheeseWizUITests/*.swift \
+        | sort -k2,2nr -k1,1 \
+        | awk -v part="$1" -v parts="$2" '
+            {
+                least = 1
+                for (other = 2; other <= parts; other++) if (tests[other] < tests[least]) least = other
+                tests[least] += $2
+                if (least == part) { print "-only-testing:CheeseWizUITests/" $1; found = 1 }
+            }
+            END { if (!found) exit 1 }'
 }
 
 # run_simulator_tests <step> <simulator name> [xcodebuild arguments]
@@ -111,10 +138,22 @@ step_core() {
     swift build --package-path tools/icon
 }
 
-step_iphone() { run_simulator_tests iphone "$iphone_name"; }
+# step_iphone [<part> <parts>]
+step_iphone() {
+    local only=""
+    if [ $# -eq 2 ]; then
+        only=$(ui_tests_of_part "$@")
+        if [ "$1" -eq 1 ]; then only="$only -only-testing:CheeseWizTests"; fi
+    fi
+    # Class names have no spaces: one argument for each word.
+    # shellcheck disable=SC2086
+    run_simulator_tests iphone "$iphone_name" $only
+}
 
 step_ipad() {
-    run_simulator_tests ipad "$ipad_name" -only-testing:CheeseWizUITests/LaunchTests
+    run_simulator_tests ipad "$ipad_name" \
+        -only-testing:CheeseWizUITests/LaunchTests \
+        -only-testing:CheeseWizUITests/MapUITests
 }
 
 step_mac() {
@@ -127,14 +166,19 @@ step_mac() {
 
 # Driving the Mac's own interface needs Automation Mode. Where macOS wants a password for
 # it, xcodebuild would wait at a dialog, so this fails at once and says why.
+#
+# step_mac-ui [<part> <parts>]
 step_mac-ui() {
+    local only=-only-testing:CheeseWizUITests
     if automationmodetool | grep --quiet "requires user authentication"; then
         echo "mac-ui did not run: this Mac asks for a password before UI tests." >&2
         echo "CI runs this step. To run it here, first run:" >&2
         echo "  sudo automationmodetool enable-automationmode-without-authentication" >&2
         return 1
     fi
-    run_tests mac-ui "platform=macOS,arch=$(uname -m)" -only-testing:CheeseWizUITests
+    if [ $# -eq 2 ]; then only=$(ui_tests_of_part "$@"); fi
+    # shellcheck disable=SC2086
+    run_tests mac-ui "platform=macOS,arch=$(uname -m)" $only
 }
 
 steps=("$@")
@@ -144,5 +188,9 @@ fi
 for step in "${steps[@]}"; do
     echo "== $step"
     # In a shell of its own, so that a step's cleanup runs when the step ends.
-    ("step_$step")
+    if [[ "$step" =~ ^(iphone|mac-ui)-([1-9])-of-([1-9])$ ]]; then
+        ("step_${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")
+    else
+        ("step_$step")
+    fi
 done
