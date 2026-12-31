@@ -26,4 +26,9 @@ public struct AverageRating: Hashable, Sendable {
         // Twice the mean, rounded to a whole number, worked in whole numbers throughout.
         halfStars = (4 * stars + ratings.count) / (2 * ratings.count)
     }
+
+    /// A cheese's rating: the mean of its rated tastings. Nil when none of them is rated.
+    init?(ofTastings tastings: [Tasting]) {
+        self.init(of: tastings.compactMap(\.rating))
+    }
 }

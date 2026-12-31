@@ -31,8 +31,8 @@ struct ContentsFoot: View {
     private var keyToMarks: some View {
         FlowLayout(spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                ContentsMark.tasted
-                Text(.contentsTasted)
+                ContentsMark.unrated
+                Text(.contentsUnrated)
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 ContentsMark.made

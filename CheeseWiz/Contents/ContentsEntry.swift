@@ -1,7 +1,8 @@
 import CheeseWizCore
 import SwiftUI
 
-/// A cheese in Contents: its name, its marks, and its regions at the right edge.
+/// A cheese in Contents: its name, its rating at the right edge, and its regions under the
+/// name.
 struct CheeseEntry: View {
     let row: ContentsRow
     let regions: [String]
@@ -11,11 +12,20 @@ struct CheeseEntry: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        ContentsEntry(edge: regions.inOneLine, open: turn) {
+        ContentsEntry(below: regions.inOneLine, open: turn) {
             Text(row.cheese.displayName)
                 .font(isLastPage ? theme.fonts.bodyStrong : theme.fonts.body)
-            if row.isTasted { ContentsMark.tasted }
             if row.isMade { ContentsMark.made }
+        } edge: {
+            if let rating = row.averageRating {
+                StarRow(rating: rating)
+                    .font(theme.fonts.caption)
+                    .foregroundStyle(theme.colors.accent)
+            } else if row.isTasted {
+                ContentsMark.unrated
+            } else {
+                Text(.contentsUntasted).quietText()
+            }
         }
         .accessibilityLabel(Text(row.cheese.displayName))
         .accessibilityValue(Text(spokenFacts.inOneLine))
@@ -23,15 +33,21 @@ struct CheeseEntry: View {
     }
 
     private var spokenFacts: [String] {
-        var facts = regions
-        if row.isTasted { facts.append(String(localized: .contentsTasted)) }
+        var facts = regions + [spokenRating]
         if row.isMade { facts.append(String(localized: .contentsMade)) }
         if isLastPage { facts.append(String(localized: .contentsLastPage)) }
         return facts
     }
+
+    private var spokenRating: String {
+        if let rating = row.averageRating {
+            return String(localized: .summaryRating(rating.stars.formatted()))
+        }
+        return String(localized: row.isTasted ? .contentsUnrated : .contentsUntasted)
+    }
 }
 
-/// A recipe in Contents: its name, its kind, and its cheeses at the right edge.
+/// A recipe in Contents: its name and its kind, and its cheeses under the name.
 struct RecipeEntry: View {
     let recipe: Recipe
     let cheeses: [Cheese]
@@ -39,9 +55,10 @@ struct RecipeEntry: View {
 
     var body: some View {
         let names = cheeses.map(\.displayName)
-        ContentsEntry(edge: names.inOneLine, open: open) {
+        ContentsEntry(below: names.inOneLine, open: open) {
             Text(recipe.displayName)
             if let kind = recipe.kind { Text(kind.word).quietText() }
+        } edge: {
         }
         .accessibilityLabel(Text(recipe.displayName))
         .accessibilityValue(Text((kind + names).inOneLine))
@@ -54,39 +71,41 @@ struct RecipeEntry: View {
     }
 }
 
-/// One line of Contents, with dots leading from the name to what stands at the right edge.
-/// At the text sizes for accessibility that goes under the name instead.
-private struct ContentsEntry<Name: View>: View {
-    let edge: String
+/// An entry of Contents: a line with dots leading from the name to what stands at the right
+/// edge, and quiet words below. At the text sizes for accessibility what stands at the edge
+/// goes under the name instead. With nothing at the edge there are no dots.
+private struct ContentsEntry<Name: View, Edge: View>: View {
+    let below: String
     let open: () -> Void
     @ViewBuilder let name: Name
+    @ViewBuilder let edge: Edge
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button(action: open) {
-            line
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 4)
-                .touchTarget()
+            VStack(alignment: .leading, spacing: 2) {
+                if typeSize.isAccessibilitySize {
+                    FlowLayout { name }
+                    edge
+                } else {
+                    line
+                }
+                if !below.isEmpty { Text(below).quietText() }
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 4)
+            .touchTarget()
         }
         .buttonStyle(.plain)
     }
 
-    @ViewBuilder private var line: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 2) {
-                FlowLayout { name }
-                if !edge.isEmpty { Text(edge).quietText() }
-            }
-        } else {
-            HStack(alignment: .lastTextBaseline, spacing: 6) {
-                HStack(alignment: .lastTextBaseline, spacing: 5) { name }
-                    .multilineTextAlignment(.leading)
-                    .layoutPriority(1)
-                if !edge.isEmpty {
-                    DottedLeader()
-                    Text(edge).quietText().multilineTextAlignment(.trailing).layoutPriority(1)
-                }
+    private var line: some View {
+        HStack(alignment: .lastTextBaseline, spacing: 6) {
+            HStack(alignment: .lastTextBaseline, spacing: 5) { name }.layoutPriority(1)
+            if Edge.self != EmptyView.self {
+                DottedLeader()
+                edge.layoutPriority(1)
             }
         }
     }
@@ -108,10 +127,11 @@ struct ContentsHeadingLine: View {
     }
 }
 
-/// A mark beside a cheese. The entry says it for VoiceOver, and the foot of Contents
+/// A mark on a cheese's line. The entry says it for VoiceOver, and the foot of Contents
 /// explains it.
 struct ContentsMark: View {
-    static let tasted = ContentsMark(systemName: "circle.fill")
+    /// Tasted and not rated. It stands where the stars would.
+    static let unrated = ContentsMark(systemName: "circle.fill")
     static let made = ContentsMark(systemName: "triangle.fill")
 
     private let systemName: String

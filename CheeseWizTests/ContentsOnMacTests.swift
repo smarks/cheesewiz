@@ -16,8 +16,7 @@
             book.openContents()
             let window = BookWindow(showing: book, height: 1600)
             defer { window.close() }
-            let groupings = [.alphabetical] + book.kinds.all.map(ContentsGrouping.kind)
-            for grouping in groupings {
+            for grouping in ContentsGrouping.all(of: book.kinds) {
                 for filter in ContentsFilter.allCases {
                     book.contents = ContentsArrangement(grouping: grouping, filter: filter)
                     let groups = try book.snapshot.contents(groupedBy: grouping, showing: filter)
@@ -31,17 +30,20 @@
             }
         }
 
-        @Test func anEntrySaysItsRegionsAndItsMarks() throws {
+        @Test func anEntrySaysItsRegionsItsRatingAndItsMarks() throws {
             let book = try FixtureBook.cheeses.open()
-            book.turnPage(.next)
+            let edam = try #require(book.change { $0.addCheese(named: "Edam") })
+            book.change { try $0.addTasting(to: edam) }
+            book.turn(to: book.snapshot.cheeses[1])
             book.openContents()
             let window = BookWindow(showing: book, height: 1600)
             defer { window.close() }
             let expected = [
-                "Brie de Meaux: Île-de-France; tasted",
-                "Comté: Jura, France; tasted; made; the page you came from",
-                "Mozzarella di Bufala Campana: Campania; Lazio; Puglia; tasted; made",
-                "Roquefort: Occitanie",
+                "Brie de Meaux: Île-de-France; Rated 5 out of 5",
+                "Comté: Jura, France; Rated 4 out of 5; made; the page you came from",
+                "Edam: tasted, not rated",
+                "Mozzarella di Bufala Campana: Campania; Lazio; Puglia; Rated 4.5 out of 5; made",
+                "Roquefort: Occitanie; not tasted",
                 "Alpine tomme: make; Comté",
                 "Caprese: dish; Mozzarella di Bufala Campana",
                 "Fondue: dish; Comté",

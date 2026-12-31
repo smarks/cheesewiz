@@ -22,6 +22,8 @@ struct ContentsTests {
                 switch group.heading {
                 case .letter(let letter): letter
                 case .value(let value): value.name
+                case .stars(let stars): "\(stars)*"
+                case .unrated: "(unrated)"
                 case .none: "(none)"
                 }
             return heading + ": " + group.rows.map(\.cheese.name).joined(separator: ", ")
@@ -110,6 +112,81 @@ struct ContentsTests {
         #expect(try outline(.alphabetical) == ["S: Standing"])
     }
 
+    // MARK: By rating
+
+    /// The averages at each end of every heading: 4 and 4½ are under one, and 5 is alone.
+    @Test func byRatingEachWholeStarTakesTheHalfStarAboveIt() throws {
+        let ratings: [(name: String, stars: [StarRating])] = [
+            ("1", [.one]), ("1.5", [.one, .two]), ("2", [.two]), ("2.5", [.two, .three]),
+            ("3", [.three]), ("3.5", [.three, .four]), ("4", [.four]), ("4.5", [.four, .five]),
+            ("5", [.five]), ("4.75, which shows as 5", [.five, .five, .five, .four]),
+        ]
+        for (name, stars) in ratings {
+            let cheese = book.addCheese(named: name)
+            for rating in stars { try testBook.addTasting(to: cheese, rated: rating) }
+        }
+        #expect(try outline(.rating) == [
+            "5*: 4.75, which shows as 5, 5", "4*: 4.5, 4", "3*: 3.5, 3", "2*: 2.5, 2",
+            "1*: 1.5, 1",
+        ])
+    }
+
+    /// Names run against every other order here, so that page order can decide only the last.
+    @Test func equalRatingsGoByTheLatestTastingAndThenByPage() throws {
+        let (early, late) = (try day("2026-10-03"), try day("2026-11-20"))
+        let older = book.addCheese(named: "A")
+        try testBook.addTasting(to: older, rated: .four, on: early)
+        for name in ["D", "C"] {
+            try testBook.addTasting(to: book.addCheese(named: name), rated: .four, on: late)
+        }
+        // A tasting without a rating counts as the latest, and leaves the average alone.
+        let revisited = book.addCheese(named: "E")
+        try testBook.addTasting(to: revisited, rated: .four, on: early)
+        try testBook.addTasting(to: revisited, on: late.advanced(by: 1))
+        try testBook.addTasting(to: book.addCheese(named: "F"), rated: .five, on: early)
+        let better = book.addCheese(named: "G")
+        for rating in [StarRating.four, .five] {
+            try testBook.addTasting(to: better, rated: rating, on: early)
+        }
+        #expect(try outline(.rating) == ["5*: F", "4*: G, E, C, D, A"])
+    }
+
+    @Test func theCheesesTastedAndNotRatedAndThoseNotTastedComeLast() throws {
+        let (early, late) = (try day("2026-10-03"), try day("2026-11-20"))
+        for name in ["Untasted", "Another"] { book.addCheese(named: name) }
+        _ = try testBook.addBatch(to: book.addCheese(named: "Made"))
+        try testBook.addTasting(to: book.addCheese(named: "Before"), on: early)
+        try testBook.addTasting(to: book.addCheese(named: "Since"), on: late)
+        #expect(try outline(.rating) == [
+            "(unrated): Since, Before", "(none): Another, Made, Untasted",
+        ])
+
+        try testBook.addTasting(to: book.addCheese(named: "Rated"), rated: .one, on: early)
+        #expect(try outline(.rating) == [
+            "1*: Rated", "(unrated): Since, Before", "(none): Another, Made, Untasted",
+        ])
+        #expect(try outline(.rating, showing: .tasted) == [
+            "1*: Rated", "(unrated): Since, Before",
+        ])
+        #expect(try outline(.rating, showing: .made) == ["(none): Made"])
+    }
+
+    /// One rule for the two: a cheese has the same stars on its page and in Contents.
+    @Test func aRowHasTheRatingOfItsPageAndTheDayOfItsLatestTasting() throws {
+        let latest = try day("2026-11-20")
+        let cheese = book.addCheese(named: "Comté")
+        try testBook.addTasting(to: cheese, rated: .three, on: day("2026-10-03"))
+        try testBook.addTasting(to: cheese, on: latest)
+        try testBook.addTasting(to: cheese, rated: .four, on: day("2026-10-09"))
+        try book.delete(testBook.addTasting(to: cheese, rated: .one))
+        book.addCheese(named: "Feta")
+        let snapshot = try book.snapshot()
+        let rows = try snapshot.contents(groupedBy: .alphabetical).flatMap(\.rows)
+        #expect(rows.map(\.averageRating?.stars) == [3.5, nil])
+        #expect(rows.map(\.averageRating) == rows.map { snapshot.averageRating(of: $0.cheese) })
+        #expect(rows.map(\.lastTasted) == [latest, nil])
+    }
+
     // MARK: Marks and the Show filter
 
     private func fillLogs() throws -> (tasted: Cheese, made: Cheese, both: Cheese, neither: Cheese) {
@@ -157,7 +234,7 @@ struct ContentsTests {
         #expect(rows.map(\.isTasted) == [false])
     }
 
-    /// For the region at the right edge of each row.
+    /// For the region under the name in each row.
     @Test func aRowGivesTheCheesesValuesOfAKindInNameOrder() throws {
         let cheese = book.addCheese(named: "Comté")
         for region in ["Jura", "Franche-Comté", "Doubs"] {

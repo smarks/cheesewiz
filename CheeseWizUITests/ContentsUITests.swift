@@ -30,6 +30,29 @@ final class ContentsUITests: BookTestCase {
         try expectEntries(["Roquefort"])
     }
 
+    @MainActor
+    func testContentsGroupedByRatingHasTheBestFirstWithTheirStars() throws {
+        launch(.cheeses)
+        press(button("contents-button"))
+        find(app.buttons["Rating"].firstMatch)
+        press(app.buttons["Rating"].firstMatch)
+        try expectEntries(["Brie de Meaux", "Mozzarella di Bufala Campana", "Comté", "Roquefort"])
+
+        find(element("contents-heading"))
+        expect(element("contents-heading"), toRead: "5 stars")
+        for (name, rating) in [
+            ("Brie de Meaux", "Rated 5 out of 5"),
+            ("Mozzarella di Bufala Campana", "Rated 4.5 out of 5"), ("Comté", "Rated 4 out of 5"),
+            ("Roquefort", "not tasted"),
+        ] {
+            let entry = app.buttons[name].firstMatch
+            find(entry)
+            let facts = try XCTUnwrap(entry.value as? String)
+            XCTAssertTrue(facts.contains(rating), "\(name) says “\(facts)”")
+        }
+        keepScreenshot(named: "Contents by rating")
+    }
+
     /// The starter cheeses' regions have their places on the map.
     @MainActor
     func testACheeseChosenInTheAtlasOpensItsPage() {

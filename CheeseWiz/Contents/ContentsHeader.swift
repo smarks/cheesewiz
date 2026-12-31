@@ -37,7 +37,7 @@ struct ContentsHeader: View {
                     ChoicePills(
                         title: .contentsGroupBy,
                         showsTitle: true,
-                        choices: [.alphabetical] + book.kinds.all.map(ContentsGrouping.kind),
+                        choices: ContentsGrouping.all(of: book.kinds),
                         chosen: book.contents.grouping,
                         name: \.title
                     ) { book.contents.grouping = $0 }

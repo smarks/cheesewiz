@@ -84,22 +84,94 @@ struct ContentsTests {
             kinds.all.map { ContentsGrouping.kind($0).title(of: .none) }
                 == ["No category", "No region", "No milk", "No texture", "No rennet", "No tags"]
         )
+        let ofRatings = [5, 4, 3, 2, 1].map(ContentsHeading.stars) + [.unrated, .none]
         #expect(
-            kinds.all.map { String(localized: ContentsGrouping.kind($0).title) }
-                == ["Category", "Region", "Milk", "Texture", "Rennet", "Tag"]
+            ofRatings.map(ContentsGrouping.rating.title(of:)) == [
+                "5 stars", "4 to 4½", "3 to 3½", "2 to 2½", "1 to 1½", "Tasted, not rated",
+                "Not tasted",
+            ]
         )
+        #expect(
+            ContentsGrouping.all(of: kinds).map { String(localized: $0.title) }
+                == ["A–Z", "Rating", "Category", "Region", "Milk", "Texture", "Rennet", "Tag"]
+        )
+    }
+
+    /// The narrowest iPhone, at the usual text size, the largest of the usual ones and the
+    /// first and the largest of those for accessibility.
+    @Test(arguments: [DynamicTypeSize.large, .xxxLarge, .accessibility1, .accessibility5])
+    func anEntryFitsTheNarrowestPhone(at typeSize: DynamicTypeSize) throws {
+        let book = try FixtureBook.cheeses.open()
+        var rows = try book.contentsGroups.get().flatMap(\.rows)
+        // Roquefort once more, tasted now, for all three things that can stand at the edge.
+        let roquefort = try #require(rows.last?.cheese)
+        book.change { try $0.addTasting(to: roquefort) }
+        rows.append(try #require(book.contentsGroups.get().last?.rows.last))
+        #expect(rows.map(\.averageRating?.stars) == [5, 4, 4.5, nil, nil])
+        #expect(rows.map(\.isTasted) == [true, true, true, false, true])
+        for row in rows {
+            let entry = CheeseEntry(
+                row: row, regions: ["Provence-Alpes-Côte d’Azur, France"], isLastPage: true
+            ) {}
+            // A letter may reach a little over the edge of its line.
+            let column = entry.dynamicTypeSize(typeSize)
+                .frame(width: 320 - 2 * Theme.notebook.spacing.pageMargin.width)
+                .padding(.horizontal, 2)
+            // What is drawn beside the column is cut off on a phone.
+            let (whole, cut) = (column.padding(60), column.clipped().padding(60))
+            #expect(try picture(of: whole) == picture(of: cut), "\(row.cheese.name)")
+        }
     }
 
     @Test func thePageTheReaderCameFromIsDrawnInBold() throws {
         let book = try TestOpenBook(cheeses: "Brie").book
-        let row = try #require(book.contentsGroups.get().first?.rows.first)
-        func picture(isLastPage: Bool) throws -> CFData {
-            let entry = CheeseEntry(row: row, regions: [], isLastPage: isLastPage) {}
-            let image = try #require(ImageRenderer(content: entry.frame(width: 300)).cgImage)
-            return try #require(image.dataProvider?.data)
+        #expect(try picture(in: book) == picture(in: book))
+        #expect(try picture(in: book, isLastPage: true) != picture(in: book))
+    }
+
+    @Test func eachRatingAndHavingNoneAndNotBeingTastedAreDrawnDifferently() throws {
+        let book = try TestOpenBook(cheeses: "Brie").book
+        let brie = try #require(book.lastPage)
+        var pictures = [try picture(in: book)]
+        let tasting = try #require(book.change { try $0.addTasting(to: brie) })
+        pictures.append(try picture(in: book))
+        for rating in StarRating.allCases {
+            book.change { _ in tasting.rating = rating }
+            pictures.append(try picture(in: book))
         }
-        #expect(try picture(isLastPage: false) == picture(isLastPage: false))
-        #expect(try picture(isLastPage: true) != picture(isLastPage: false))
+        #expect(Set(pictures).count == 2 + StarRating.allCases.count)
+    }
+
+    /// The dots of a cheese lead to its rating. A recipe has nothing for them to lead to.
+    @Test func onlyACheeseHasDotsAfterItsName() throws {
+        let book = try TestOpenBook(cheeses: "Brie").book
+        let recipe = try #require(book.change { try $0.addRecipe(named: "Fondue", kind: .dish) })
+        let row = try #require(book.contentsGroups.get().first?.rows.first)
+        let ofRecipe = RecipeEntry(recipe: recipe, cheeses: [row.cheese]) {}
+        let ofCheese = CheeseEntry(row: row, regions: [], isLastPage: false) {}
+        #expect(try drawsInTheMiddle(ofRecipe) == false)
+        #expect(try drawsInTheMiddle(ofCheese))
+    }
+
+    /// Whether anything is drawn past the short name and short of the right edge.
+    private func drawsInTheMiddle(_ entry: some View) throws -> Bool {
+        let line = entry.frame(width: 600)
+        let middle = line.mask(Rectangle().frame(width: 200))
+        // A view that draws nothing at all gives no picture.
+        return try picture(of: middle.background(.white))
+            != picture(of: line.hidden().background(.white))
+    }
+
+    /// The entry of the only cheese in a book.
+    private func picture(in book: OpenBook, isLastPage: Bool = false) throws -> Data {
+        let row = try #require(book.contentsGroups.get().first?.rows.first)
+        let entry = CheeseEntry(row: row, regions: [], isLastPage: isLastPage) {}
+        return try picture(of: entry.frame(width: 300))
+    }
+
+    private func picture(of view: some View) throws -> Data {
+        let image = try #require(ImageRenderer(content: view).cgImage)
+        return try #require(image.dataProvider?.data) as Data
     }
 }
 

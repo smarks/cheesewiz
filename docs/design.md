@@ -58,7 +58,7 @@ Constraints to keep in view:
 CheeseWiz is a book of cheeses. Each cheese is a page. The app opens on the page last read, or on page 1 when there is none yet; an empty book opens on Contents. The page last read is remembered on each device by the cheese's record id; if that cheese has since been folded into a keeper the app opens on the keeper, and if it is in Deleted or gone, on page 1. There are three ways to move:
 
 1. **Search**, top right. Results are rows; picking one returns to the cheese page on that cheese.
-2. **Contents**, the table of contents: every cheese, regroupable, with marks for the ones tasted and made.
+2. **Contents**, the table of contents: every cheese, regroupable, with the stars of the ones rated and marks for the ones tasted and made.
 3. **Turning pages**, with previous and next arrows, A to Z.
 
 Everything a cheese owns hangs off its page: photos, the region map, attributes, tags, recipes, tastings, makes.
@@ -84,11 +84,12 @@ On iPhone the same elements stack in one column, with these differences: the thu
 
 ### B / E · Contents
 
-A page that reads like a book's table of contents: group headings, cheese names, dotted leaders, and a region at the right edge.
+A page that reads like a book's table of contents: group headings, cheese names, dotted leaders, and the stars of each cheese at the right edge, with its region under the name. At the text sizes for accessibility the stars go under the name too.
 
-- **Group by**: A–Z, Category, Region, Milk, Texture, Rennet, Tag. A cheese with two categories is listed under both; a cheese with none is listed under "No category". The same holds for the other groupings. Headings are in name order, with the one for no value last, and a heading with no cheese to show is left out. Under A–Z the headings are the first letters of the names, compared as page order compares them, so Époisses is under E; names that begin with no letter, and cheeses not yet named, share one heading at the end.
+- **Group by**: A–Z, Rating, Category, Region, Milk, Texture, Rennet, Tag. A cheese with two categories is listed under both; a cheese with none is listed under "No category". The same holds for the other groupings. Headings are in name order, with the one for no value last, and a heading with no cheese to show is left out. Under A–Z the headings are the first letters of the names, compared as page order compares them, so Époisses is under E; names that begin with no letter, and cheeses not yet named, share one heading at the end.
+- **Group by Rating** goes by the average the cheese's page shows. The headings are 5 stars, 4 to 4½, 3 to 3½, 2 to 2½, 1 to 1½, Tasted, not rated, and Not tasted. Under each the best comes first; of equals, the one tasted most recently, and then page order.
 - **Show**: All, Tasted, Made, Not yet tried. Tasted is at least one tasting, Made at least one batch, and Not yet tried neither.
-- **Marks**: a dot for tasted, a triangle for made; the page you came from is in bold.
+- **Marks**: a dot, where the stars would be, for tasted and not rated; a triangle for made; the page you came from is in bold.
 - **List or Atlas**: Atlas puts the same cheeses on a world map as pins; a pin lists the cheeses from that region. Regions close together share one pin, with the number of regions on it: pressing it goes closer until they part, and Show all regions goes back. Beside the map, or under it where there is no room beside, the same regions stand as a list, each with the number of its cheeses; choosing one there does what pressing its pin does, and brings the pin into sight.
 - **Recipes**, a section after the cheeses: every recipe, A to Z, with its kind and its cheeses. A recipe with no cheese is listed here and nowhere else.
 - **Deleted** at the foot, with a count. It lists deleted cheeses and recipes, each with Restore and Delete permanently.

@@ -171,10 +171,10 @@ final class CheesePageTests: BookTestCase {
         XCTAssertEqual(
             entries.map { $0.value as? String ?? "" },
             [
-                "Île-de-France; tasted",
-                "Jura, France; tasted; made; the page you came from",
-                "Campania; Lazio; Puglia; tasted; made",
-                "Occitanie",
+                "Île-de-France; Rated 5 out of 5",
+                "Jura, France; Rated 4 out of 5; made; the page you came from",
+                "Campania; Lazio; Puglia; Rated 4.5 out of 5; made",
+                "Occitanie; not tasted",
             ]
         )
         keepScreenshot(named: "Contents")

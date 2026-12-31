@@ -721,6 +721,18 @@
         }
       }
     },
+    "contents.group.rating" : {
+      "comment" : "Arranges Contents under the stars of each cheese's average rating.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rating"
+          }
+        }
+      }
+    },
     "contents.group.tag" : {
       "comment" : "Arranges Contents under the reader's tags.",
       "extractionState" : "manual",
@@ -753,6 +765,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Other"
+          }
+        }
+      }
+    },
+    "contents.heading.stars" : {
+      "comment" : "Heading in Contents over the cheeses with an average rating of a number of stars or half a star more. The argument, used twice, is the number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld to %1$lld½"
+          }
+        }
+      }
+    },
+    "contents.heading.stars.all" : {
+      "comment" : "Heading in Contents over the cheeses with an average rating of all five stars.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 stars"
+          }
+        }
+      }
+    },
+    "contents.heading.unrated" : {
+      "comment" : "Heading in Contents over the cheeses that were tasted and not rated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasted, not rated"
+          }
+        }
+      }
+    },
+    "contents.heading.untasted" : {
+      "comment" : "Heading in Contents, grouped by rating, over the cheeses that were not tasted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not tasted"
           }
         }
       }
@@ -961,18 +1021,6 @@
         }
       }
     },
-    "contents.tasted" : {
-      "comment" : "At the foot of Contents, explains the dot beside a cheese; for VoiceOver, says it.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tasted"
-          }
-        }
-      }
-    },
     "contents.title" : {
       "comment" : "The book's table of contents, as a heading and as the button that opens it.",
       "extractionState" : "manual",
@@ -981,6 +1029,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contents"
+          }
+        }
+      }
+    },
+    "contents.unrated" : {
+      "comment" : "At the foot of Contents, explains the dot at the end of a cheese's line; for VoiceOver, says it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tasted, not rated"
+          }
+        }
+      }
+    },
+    "contents.untasted" : {
+      "comment" : "At the end of a cheese's line in Contents, where the stars of a rated cheese stand.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not tasted"
           }
         }
       }

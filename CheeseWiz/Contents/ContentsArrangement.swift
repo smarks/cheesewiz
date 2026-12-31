@@ -57,11 +57,17 @@ extension ContentsArrangement.Layout {
 }
 
 extension ContentsGrouping {
+    /// Every way to arrange the list, in the order the reader has them to choose from.
+    static func all(of kinds: AttributeKinds) -> [ContentsGrouping] {
+        [.alphabetical, .rating] + kinds.all.map(ContentsGrouping.kind)
+    }
+
     var title: LocalizedStringResource {
         switch self {
         case .alphabetical: .contentsGroupAlphabetical
         case .kind(let kind) where kind.entry == .typed: .contentsGroupTag
         case .kind(let kind): kind.label
+        case .rating: .contentsGroupRating
         }
     }
 
@@ -70,9 +76,14 @@ extension ContentsGrouping {
         switch (heading, self) {
         case (.letter(let letter), _): letter
         case (.value(let value), _): value.name
+        // No average is above it, so it has no half star to go with it.
+        case (.stars(StarRating.five.rawValue), _): String(localized: .contentsHeadingStarsAll)
+        case (.stars(let stars), _): String(localized: .contentsHeadingStars(stars))
+        case (.unrated, _): String(localized: .contentsHeadingUnrated)
         case (.none, .alphabetical): String(localized: .contentsHeadingOther)
         case (.none, .kind(let kind)):
             String(localized: .contentsHeadingNoValue(kind.labelInASentence))
+        case (.none, .rating): String(localized: .contentsHeadingUntasted)
         }
     }
 }

@@ -217,7 +217,7 @@ public struct BookSnapshot {
     /// The page's summary rating: the mean of its rated tastings, to the half star. Nil
     /// when none of them is rated.
     public func averageRating(of cheese: Cheese) -> AverageRating? {
-        AverageRating(of: tastings(of: cheese).compactMap(\.rating))
+        AverageRating(ofTastings: tastings(of: cheese))
     }
 
     /// The batches a cheese's page lists, the latest made first.
